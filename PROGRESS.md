@@ -58,8 +58,9 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 ### v0.1 everywhere in the docs (sub-task started 2026-12-01T22:50:00+01:00, maintainer request)
   - [x] find every place that describes the release state (repo docs, website, wiki, GitHub About/Project, CHANGELOG)
   - [x] update them; checks: links, JSON, consistency with DECISIONS
-  - [ ] commit + push repo, push wiki, update GitHub metadata
-  - Next step if interrupted: commit/push repo, push wiki, then GitHub Project board + Discussions announcement. Was: grep for "no public", "being tested", "not released", "coming", "preview", "Phase 2" across docs/, website/, README, CONTRIBUTING, wiki
+  - [x] commit + push repo (ff9478e), push wiki, GitHub Project board (Restore Points done, update app in progress, v0.1 item), Discussions announcement #1
+  - [x] fix: Pages deploy fails on the first attempt ("No artifacts named github-pages") – split build and deploy jobs as in GitHub's starter workflow
+  - Next step if interrupted: check that the Website run of the pages.yml fix deploys on the first attempt; then glassfort-update. Was: grep for "no public", "being tested", "not released", "coming", "preview", "Phase 2" across docs/, website/, README, CONTRIBUTING, wiki
 
 ### Side tasks while the Phase 2 VM run downloads (sub-task started 2026-12-01T14:45:00+01:00, maintainer request)
   - [x] 1 CI: keep the ISO artifact 14 days instead of 3 (expired ISO blocked today's VM rerun); phase2 says so when no ISO is left
