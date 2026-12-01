@@ -113,7 +113,8 @@ Kirigami.ApplicationWindow {
                         height: Kirigami.Units.gridUnit * 0.5
                         radius: height / 2
                         color: index <= window.step ? Kirigami.Theme.highlightColor : Kirigami.Theme.disabledTextColor
-                        opacity: index === 1 && installer.wired && installer.online ? 0.3 : 1
+                        // The Wi-Fi screen is skipped when wired: no dot for it.
+                        visible: !(index === 1 && installer.wired && installer.online)
                         Behavior on width {
                             NumberAnimation {
                                 duration: Kirigami.Units.shortDuration
