@@ -55,7 +55,7 @@ PlasmaExtras.Representation {
                 [[popup.keySuper, "V"], i18n("Clipboard history")],
                 [[popup.keySuper, popup.keyShift, "S"], i18n("Screenshot of a region")],
                 [[popup.keySuper, "."], i18n("Emoji picker")],
-                [[popup.keyCtrl, popup.keyEsc], i18n("System monitor")]
+                [[popup.keyCtrl, popup.keyShift, popup.keyEsc], i18n("System monitor")]
             ]
         }
     ]

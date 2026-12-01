@@ -16,6 +16,7 @@ pkgdesc='Glassfort start menu, dock, control center and shortcut list for Plasma
 arch=('any')
 url='https://github.com/glassfortos/GlassfortOS'
 license=('GPL-3.0-or-later')
+backup=('etc/xdg/kglobalshortcutsrc')
 # plasma-workspace: Kicker models (org.kde.plasma.private.kicker) and the
 # task model (org.kde.taskmanager);
 # kpipewire: window previews; kirigami-addons: avatar; plasma-nm, bluez-qt,
@@ -59,6 +60,7 @@ source=(
     'shortcuts-main.xml'
     'shortcuts-main.qml'
     'ShortcutsPopup.qml'
+    'xdg-kglobalshortcutsrc'
     'layout.js'
 )
 sha256sums=(
@@ -85,7 +87,8 @@ sha256sums=(
     'ad9ec455fe6e4272615214a980d5fbb0580844ce1385f41af2607ce067fc63c6'
     '133311e09ba268710bc8db50c23976dfc8844afc67e83d4cae35c0ed8cd298a4'
     '2a904441cb37d0392a382cdfac1db7959abf051ce3840130983964ac96a1bbc4'
-    '5f7fb72ba34be6c4e723e4d68f5948a97e489844e629db4e7541915490e8be66'
+    'bdb746bac779ba86da568250b85bc0c292a3b4a4caa1514eb675981cf1028f60'
+    '91867ed5f8dcf76f2801b7fe4442764b24ff4a47a14db5e13b71d825af0f8f40'
     '50d02abfd402b8290bd5113c508df556b9fb86faa27c89f344b7fa32e48e65e4'
 )
 
@@ -109,6 +112,9 @@ package() {
     _install_plasmoid org.glassfort.controlcenter controlcenter \
         ControlCenterButton.qml ControlCenterPopup.qml ControlCenterSlider.qml ControlCenterTile.qml
     _install_plasmoid org.glassfort.shortcuts shortcuts ShortcutsPopup.qml
+
+    # Default global shortcuts (Ctrl+Shift+Esc: system monitor).
+    install -Dm644 xdg-kglobalshortcutsrc "${pkgdir}/etc/xdg/kglobalshortcutsrc"
 
     # Default panel layout of both Glassfort global themes (glassfort-theme).
     local lnf

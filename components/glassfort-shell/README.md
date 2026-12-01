@@ -126,6 +126,9 @@ plugin registers them at runtime) and warns about them.
   grouped into start and search, windows, apps and tools. Key names are
   translatable (German: Strg, Umschalt).
 - "Hold `Super`" from docs/03 needs a KWin plugin and comes later (D-48).
+- `xdg-kglobalshortcutsrc` → `/etc/xdg/kglobalshortcutsrc`: Glassfort's
+  default global shortcuts (`Ctrl+Shift+Esc` for the system monitor, next
+  to Plasma's `Meta+Esc`). kglobalacceld reads it below the user's own file.
 
 ## Checking
 

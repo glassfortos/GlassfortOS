@@ -31,7 +31,7 @@
 | `Super+Shift+S` | Screenshot of a region (Spectacle) |
 | `Super+.` | Emoji picker |
 | `Super+Arrow` | Snap window |
-| `Ctrl+Shift+Esc` | System monitor (not set up yet; Plasma's default `Ctrl+Esc` works) |
+| `Ctrl+Shift+Esc` | System monitor (Plasma's `Meta+Esc` works too; set in `/etc/xdg/kglobalshortcutsrc` by glassfort-shell) |
 | `Alt+Tab` | Window switcher with previews |
 | Copilot key / `Super+A` | Assistant (Phase 3) |
 
