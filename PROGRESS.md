@@ -52,7 +52,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
 - **Files expected to change:** tests/vm/*, PROGRESS.md
-- **Next step if interrupted:** Phase 2 VM rerun PASSED 2026-12-01 (28/28 checks, 2560 MiB, ISO of CI run 46662941191 with all of today's fixes; keyboard icon of the shortcut list visible in the top bar). Next: live-iso check of the installer fixes (2b) and session checks (5b: Super+/, Ctrl+Shift+Esc, German layout), then glassfort-update (helper SystemUpgrade, UI), Secure Boot validation. images/*.jpg stay untracked.
+- **Next step if interrupted:** Phase 2 VM rerun PASSED 2026-12-01 (28/28). Live ISO VM checks done (installer language switch fast, step dots ok, Super+K and Ctrl+Shift+Esc verified by hand; 401211e). Next: check the packaged Super+K/Ctrl+Shift+Esc in the next ISO, overlay popup transparency, then glassfort-update (helper SystemUpgrade, UI), Secure Boot validation. images/*.jpg stay untracked.
 - **Blocked because:** –
 
 ### Side tasks while the Phase 2 VM run downloads (sub-task started 2026-12-01T14:45:00+01:00, maintainer request)
@@ -74,7 +74,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] 11 live VM findings (fixed: a, b; verified live with German layout): (a) Super+/ does nothing on the German layout (/ = Shift+7) -> maintainer chose Super+K (D-48); (b) /etc/xdg/kglobalshortcutsrc is NOT read by kglobalaccel (KWin), Ctrl+Shift+Esc only works from a .desktop file with X-KDE-Shortcuts (verified live) -> replace bc1cf6e's file; (c) later: Meta+A is Plasma's "next activity", conflicts with the assistant key (Phase 3); overlay popup is very transparent over windows in the VM
   - Maintainer answers 2026-12-01 for glassfort-update (record as decisions when that work starts): pacman -Syu runs through a typed glassfort-helper D-Bus method (SystemUpgrade, polkit auth_admin_keep, journal log; extends D-44 already in Phase 2); app in Python + PySide6/Kirigami like the installer
   - [x] 5 shortcut overlay: maintainer chose Super+/ now, hold-Super later (D-48 Proposed); plasmoid org.glassfort.shortcuts in the top bar, layout.js sets Meta+/; screenshot via plasmoid-screenshot ok
-  - [ ] 5b check in a VM session: Super+/ opens it (also with the German layout, where / is Shift+7), icon placement in the top bar; then add it to the wiki page The-desktop (D-47: only tested features)
+  - [x] 5b check in a VM session (2026-12-01, live ISO; Super+/ failed on German layout -> Super+K): Super+/ opens it (also with the German layout, where / is Shift+7), icon placement in the top bar; then add it to the wiki page The-desktop (D-47: only tested features)
 
 ### Wiki as user guide (sub-task started 2026-11-26T22:00:00+01:00, maintainer request)
   - [x] D-47 (Proposed): Wiki = user guide for stable, user-facing topics; docs/ stays the specification
