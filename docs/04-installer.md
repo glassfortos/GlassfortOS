@@ -3,6 +3,7 @@
 ## Live ISO
 
 - Boots straight into the Glassfort desktop (Wayland), installer opens automatically – similar to the macOS setup assistant. Built in CI from `iso/`.
+- First published as the v0.1 developer preview (D-29, D-51): the CI ISO that passed `tests/vm/phase2`, released as `glassfort-2026.12-x86_64.iso` in two parts on GitHub Releases.
 - Orca screen reader available from the first screen (`Super+Alt+S`); keyboard navigation everywhere.
 
 ## Installer (`glassfort-installer`)

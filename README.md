@@ -24,8 +24,9 @@ optional VM.
 ## Status
 
 Phase 1 is complete; Phase 2 is in progress ([roadmap](docs/09-roadmap.md)).
-CI builds an installable ISO; the first developer preview (v0.1) is being
-tested. Glassfort is **not ready for daily use**.
+The first developer preview, **[v0.1](https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1)**, is out: an
+installable ISO for developers and testers. Glassfort is **not ready for
+daily use**.
 
 What works today, tested end to end in a VM (`tests/vm/phase2`): boot the
 ISO into the Glassfort live desktop, install with Glassfort's own

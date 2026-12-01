@@ -1,9 +1,9 @@
 {
-  "version": null,
-  "date": null,
-  "url": null,
-  "size": null,
-  "sha256": null,
+  "version": "v0.1 (developer preview)",
+  "date": "2026-12-01",
+  "url": "https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1",
+  "size": "2.4 GB, 2 parts",
+  "sha256": "5b0c4ff17b5e0515b4d2a9651a31ffa65c57dcf62d4766768bedd11c1a03a545",
   "signature": null,
-  "note": null
+  "note": "For developers and testers, not for daily use. The ISO comes in two parts; join them as described on the release page. Secure Boot is not supported yet."
 }

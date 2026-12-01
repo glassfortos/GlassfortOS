@@ -52,7 +52,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
 - **Files expected to change:** tests/vm/*, PROGRESS.md
-- **Next step if interrupted:** Phase 2 VM rerun PASSED 2026-12-01 (28/28). Live ISO VM checks done (installer language switch fast, step dots ok, Super+K and Ctrl+Shift+Esc verified by hand; 401211e). Next: check the packaged Super+K/Ctrl+Shift+Esc in the next ISO, overlay popup transparency, then glassfort-update (helper SystemUpgrade, UI), Secure Boot validation. images/*.jpg stay untracked.
+- **Next step if interrupted:** v0.1 published 2026-12-01 (https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1); README, website, docs/04 and wiki updated. Next for Phase 2: glassfort-update (helper SystemUpgrade, Kirigami UI, known-good pin), then Secure Boot validation. Follow-ups: installed system runs upstream limine-snapper-notify (duplicate of the Glassfort banner?); shortcut overlay not translated (de).
 - **Blocked because:** –
 
 ### Side tasks while the Phase 2 VM run downloads (sub-task started 2026-12-01T14:45:00+01:00, maintainer request)
@@ -74,11 +74,11 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] 11 live VM findings (fixed: a, b; verified live with German layout): (a) Super+/ does nothing on the German layout (/ = Shift+7) -> maintainer chose Super+K (D-48); (b) /etc/xdg/kglobalshortcutsrc is NOT read by kglobalaccel (KWin), Ctrl+Shift+Esc only works from a .desktop file with X-KDE-Shortcuts (verified live) -> replace bc1cf6e's file; (c) later: Meta+A is Plasma's "next activity", conflicts with the assistant key (Phase 3); overlay popup is very transparent over windows in the VM
   - [x] 12 installer window title on German: "Glassfort installieren — Install Glassfort" -> display name retranslated (verified live)
   - [x] 13 popup transparency: VM-only (llvmpipe, KWin blur off); noted in tests/vm/README. Later, with Glassfort's own Plasma style: a more opaque fallback when blur is off (many people try a distro in a VM without 3D)
-  - [ ] 14 v0.1 developer preview (maintainer request 2026-12-01; chose: ISO on GitHub in 2 parts, tag v0.1 + ISO name glassfort-2026.12, rebuild + test before release):
-    - [ ] 14a docs for "ISO exists": README, docs/01 (hosting exception), docs/04, docs/07, docs/08, docs/09 (D-29 v0.1 scope), DECISIONS (D-29, D-51), website, wiki
+  - [x] 14 v0.1 developer preview (published 2026-12-01) (maintainer request 2026-12-01; chose: ISO on GitHub in 2 parts, tag v0.1 + ISO name glassfort-2026.12, rebuild + test before release):
+    - [x] 14a docs for "ISO exists": README, docs/01 (hosting exception), docs/04, docs/07, docs/08, docs/09 (D-29 v0.1 scope), DECISIONS (D-29, D-51), website, wiki
     - [x] 14b release workflow: publish the tested CI ISO artifact (split < 2 GiB, SHA256SUMS) to a GitHub pre-release
-    - [ ] 14c CI ISO of the release commit -> phase2 VM test + Super+K/Ctrl+Shift+Esc check
-    - [ ] 14d tag v0.1, run the release workflow, fill website/release.json
+    - [x] 14c CI ISO of the release commit -> phase2 VM test + Super+K/Ctrl+Shift+Esc check (run 46685411543: 28/28, shortcuts ok)
+    - [x] 14d tag v0.1, run the release workflow, fill website/release.json
   - Maintainer answers 2026-12-01 for glassfort-update (record as decisions when that work starts): pacman -Syu runs through a typed glassfort-helper D-Bus method (SystemUpgrade, polkit auth_admin_keep, journal log; extends D-44 already in Phase 2); app in Python + PySide6/Kirigami like the installer
   - [x] 5 shortcut overlay: maintainer chose Super+/ now, hold-Super later (D-48 Proposed); plasmoid org.glassfort.shortcuts in the top bar, layout.js sets Meta+/; screenshot via plasmoid-screenshot ok
   - [x] 5b check in a VM session (2026-12-01, live ISO; Super+/ failed on German layout -> Super+K): Super+/ opens it (also with the German layout, where / is Shift+7), icon placement in the top bar; then add it to the wiki page The-desktop (D-47: only tested features)
