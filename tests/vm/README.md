@@ -110,6 +110,11 @@ desktop, the installer starting by itself. Results go to
 First run: 2026-11-25 – the live session reaches the Glassfort desktop and
 the installer opens on its first screen after about 40 seconds.
 
+Without a virtual 3D GPU, KWin renders with llvmpipe and leaves its blur
+effect off, so translucent Plasma popups (Breeze style) show the windows
+behind them sharply. That only happens in such VMs; on real hardware the
+background is blurred.
+
 ## Installing from the ISO (manual, with `vmctl.py`)
 
 [`vmctl.py`](vmctl.py) drives a running VM: screenshots, keys and text

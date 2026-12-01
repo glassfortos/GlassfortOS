@@ -111,6 +111,9 @@ class Installer(QObject):
         os.environ["LANGUAGE"] = locale
         _translation["current"] = gettext.translation(DOMAIN, languages=[locale], fallback=True)
         self._keyboards = self._translated_keyboards()
+        # Qt appends the display name to the window title ("Glassfort
+        # installieren — Install Glassfort"), so translate it as well.
+        QGuiApplication.setApplicationDisplayName(_("Install Glassfort"))
         self.languageChanged.emit()
 
     @Slot(str)
