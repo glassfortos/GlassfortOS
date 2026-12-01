@@ -31,9 +31,9 @@ Every source file carries an SPDX header, e.g. `# SPDX-License-Identifier: GPL-3
 - ISO: SourceForge and/or own mirror (GitHub Releases has a 2 GiB per-file limit)
 - `[glassfort]` repository: primary server + mirrors
 
-## Versioning *(Proposed)*
+## Versioning (Decided, D-25)
 
-- ISO releases dated `YYYY.MM` like Arch (e.g. `2027.03`), optional codenames for marketing.
+- ISO releases dated `YYYY.MM` like Arch (e.g. `2027.03`), optional codenames for marketing. CI development builds carry the full date (`YYYY.MM.DD`).
 - Packages follow their own semantic versions.
 
 ## Signing key (Decided)
@@ -42,14 +42,14 @@ Every source file carries an SPDX header, e.g. `# SPDX-License-Identifier: GPL-3
 - CI builds unsigned packages; the maintainer signs and publishes.
 - Until the real key exists, VM tests use a throwaway key generated inside the VM; it is never committed or published.
 
-## Telemetry and privacy *(Proposed)*
+## Telemetry and privacy (Decided, D-27)
 
-- No telemetry, or strictly opt-in.
+- No telemetry: Glassfort sends no usage or hardware data. Bug reports only when the user files them.
 - Privacy policy covering the assistant's cloud mode and the website.
 
 ## Community *(Open)*
 
-- Support channel: GitHub Discussions for now (Q&A, Ideas; D-46, Proposed); a chat (Matrix or Discord) may follow
+- Support channel: GitHub Discussions for now (Q&A, Ideas; D-46); a chat (Matrix or Discord) may follow
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` (vulnerability reporting)
 
 ## Legal, Germany *(Open – not legal advice)*

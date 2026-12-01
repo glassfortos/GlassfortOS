@@ -69,6 +69,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] 9a docs: D-49, D-50 (Proposed), docs/01, docs/02 update flow, docs/09
     - [x] 9b package skeleton + Python backend (Arch news + manual intervention since last upgrade, free space on / and the ESP, summary of the transaction) + pytest + CI lint step
     - [ ] later (needs VM): helper SystemUpgrade method, Kirigami UI, known-good pin on next boot
+  - [x] 10 decisions review with the maintainer 2026-12-01: Decided D-25, D-27 (no telemetry), D-42, D-46, D-47, D-48, D-49, D-50; D-43 stays Proposed (ask what to change)
   - Maintainer answers 2026-12-01 for glassfort-update (record as decisions when that work starts): pacman -Syu runs through a typed glassfort-helper D-Bus method (SystemUpgrade, polkit auth_admin_keep, journal log; extends D-44 already in Phase 2); app in Python + PySide6/Kirigami like the installer
   - [x] 5 shortcut overlay: maintainer chose Super+/ now, hold-Super later (D-48 Proposed); plasmoid org.glassfort.shortcuts in the top bar, layout.js sets Meta+/; screenshot via plasmoid-screenshot ok
   - [ ] 5b check in a VM session: Super+/ opens it (also with the German layout, where / is Shift+7), icon placement in the top bar; then add it to the wiki page The-desktop (D-47: only tested features)
