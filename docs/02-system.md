@@ -88,7 +88,7 @@ The installer offers Secure Boot setup only when the firmware is in setup mode; 
 1. Fetch Arch news; if a news item since the last update mentions manual intervention, show it in plain language and require confirmation.
 2. Check free space on the ESP and the system partition.
 3. Create a pinned-candidate snapshot (snap-pac creates the pre snapshot automatically; the update app adds a description).
-4. Run `pacman -Syu` (never `-Sy` alone).
+4. Run `pacman -Syu` (never `-Sy` alone) through the helper's `SystemUpgrade` method: polkit asks for the password, the helper logs to the journal (D-49). The app never runs pacman itself.
 5. Summarise in plain English: number of packages, notable ones (kernel, Plasma, Mesa), whether a restart is recommended.
 6. On next boot: if the session started successfully, mark the post snapshot as "known good" (pin it and unpin older ones beyond the limit).
 7. If something is wrong: *"Go back to the state from 14:30?"* → restore in Restore Points.

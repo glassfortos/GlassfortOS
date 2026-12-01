@@ -26,7 +26,7 @@ Board view: [Glassfort Roadmap](https://github.com/orgs/glassfortos/projects/1) 
 - archiso profile, ISO built in CI
 - `glassfort-installer` (QML/Kirigami + archinstall), moved forward from Phase 4 (D-12: no interim Calamares)
 - `glassfort-timemachine`, with a first `glassfort-helper` that only restores snapshots (D-44)
-- `glassfort-update`
+- `glassfort-update` (Python + Kirigami, D-50); the helper gains `SystemUpgrade` (D-49)
 - Secure Boot with Limine validated on 3–4 firmware vendors
 - **Done when:** a user can install from the ISO and recover from a broken update without a terminal.
 

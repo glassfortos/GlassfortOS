@@ -66,7 +66,7 @@ Each component folder contains its source, a `PKGBUILD`, a short `README.md` and
 | `glassfort-branding` | Logos, Plymouth, login screen, lock screen | SVG, QML |
 | `glassfort-shell` | Start menu, taskbar/dock, control center Plasmoids | QML, C++ where needed |
 | `glassfort-timemachine` | Snapshot timeline, restore, pin | QML (KCM), C++ |
-| `glassfort-update` | Update flow (see `02-system.md`) | QML + Rust or Python |
+| `glassfort-update` | Update flow (see `02-system.md`); the upgrade itself runs through `glassfort-helper` (D-49) | QML/Kirigami + Python (PySide6) (D-50) |
 | `glassfort-helper` | Privileged helper: validated actions, snapshots, audit log | Rust |
 | `glassfort-assistant` | AI service, MCP server, chat Plasmoid | Python + QML |
 | `glassfort-windows` | VM lifecycle, app integration, hardware check | QML + Python |

@@ -65,7 +65,10 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] 6 fix: c6b7587/46c3a7d/57d5383 changed package sources without updating sha256sums -> CI package build failed; sums updated, all PKGBUILDs pass makepkg --verifysource
   - [x] 7 CI lint: check PKGBUILD source checksums early (fast job, no chroot)
   - [x] 8 Ctrl+Shift+Esc opens the system monitor: /etc/xdg/kglobalshortcutsrc from glassfort-shell (Plasma 6.8 default is Meta+Esc, not Ctrl+Esc); verify in the VM session (5b)
-  - [ ] 9 glassfort-update, first part without VM: decisions as Proposed, Python backend (Arch news + manual intervention, free space, summary) + pytest
+  - [ ] 9 glassfort-update, first part without VM:
+    - [x] 9a docs: D-49, D-50 (Proposed), docs/01, docs/02 update flow, docs/09
+    - [ ] 9b package skeleton + Python backend (Arch news + manual intervention since last upgrade, free space on / and the ESP, summary of the transaction) + pytest + CI lint step
+    - [ ] later (needs VM): helper SystemUpgrade method, Kirigami UI, known-good pin on next boot
   - Maintainer answers 2026-12-01 for glassfort-update (record as decisions when that work starts): pacman -Syu runs through a typed glassfort-helper D-Bus method (SystemUpgrade, polkit auth_admin_keep, journal log; extends D-44 already in Phase 2); app in Python + PySide6/Kirigami like the installer
   - [x] 5 shortcut overlay: maintainer chose Super+/ now, hold-Super later (D-48 Proposed); plasmoid org.glassfort.shortcuts in the top bar, layout.js sets Meta+/; screenshot via plasmoid-screenshot ok
   - [ ] 5b check in a VM session: Super+/ opens it (also with the German layout, where / is Shift+7), icon placement in the top bar; then add it to the wiki page The-desktop (D-47: only tested features)
