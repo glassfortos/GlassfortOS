@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Mark the last update as working
+Name[de]=Letzte Aktualisierung als funktionierend markieren
+Comment=After a normal start, keeps the restore point of the last update
+Comment[de]=Behält nach einem normalen Start den Wiederherstellungspunkt der letzten Aktualisierung
+Exec=/usr/bin/glassfort-update-check confirm
+Terminal=false
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

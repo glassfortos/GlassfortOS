@@ -6,7 +6,7 @@
 # upgrade through glassfort-helper's SystemUpgrade, a plain-language summary.
 
 pkgname=glassfort-update
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Glassfort update app: Arch news, free space, upgrade through the helper, summary'
 arch=('any')
@@ -15,6 +15,7 @@ license=('GPL-3.0-or-later')
 depends=(
     'python'
     'glassfort-helper>=0.2.0'
+    'snapper'
     # UI (D-50)
     'kirigami'
     'pyside6'
@@ -29,18 +30,20 @@ source=(
     'update_ui.py'
     'glassfort-update'
     'org.glassfort.update.desktop'
+    'org.glassfort.update-known-good.desktop'
     'Main.qml'
     'glassfort-update-de.po'
     'test_glassfort_update.py'
 )
-sha256sums=('0c8b4e45102487824134ca476b0e0ef3f3c7c181258b674b42859c03fdeb84e2'
+sha256sums=('d986fda9da343be2b036289fcae1ccafdd990daf0362f654977dab6835189d4f'
             '05dc02fa2e6b3ce26132c09f215dfd7dc4c82c5f3db3523f442552e6638bab3e'
-            'a50acd1d534d7e1b2ac80cd2fa8bda42a3a31f7d8f53097f174c102993121c78'
+            'c0e8f01f31d213ddb6fee2c6b0980263f8246822ecfa8cc17eca70cf94f96e10'
             '2aed0b550b6c3fe421d06ba2045986f37c2a1dc859fa787c92f9d77f15ee7e68'
             'b2cff507097860054418925fbc3466b11c31854a58db2e3c3c2f3a76c9581968'
+            '0097e1fe5e3006f0428e75ccb5ccba044fe7eba4fa8969f4692e6aaa8b2b7658'
             '08d57441c0a0b0c0400a1c6f1a1fec86b159d698337e6389e41516b1610d35b6'
             '30547ac11d4aea652e85c888792db43656cb1181d763e4420b4d0980ac3e8f47'
-            '6cd137e7c571cbaefb7217828ad20cbb15430672d7953859b239b09b2c8f0a90')
+            '2d306dd30dee41f71a682509b597fd43381d3d950014cc5435aadd14b57625c8')
 
 build() {
     local po lang
@@ -63,6 +66,8 @@ package() {
     install -Dm755 glassfort-update "${pkgdir}/usr/bin/glassfort-update"
     install -Dm644 org.glassfort.update.desktop \
         "${pkgdir}/usr/share/applications/org.glassfort.update.desktop"
+    install -Dm644 org.glassfort.update-known-good.desktop \
+        "${pkgdir}/etc/xdg/autostart/org.glassfort.update-known-good.desktop"
     install -Dm644 Main.qml "${pkgdir}/usr/share/glassfort-update/qml/Main.qml"
     local mo lang
     for mo in "${srcdir}"/glassfort-update-*.mo; do

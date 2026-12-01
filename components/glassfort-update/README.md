@@ -12,11 +12,11 @@ Glassfort's update app, specified in
 | 2. Free space | `check_space`: at least 3 GiB on `/` and 300 MiB on the ESP (`/boot`); a problem blocks the update |
 | 4. Upgrade | `glassfort-helper`'s `SystemUpgrade` (D-49): polkit asks for the password; pacman's output arrives as `UpgradeOutput` signals and is shown under *Details* |
 | 5. Plain-language summary | `changes_of_last_upgrade`, `summarize`: counts, notable packages (kernel, Plasma, graphics drivers, firmware, system core), whether a restart is recommended (*Restart now*) |
+| 6. Known good | `record` (the app, after a successful upgrade) remembers the upgrade's post snapshot and the boot; `confirm` (autostart at login, `org.glassfort.update-known-good.desktop`) pins it in snapper (`important=yes`, `glassfort=known-good`) once the computer has started normally, i.e. a new boot and not from a snapshot. Booting a snapshot drops the record. Only the newest 3 of these pins are kept; pins set in Restore Points are never touched |
 | 7. Something went wrong | the error in plain language, *Open Restore Points* |
 
 Still to come: a description for the pre snapshot (step 3; snap-pac names
-it after the pacman command for now), pinning the post snapshot as "known
-good" after the next successful boot (step 6), a preview of pending updates
+it after the pacman command for now), a preview of pending updates
 (needs a package list without `pacman -Sy`; `checkupdates` from
 pacman-contrib would be a new dependency), and a VM test of the whole flow.
 
@@ -37,7 +37,9 @@ For development, these variables point the app at uninstalled files:
 
 `glassfort-update-check before` prints the news that needs attention and
 any free-space problems; `glassfort-update-check after` prints the summary
-of the last upgrade. Both print JSON for the UI.
+of the last upgrade; `record --since <ISO time>` and `confirm` handle the
+known-good pin (step 6). All print JSON. Snapper calls run as the user
+through snapperd (`ALLOW_GROUPS=wheel` in the root config).
 
 ## Checks
 

@@ -90,7 +90,7 @@ The installer offers Secure Boot setup only when the firmware is in setup mode; 
 3. Create a pinned-candidate snapshot (snap-pac creates the pre snapshot automatically; the update app adds a description).
 4. Run `pacman -Syu` (never `-Sy` alone) through the helper's `SystemUpgrade` method: polkit asks for the password, the helper logs to the journal (D-49). The app never runs pacman itself. The helper starts pacman in a transient systemd unit (its own unit is sandboxed without network), refuses while pacman's lock exists and streams the output as D-Bus signals.
 5. Summarise in plain English: number of packages, notable ones (kernel, Plasma, Mesa), whether a restart is recommended.
-6. On next boot: if the session started successfully, mark the post snapshot as "known good" (pin it and unpin older ones beyond the limit).
+6. On next boot: if the session started successfully, mark the post snapshot as "known good" (pin it and unpin older ones beyond the limit). The app records the post snapshot after the upgrade; an autostart entry pins it at the next login when the boot is new and not from a snapshot (booting a snapshot discards the record). These pins carry `glassfort=known-good` in snapper's userdata, the newest 3 are kept, and pins the user set are never removed.
 7. If something is wrong: *"Go back to the state from 14:30?"* → restore in Restore Points.
 
 Flatpak updates run separately (Discover handles Flatpaks only; Discover must not manage system packages).

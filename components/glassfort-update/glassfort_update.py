@@ -16,6 +16,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -294,6 +295,127 @@ def error_message(name: str, message: str) -> str:
     return message or _("The update failed.")
 
 
+# --- Known good (docs/02 "Update flow", step 6) ---------------------------------
+#
+# After an upgrade through the app, `record` remembers the post snapshot of
+# that upgrade and the current boot. At the next login, `confirm` (autostart)
+# pins it when the computer started normally (a new boot, not from a
+# snapshot): it is the newest state known to boot to a desktop. Only the
+# newest KNOWN_GOOD_KEEP of these pins are kept; pins the user set in
+# Restore Points are never touched (they lack the "glassfort" key).
+
+SNAPPER = "snapper"
+KNOWN_GOOD_KEEP = 3
+KNOWN_GOOD_MARK = ("glassfort", "known-good")
+_BOOTED_SNAPSHOT = re.compile(r"(^|\s)rootflags=\S*subvol=/?@snapshots/\d+/snapshot([,\s]|$)")
+
+
+def state_file() -> Path:
+    base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local/state")
+    return Path(base) / "glassfort-update" / "known-good.json"
+
+
+def boot_id() -> str:
+    try:
+        return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    except OSError:
+        return ""
+
+
+def booted_from_snapshot(cmdline: str) -> bool:
+    return bool(_BOOTED_SNAPSHOT.search(cmdline))
+
+
+@dataclass
+class Snapshot:
+    number: int
+    type: str
+    date: datetime | None
+    userdata: dict[str, str]
+
+
+def parse_snapper_list(text: str) -> list[Snapshot]:
+    """`snapper --jsonout -c root list` → snapshots (number 0 left out)."""
+    snaps = []
+    for s in json.loads(text).get("root", []):
+        number = int(s.get("number", 0))
+        if number == 0:
+            continue
+        try:
+            date = datetime.strptime(s.get("date", ""), "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            date = None
+        snaps.append(Snapshot(number, s.get("type", ""), date, dict(s.get("userdata") or {})))
+    return snaps
+
+
+def post_snapshot_since(snaps: list[Snapshot], since: datetime) -> int | None:
+    """Newest post snapshot taken at or after `since` (the upgrade's)."""
+    posts = [s.number for s in snaps if s.type == "post" and s.date and s.date >= since]
+    return max(posts, default=None)
+
+
+def known_good_changes(snaps: list[Snapshot], new: int) -> dict[int, dict[str, str]]:
+    """Userdata changes: pin `new`, unpin our older pins beyond the limit.
+    An empty value removes a key (snapper modify --userdata)."""
+    key, value = KNOWN_GOOD_MARK
+    if not any(s.number == new for s in snaps):
+        return {}
+    ours = sorted({s.number for s in snaps if s.userdata.get(key) == value} | {new}, reverse=True)
+    changes = {new: {"important": "yes", key: value}}
+    for number in ours[KNOWN_GOOD_KEEP:]:
+        changes[number] = {"important": "", key: ""}
+    return changes
+
+
+def _snapper_list() -> list[Snapshot]:
+    out = subprocess.run(
+        [SNAPPER, "--jsonout", "-c", "root", "list"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    ).stdout
+    return parse_snapper_list(out)
+
+
+def record(since: datetime) -> int | None:
+    """After a successful upgrade: remember its post snapshot and this boot."""
+    post = post_snapshot_since(_snapper_list(), since)
+    if post is None:
+        return None
+    f = state_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"post": post, "boot_id": boot_id()}))
+    return post
+
+
+def confirm(cmdline: str) -> dict[int, dict[str, str]]:
+    """At login: pin the recorded post snapshot if this is a normal new boot."""
+    f = state_file()
+    try:
+        state = json.loads(f.read_text())
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if booted_from_snapshot(cmdline):
+        # The user went back to an earlier state: the upgrade is not known
+        # good. (The state file is in the home folder, which a restore keeps.)
+        f.unlink(missing_ok=True)
+        return {}
+    if state.get("boot_id") == boot_id():
+        return {}  # still the boot of the upgrade; decide at the next one
+    changes = known_good_changes(_snapper_list(), int(state.get("post", 0)))
+    for number, userdata in changes.items():
+        arg = ",".join(f"{k}={v}" for k, v in userdata.items())
+        subprocess.run(
+            [SNAPPER, "-c", "root", "modify", "--userdata", arg, str(number)],
+            timeout=60,
+            check=True,
+        )
+    f.unlink(missing_ok=True)
+    return changes
+
+
 def _json_default(obj: object) -> str:
     if isinstance(obj, datetime):
         return obj.isoformat()
@@ -308,7 +430,20 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("before", help="news needing manual intervention and free space")
     sub.add_parser("after", help="summary of the last upgrade from pacman.log")
+    rec = sub.add_parser("record", help="remember the post snapshot of the upgrade just done")
+    rec.add_argument("--since", required=True, help="upgrade start (ISO 8601, local time)")
+    sub.add_parser("confirm", help="at login: pin the recorded snapshot after a normal boot")
     args = parser.parse_args(argv)
+
+    if args.cmd == "record":
+        post = record(datetime.fromisoformat(args.since))
+        print(json.dumps({"post": post}))
+        return 0
+    if args.cmd == "confirm":
+        cmdline = Path("/proc/cmdline").read_text()
+        changes = confirm(cmdline)
+        print(json.dumps({"changed": sorted(changes)}))
+        return 0
 
     log = PACMAN_LOG.read_text(errors="replace") if PACMAN_LOG.exists() else ""
     if args.cmd == "before":

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -72,6 +73,7 @@ class Updater(QObject):
         self._summary: dict = parse_after("")
         self._proc: QProcess | None = None
         self._watcher: QDBusPendingCallWatcher | None = None
+        self._started = datetime.now()
         bus = QDBusConnection.systemBus()
         bus.connect(
             HELPER, HELPER_PATH, HELPER, "UpgradeOutput", self, SLOT("onUpgradeOutput(QString)")
@@ -150,6 +152,9 @@ class Updater(QObject):
             return
         self._log = []
         self.logChanged.emit()
+        # Snapshot dates have second precision; the pre snapshot is taken
+        # after this moment.
+        self._started = datetime.now().replace(microsecond=0)
         self._set_state("upgrading")
         iface = QDBusInterface(HELPER, HELPER_PATH, HELPER, QDBusConnection.systemBus(), self)
         iface.setTimeout(UPGRADE_TIMEOUT_MS)
@@ -162,6 +167,9 @@ class Updater(QObject):
             err = watcher.error()
             self._set_state("failed", error_message(err.name(), err.message()))
         else:
+            # Remember the upgrade's post snapshot; it is pinned as "known
+            # good" at the next normal login (docs/02, step 6).
+            QProcess.startDetached(CHECK, ["record", "--since", self._started.isoformat()])
 
             def done(text: str) -> None:
                 self._summary = parse_after(text)

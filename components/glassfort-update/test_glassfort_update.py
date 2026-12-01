@@ -201,3 +201,96 @@ def test_error_message_is_plain_language():
     )
     assert gu.error_message("org.freedesktop.DBus.Error.Failed", "odd") == "odd"
     assert gu.error_message("org.freedesktop.DBus.Error.Failed", "") == "The update failed."
+
+
+# --- Known good -----------------------------------------------------------------------
+
+SNAPPER_JSON = json.dumps(
+    {
+        "root": [
+            {"number": 0, "type": "single", "date": "", "userdata": None},
+            {"number": 10, "type": "pre", "date": "2026-11-20 10:00:00", "userdata": None},
+            {
+                "number": 11,
+                "type": "post",
+                "date": "2026-11-20 10:05:00",
+                "userdata": {"important": "yes", "glassfort": "known-good"},
+            },
+            {
+                "number": 12,
+                "type": "single",
+                "date": "2026-11-25 09:00:00",
+                "userdata": {"important": "yes"},
+            },
+            {"number": 20, "type": "pre", "date": "2026-12-01 22:00:05", "userdata": None},
+            {"number": 21, "type": "post", "date": "2026-12-01 22:03:10", "userdata": None},
+        ]
+    }
+)
+
+
+def test_parse_snapper_list_skips_current_system():
+    snaps = gu.parse_snapper_list(SNAPPER_JSON)
+    assert [s.number for s in snaps] == [10, 11, 12, 20, 21]
+    assert snaps[1].userdata["glassfort"] == "known-good"
+    assert snaps[0].userdata == {}
+
+
+def test_post_snapshot_since_picks_the_upgrades_post():
+    snaps = gu.parse_snapper_list(SNAPPER_JSON)
+    assert gu.post_snapshot_since(snaps, datetime(2026, 12, 1, 22, 0, 0)) == 21
+    assert gu.post_snapshot_since(snaps, datetime(2026, 12, 2)) is None
+
+
+def test_known_good_pins_new_and_keeps_user_pins():
+    snaps = gu.parse_snapper_list(SNAPPER_JSON)
+    assert gu.known_good_changes(snaps, 21) == {21: {"important": "yes", "glassfort": "known-good"}}
+    assert gu.known_good_changes(snaps, 99) == {}
+
+
+def test_known_good_unpins_only_our_old_pins(monkeypatch):
+    monkeypatch.setattr(gu, "KNOWN_GOOD_KEEP", 1)
+    snaps = gu.parse_snapper_list(SNAPPER_JSON)
+    changes = gu.known_good_changes(snaps, 21)
+    assert changes[11] == {"important": "", "glassfort": ""}
+    assert 12 not in changes  # pinned by the user
+
+
+def test_booted_from_snapshot():
+    assert gu.booted_from_snapshot(
+        "root=/dev/mapper/root rootflags=subvol=/@snapshots/4/snapshot rw"
+    )
+    assert gu.booted_from_snapshot("rootflags=subvol=@snapshots/12/snapshot,compress=zstd quiet")
+    assert not gu.booted_from_snapshot("root=/dev/mapper/root rootflags=subvol=@ rw")
+
+
+def test_confirm_waits_for_a_new_boot_and_drops_rollbacks(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
+    monkeypatch.setattr(gu, "boot_id", lambda: "boot-1")
+    monkeypatch.setattr(gu, "_snapper_list", lambda: gu.parse_snapper_list(SNAPPER_JSON))
+    calls = []
+    monkeypatch.setattr(gu.subprocess, "run", lambda argv, **kw: calls.append(argv))
+    state = gu.state_file()
+    state.parent.mkdir(parents=True)
+    state.write_text(json.dumps({"post": 21, "boot_id": "boot-1"}))
+
+    assert gu.confirm("rootflags=subvol=@") == {}  # same boot
+    assert state.exists() and calls == []
+
+    assert gu.confirm("rootflags=subvol=/@snapshots/20/snapshot") == {}  # rollback
+    assert not state.exists() and calls == []
+
+    state.write_text(json.dumps({"post": 21, "boot_id": "boot-0"}))
+    assert list(gu.confirm("rootflags=subvol=@")) == [21]
+    assert calls == [
+        [
+            "snapper",
+            "-c",
+            "root",
+            "modify",
+            "--userdata",
+            "important=yes,glassfort=known-good",
+            "21",
+        ]
+    ]
+    assert not state.exists()
