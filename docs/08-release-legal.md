@@ -34,7 +34,7 @@ Every source file carries an SPDX header, e.g. `# SPDX-License-Identifier: GPL-3
 ## Versioning (Decided, D-25)
 
 - ISO releases dated `YYYY.MM` like Arch (e.g. `2027.03`), optional codenames for marketing. CI development builds carry the full date (`YYYY.MM.DD`).
-- Roadmap milestones are git tags and GitHub releases (`v0.1`, …); their ISO keeps the dated name (`glassfort-2026.12-x86_64.iso`). Developer previews are marked as pre-releases (D-29, D-51).
+- Roadmap milestones are git tags and GitHub releases (`v0.1`, …); their ISO keeps the dated name (`glassfort-2026.12-x86_64.iso`). Developer previews are marked as pre-releases (D-29, D-51). Release notes live in [`releases/`](releases/), a summary in [`CHANGELOG.md`](../CHANGELOG.md). First release: v0.1, 2026-12-01.
 - Packages follow their own semantic versions.
 
 ## Signing key (Decided)

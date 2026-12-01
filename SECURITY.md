@@ -5,9 +5,11 @@ tell us privately first so we can fix it before it is public.
 
 ## Supported versions
 
-Glassfort is in early planning; there is no release yet. Once releases
-exist, only the current ISO release and the latest packages in the
-`[glassfort]` repository receive security fixes (Glassfort is a rolling
+The only release so far is the developer preview
+[v0.1](https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1) (December 2026), meant for developers and testers. It has no
+hosted package repository yet, so fixes arrive with the next ISO. Once the
+`[glassfort]` repository is online, only the current ISO release and the
+latest packages in it receive security fixes (Glassfort is a rolling
 release).
 
 ## Reporting a vulnerability

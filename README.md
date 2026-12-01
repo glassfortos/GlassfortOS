@@ -8,6 +8,7 @@
 <p align="center"><em>Beautiful as glass. Strong as a fortress.</em></p>
 
 <p align="center">
+  <a href="https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1"><img src="https://img.shields.io/badge/release-v0.1%20developer%20preview-3DD6C6" alt="Release: v0.1 developer preview"></a>
   <a href="https://github.com/glassfortos/GlassfortOS/actions/workflows/ci.yml"><img src="https://github.com/glassfortos/GlassfortOS/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://glassfortos.github.io/GlassfortOS/"><img src="https://img.shields.io/badge/website-glassfortos.github.io-3DD6C6" alt="Website"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-4C4FE0" alt="Licence: GPL-3.0-or-later"></a>
@@ -36,6 +37,14 @@ from the boot menu or from Restore Points.
 Not there yet: a hosted package repository and signing key (installed
 systems keep the Glassfort packages from the ISO; Arch updates work as
 usual), the update app's interface, and Secure Boot.
+
+## Download
+
+**[Glassfort v0.1 – Developer Preview](https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1)** (December 2026), for
+developers and testers: try it in a VM or on a spare PC, not on a computer
+whose data you need. The ISO comes in two parts because of GitHub's 2 GiB
+file limit; the [installation guide](https://github.com/glassfortos/GlassfortOS/wiki/Installing-Glassfort)
+shows how to join and check them. What changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## What is in it
 

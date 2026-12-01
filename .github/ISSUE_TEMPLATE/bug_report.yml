@@ -52,8 +52,8 @@ body:
     id: version
     attributes:
       label: Glassfort version
-      description: ISO date, or the output of `pacman -Q glassfort-desktop`.
-      placeholder: glassfort-desktop 0.1.0-1
+      description: The release you installed (for example v0.1), and the output of `pacman -Q glassfort-desktop`.
+      placeholder: v0.1, glassfort-desktop 0.1.0-1
   - type: input
     id: hardware
     attributes:

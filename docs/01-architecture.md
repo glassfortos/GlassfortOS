@@ -28,7 +28,9 @@ glassfort/
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 ├── CODE_OF_CONDUCT.md
+├── CHANGELOG.md               # notable changes per release
 ├── docs/                      # specification (this folder)
+│   └── releases/              # release notes per tag (vX.Y.md), used by the Release workflow
 ├── components/                # one folder per package: source + PKGBUILD
 │   ├── glassfort-settings/    # system defaults (snapper, limine, sysctl, firewalld, pacman.conf)
 │   ├── glassfort-theme/       # global theme, colours, Kvantum, icons, cursors, sounds, wallpapers

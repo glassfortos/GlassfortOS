@@ -1,8 +1,9 @@
 # Contributing to Glassfort
 
-Thanks for your interest in Glassfort! The project is in early planning, so
-the most useful contributions right now are feedback on the specification in
-[`docs/`](docs/) and small, focused pull requests.
+Thanks for your interest in Glassfort! The first developer preview,
+[v0.1](https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1), is out, so the most useful contributions right now are:
+installing it in a VM or on a spare PC and reporting what breaks, feedback
+on the specification in [`docs/`](docs/), and small, focused pull requests.
 
 By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 Security problems are reported privately – see [`SECURITY.md`](SECURITY.md).

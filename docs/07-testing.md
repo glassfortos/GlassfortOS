@@ -42,3 +42,9 @@ Test where distros typically break (NVIDIA, scaling, Secure Boot), automatically
 - [ ] LTS fallback boots
 - [ ] Thunderbird / Microsoft 365 status checked (see `03-desktop-design.md`)
 - [ ] Checksums and signatures published
+
+### Release record
+
+| Release | ISO (CI run) | Checked | Not checked |
+|---|---|---|---|
+| v0.1 (2026-12-01) | `glassfort-2026.12-x86_64.iso` (46685411543) | CI green; `tests/vm/phase2` 28/28 (UEFI install with encryption, rollback from the boot menu and through `glassfort-helper`); `Super+K` and `Ctrl+Shift+Esc` by hand on the installed disk; release assets match the tested ISO | Secure Boot (not supported yet), TPM unlock, LTS fallback boot, Thunderbird / Microsoft 365, signatures (no signing key yet, D-26); real hardware |
