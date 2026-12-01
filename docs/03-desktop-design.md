@@ -17,7 +17,7 @@
 | Taskbar/dock | Pinned + running apps, previews, jump lists where available |
 | Control center | Tiles for Wi-Fi, Bluetooth, volume, brightness, night light, dark mode, Do Not Disturb, screen recording |
 | Snap layouts (later) | KWin script/effect: hovering the maximise button shows layout choices like Windows 11 |
-| Shortcut overlay | `Super+/` or the keyboard icon in the top bar shows the important shortcuts (D-48). Later: holding `Super` shows it too (needs a KWin plugin) |
+| Shortcut overlay | `Super+K` or the keyboard icon in the top bar shows the important shortcuts (D-48). Later: holding `Super` shows it too (needs a KWin plugin) |
 
 ## Default shortcuts
 
@@ -25,15 +25,15 @@
 |---|---|
 | `Super` | Start menu |
 | `Super+E` | File manager (Dolphin) |
-| `Super+/` | Shortcut overlay |
+| `Super+K` | Shortcut overlay |
 | `Super+L` | Lock screen |
 | `Super+V` | Clipboard history |
 | `Super+Shift+S` | Screenshot of a region (Spectacle) |
 | `Super+.` | Emoji picker |
 | `Super+Arrow` | Snap window |
-| `Ctrl+Shift+Esc` | System monitor (Plasma's `Meta+Esc` works too; set in `/etc/xdg/kglobalshortcutsrc` by glassfort-shell) |
+| `Ctrl+Shift+Esc` | System monitor (Plasma's `Meta+Esc` works too; glassfort-shell ships a hidden `.desktop` file with this shortcut) |
 | `Alt+Tab` | Window switcher with previews |
-| Copilot key / `Super+A` | Assistant (Phase 3) |
+| Copilot key / `Super+A` | Assistant (Phase 3; `Super+A` is Plasma's "next activity" today and must be freed then) |
 
 The Copilot key sends `Meta+Shift+F23`; KDE's shortcut recorder cannot capture F23. `glassfort-settings` ships a **keyd** config that maps it to the assistant.
 

@@ -21,8 +21,8 @@ runs it for a new user's first session and when a global theme is
 applied together with its layout:
 
 - slim top bar (not floating): spacer, system tray, shortcut list
-  (global shortcut `Super+/`), control center, clock with date. The tray items the control center covers (network,
-  volume, Bluetooth, brightness) are moved to the tray's overflow. In
+  (global shortcut `Super+K`), control center, clock with date. The tray
+  items the control center covers (network, volume, Bluetooth, brightness) are moved to the tray's overflow. In
   Plasma 6 the tray is itself a containment, so the script writes
   `hiddenItems` into the tray's own `[General]` group.
 - floating dock at the bottom, centred, as wide as its content: start
@@ -119,16 +119,18 @@ plugin registers them at runtime) and warns about them.
 
 ## Shortcut list
 
-- A keyboard icon in the top bar; `Super+/` opens it from anywhere (the
+- A keyboard icon in the top bar; `Super+K` opens it from anywhere (the
   default layout sets the widget's global shortcut; users can change it
-  in the widget's settings). `Esc` closes it.
+  in the widget's settings). `Esc` closes it. A letter, because `Super+/`
+  did nothing on the German layout, where `/` is `Shift+7` (live VM test).
 - Lists only shortcuts that work on a fresh install (Plasma's defaults),
   grouped into start and search, windows, apps and tools. Key names are
   translatable (German: Strg, Umschalt).
 - "Hold `Super`" from docs/03 needs a KWin plugin and comes later (D-48).
-- `xdg-kglobalshortcutsrc` → `/etc/xdg/kglobalshortcutsrc`: Glassfort's
-  default global shortcuts (`Ctrl+Shift+Esc` for the system monitor, next
-  to Plasma's `Meta+Esc`). kglobalacceld reads it below the user's own file.
+- `org.glassfort.systemmonitor-shortcut.desktop` (hidden) gives
+  `Ctrl+Shift+Esc` to the system monitor, next to Plasma's `Meta+Esc`.
+  kglobalaccel takes default shortcuts only from `X-KDE-Shortcuts` in
+  `.desktop` files; an `/etc/xdg/kglobalshortcutsrc` is not read.
 
 ## Checking
 

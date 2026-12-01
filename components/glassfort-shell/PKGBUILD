@@ -16,7 +16,6 @@ pkgdesc='Glassfort start menu, dock, control center and shortcut list for Plasma
 arch=('any')
 url='https://github.com/glassfortos/GlassfortOS'
 license=('GPL-3.0-or-later')
-backup=('etc/xdg/kglobalshortcutsrc')
 # plasma-workspace: Kicker models (org.kde.plasma.private.kicker) and the
 # task model (org.kde.taskmanager);
 # kpipewire: window previews; kirigami-addons: avatar; plasma-nm, bluez-qt,
@@ -60,7 +59,7 @@ source=(
     'shortcuts-main.xml'
     'shortcuts-main.qml'
     'ShortcutsPopup.qml'
-    'xdg-kglobalshortcutsrc'
+    'org.glassfort.systemmonitor-shortcut.desktop'
     'layout.js'
 )
 sha256sums=(
@@ -84,12 +83,12 @@ sha256sums=(
     '79552a7a45a98193aa6a0ce3ec6bbf0982534cafa340df3a07184d26756d95b9'
     '141c2c4e48e5a49eece1a4415e7973c14d22e3c761c31c82dcf98e06537977d4'
     '0c666294f3944892357f663e08fe00869266d4e6884d3762d64164b744950a13'
-    'ad9ec455fe6e4272615214a980d5fbb0580844ce1385f41af2607ce067fc63c6'
+    '09d4ae89f920d2bcfb0718a5a6a2b57aa58b64be9268df1645c6563a375b69c1'
     '133311e09ba268710bc8db50c23976dfc8844afc67e83d4cae35c0ed8cd298a4'
-    '2a904441cb37d0392a382cdfac1db7959abf051ce3840130983964ac96a1bbc4'
-    'bdb746bac779ba86da568250b85bc0c292a3b4a4caa1514eb675981cf1028f60'
-    '91867ed5f8dcf76f2801b7fe4442764b24ff4a47a14db5e13b71d825af0f8f40'
-    '50d02abfd402b8290bd5113c508df556b9fb86faa27c89f344b7fa32e48e65e4'
+    '5613a8781e7c3fb4d181390f6de9897e7f71b220a7897f6c81a93bf736845084'
+    'a3f45859fcd7562988d4d81a8048766b017ece61326d768fbbe36631983b1d18'
+    '83362d25d38e828d08540d4be062598e109295cd56d6d74a5dd30d40b324ef5c'
+    '38fb8f720858c2d8aae74bf18fddb51b4d4ac7ec866f20235889525e2ce16009'
 )
 
 # Install a plasmoid: $1 = id, $2 = file prefix, then the QML type files.
@@ -113,8 +112,10 @@ package() {
         ControlCenterButton.qml ControlCenterPopup.qml ControlCenterSlider.qml ControlCenterTile.qml
     _install_plasmoid org.glassfort.shortcuts shortcuts ShortcutsPopup.qml
 
-    # Default global shortcuts (Ctrl+Shift+Esc: system monitor).
-    install -Dm644 xdg-kglobalshortcutsrc "${pkgdir}/etc/xdg/kglobalshortcutsrc"
+    # Ctrl+Shift+Esc: system monitor (hidden .desktop file with X-KDE-Shortcuts;
+    # kglobalaccel does not read /etc/xdg/kglobalshortcutsrc).
+    install -Dm644 org.glassfort.systemmonitor-shortcut.desktop \
+        "${pkgdir}/usr/share/applications/org.glassfort.systemmonitor-shortcut.desktop"
 
     # Default panel layout of both Glassfort global themes (glassfort-theme).
     local lnf

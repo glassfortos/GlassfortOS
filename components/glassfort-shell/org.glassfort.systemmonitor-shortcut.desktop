@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Ctrl+Shift+Esc opens the system monitor, as on Windows (docs/03).
+# kglobalaccel takes default shortcuts from X-KDE-Shortcuts in .desktop
+# files; /etc/xdg/kglobalshortcutsrc is not read. Plasma's own entry keeps
+# Meta+Esc. Hidden, so menus and search show the system monitor only once.
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Exec=plasma-systemmonitor
+Icon=utilities-system-monitor
+NoDisplay=true
+X-KDE-Shortcuts=Ctrl+Shift+Esc

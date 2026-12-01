@@ -33,7 +33,7 @@ PlasmaExtras.Representation {
             title: i18n("Start and search"),
             rows: [
                 [[popup.keySuper], i18n("Open the start menu and search")],
-                [[popup.keySuper, "/"], i18n("Show these shortcuts")],
+                [[popup.keySuper, "K"], i18n("Show these shortcuts")],
                 [[popup.keySuper, "L"], i18n("Lock the screen")]
             ]
         },

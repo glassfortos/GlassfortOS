@@ -1,9 +1,0 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
-# Glassfort default global shortcuts (docs/03-desktop-design.md), installed
-# as /etc/xdg/kglobalshortcutsrc. kglobalacceld reads it below the user's
-# own ~/.config/kglobalshortcutsrc, so users can still change everything.
-# Several shortcuts for one action are separated by a tab.
-
-# System monitor: Ctrl+Shift+Esc like Windows, plus Plasma's Meta+Esc.
-[services][org.kde.plasma-systemmonitor.desktop]
-_launch=Ctrl+Shift+Esc	Meta+Esc

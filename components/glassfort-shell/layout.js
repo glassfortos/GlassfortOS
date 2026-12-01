@@ -28,9 +28,10 @@ tray.writeConfig("hiddenItems", [
     "org.kde.plasma.brightness",
 ]);
 
-// Keyboard shortcut list; Super+/ opens it from anywhere (docs/03).
+// Keyboard shortcut list; Super+K opens it from anywhere (docs/03, D-48).
+// A letter, so it works on every keyboard layout.
 var shortcuts = topBar.addWidget("org.glassfort.shortcuts");
-shortcuts.globalShortcut = "Meta+/";
+shortcuts.globalShortcut = "Meta+K";
 
 topBar.addWidget("org.glassfort.controlcenter");
 
