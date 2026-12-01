@@ -88,7 +88,7 @@ Roadmap: Phase 2 – Time Machine
 | Area | Checks |
 |---|---|
 | Shell scripts | `shellcheck` |
-| PKGBUILDs | `namcap`; build in a clean chroot (`extra-x86_64-build` or `makechrootpkg`) when available |
+| PKGBUILDs | `scripts/check-pkgsums` (run `updpkgsums` after changing a packaged file); `namcap`; build in a clean chroot (`extra-x86_64-build` or `makechrootpkg`) when available |
 | Rust (helper) | `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` |
 | Python (assistant) | `ruff check`, `ruff format --check`, `pytest` |
 | QML | `qmllint` |

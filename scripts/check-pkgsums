@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Check that every local source file of every PKGBUILD matches its entry
+# in sha256sums. Remote sources (URLs) and SKIP entries are left to
+# makepkg. This catches a changed file whose checksum was not updated in
+# seconds, without Arch tools; the clean chroot build in CI would only
+# fail on it after several minutes.
+#
+# Fix a mismatch with `updpkgsums` in the package folder.
+#
+# Usage: scripts/check-pkgsums
+
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+
+fail=0
+checked=0
+while read -r pkgbuild; do
+    dir=$(dirname "$pkgbuild")
+    # Source the PKGBUILD in a subshell and print "file<TAB>sum" per entry.
+    pairs=$(
+        cd "$dir"
+        # shellcheck disable=SC1091
+        source ./PKGBUILD
+        for i in "${!source[@]}"; do
+            printf '%s\t%s\n' "${source[$i]}" "${sha256sums[$i]:-}"
+        done
+    )
+    while IFS=$'\t' read -r src sum; do
+        [[ -n $src ]] || continue
+        file=${src#*::}
+        [[ $file == *://* || $sum == SKIP ]] && continue
+        checked=$((checked + 1))
+        if [[ ! -f $dir/$file ]]; then
+            echo "$dir: source file missing: $file" >&2
+            fail=1
+        elif [[ $(sha256sum "$dir/$file" | cut -d' ' -f1) != "$sum" ]]; then
+            echo "$dir: checksum of $file does not match (run updpkgsums there)" >&2
+            fail=1
+        fi
+    done <<<"$pairs"
+done < <(git ls-files '*PKGBUILD')
+
+if ((fail)); then
+    exit 1
+fi
+echo "All local PKGBUILD sources match their checksums ($checked files)."

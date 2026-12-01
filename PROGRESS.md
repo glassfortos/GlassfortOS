@@ -63,6 +63,9 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] 4 PROGRESS: tick Restore Points commit 1 (D-44 is already Decided and in docs/09)
   - Files: .github/workflows/ci.yml, tests/vm/phase2, components/glassfort-installer/*
   - [x] 6 fix: c6b7587/46c3a7d/57d5383 changed package sources without updating sha256sums -> CI package build failed; sums updated, all PKGBUILDs pass makepkg --verifysource
+  - [x] 7 CI lint: check PKGBUILD source checksums early (fast job, no chroot)
+  - [ ] 8 Ctrl+Shift+Esc opens the system monitor (docs/03), glassfort-settings/theme default shortcuts
+  - [ ] 9 glassfort-update, first part without VM: decisions as Proposed, Python backend (Arch news + manual intervention, free space, summary) + pytest
   - Maintainer answers 2026-12-01 for glassfort-update (record as decisions when that work starts): pacman -Syu runs through a typed glassfort-helper D-Bus method (SystemUpgrade, polkit auth_admin_keep, journal log; extends D-44 already in Phase 2); app in Python + PySide6/Kirigami like the installer
   - [x] 5 shortcut overlay: maintainer chose Super+/ now, hold-Super later (D-48 Proposed); plasmoid org.glassfort.shortcuts in the top bar, layout.js sets Meta+/; screenshot via plasmoid-screenshot ok
   - [ ] 5b check in a VM session: Super+/ opens it (also with the German layout, where / is Shift+7), icon placement in the top bar; then add it to the wiki page The-desktop (D-47: only tested features)
