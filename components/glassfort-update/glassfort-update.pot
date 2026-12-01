@@ -1,0 +1,129 @@
+# Glassfort update app translations.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml update_ui.py
+msgid "Updates"
+msgstr ""
+
+#: Main.qml
+msgid "Checking for important notes…"
+msgstr ""
+
+#: Main.qml
+msgid "Update Glassfort"
+msgstr ""
+
+#: Main.qml
+msgid "Updating…"
+msgstr ""
+
+#: Main.qml
+msgid "Your system is up to date"
+msgstr ""
+
+#: Main.qml
+msgid "The update did not finish"
+msgstr ""
+
+#: Main.qml
+msgid "Last update: %1."
+msgstr ""
+
+#: Main.qml
+msgid "Glassfort saves a restore point before the update, so you can always go back."
+msgstr ""
+
+#: Main.qml
+msgid "The Arch Linux news could not be loaded. You can still update."
+msgstr ""
+
+#: Main.qml
+msgid "The boot partition has only %1 free; the update needs %2. Remove old restore points first."
+msgstr ""
+
+#: Main.qml
+msgid "The system disk has only %1 free; the update needs %2. Free up some space first."
+msgstr ""
+
+#: Main.qml
+msgid "Read the full note"
+msgstr ""
+
+#: Main.qml
+msgid "I have read these notes and done what they ask"
+msgstr ""
+
+#: Main.qml
+msgid "You can keep working. Do not turn off the computer until the update has finished."
+msgstr ""
+
+#: Main.qml
+msgid "There was nothing to update."
+msgstr ""
+
+#: Main.qml
+msgid "%1 updated, %2 new, %3 removed."
+msgstr ""
+
+#: Main.qml
+msgid "Includes: %1."
+msgstr ""
+
+#: Main.qml
+msgid "Restart soon, so the new system parts are used."
+msgstr ""
+
+#: Main.qml
+msgid "Nothing is lost: the state before the update was saved. If something does not work, go back to it in Restore Points."
+msgstr ""
+
+#: Main.qml
+msgid "Details"
+msgstr ""
+
+#: Main.qml
+msgid "Open Restore Points"
+msgstr ""
+
+#: Main.qml
+msgid "Try again"
+msgstr ""
+
+#: Main.qml
+msgid "Update now"
+msgstr ""
+
+#: Main.qml
+msgid "Restart now"
+msgstr ""
+
+#: Main.qml
+msgid "Close"
+msgstr ""
+
+#: glassfort_update.py
+msgid "The update needs an administrator password."
+msgstr ""
+
+#: glassfort_update.py
+msgid "The Glassfort helper service is not available."
+msgstr ""
+
+#: glassfort_update.py
+msgid "The update is taking very long. Check again later."
+msgstr ""
+
+#: glassfort_update.py
+msgid "The update failed."
+msgstr ""
+
+#: glassfort_update.py
+msgid "Another program is updating software right now. Try again later."
+msgstr ""
+
+#: glassfort_update.py
+msgid "Another system change is running. Try again later."
+msgstr ""

@@ -1,0 +1,4 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Update app (runs as the user; the upgrade goes through glassfort-helper).
+exec /usr/bin/python3 -E -s /usr/lib/glassfort-update/update_ui.py "$@"

@@ -2,28 +2,54 @@
 # Maintainer: Glassfort project <https://github.com/glassfortos/GlassfortOS>
 
 # glassfort-update: Glassfort's update app (docs/02-system.md, "Update
-# flow"; D-49, D-50). First part: the unprivileged checks before and after
-# an upgrade. The Kirigami UI and the helper's SystemUpgrade method follow.
+# flow"; D-49, D-50): checks before the upgrade (Arch news, free space), the
+# upgrade through glassfort-helper's SystemUpgrade, a plain-language summary.
 
 pkgname=glassfort-update
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
-pkgdesc='Glassfort update app: Arch news, free space and upgrade summary'
+pkgdesc='Glassfort update app: Arch news, free space, upgrade through the helper, summary'
 arch=('any')
 url='https://github.com/glassfortos/GlassfortOS'
 license=('GPL-3.0-or-later')
-depends=('python')
+depends=(
+    'python'
+    'glassfort-helper>=0.2.0'
+    # UI (D-50)
+    'kirigami'
+    'pyside6'
+    'qt6-declarative'
+)
+optdepends=('glassfort-timemachine: "Open Restore Points" after a failed update')
+makedepends=('gettext')
 checkdepends=('python-pytest')
 source=(
     'glassfort_update.py'
     'glassfort-update-check'
+    'update_ui.py'
+    'glassfort-update'
+    'org.glassfort.update.desktop'
+    'Main.qml'
+    'glassfort-update-de.po'
     'test_glassfort_update.py'
 )
-sha256sums=(
-    '218cbb1656286fa505a703576f7cfd82a972aba68784ff9264377c80d620f1f8'
-    '05dc02fa2e6b3ce26132c09f215dfd7dc4c82c5f3db3523f442552e6638bab3e'
-    '4260d46125c0b30c5e51d06179d518b1d5c3085f8276586cf3fd3cd4de9229e9'
-)
+sha256sums=('0c8b4e45102487824134ca476b0e0ef3f3c7c181258b674b42859c03fdeb84e2'
+            '05dc02fa2e6b3ce26132c09f215dfd7dc4c82c5f3db3523f442552e6638bab3e'
+            'a50acd1d534d7e1b2ac80cd2fa8bda42a3a31f7d8f53097f174c102993121c78'
+            '2aed0b550b6c3fe421d06ba2045986f37c2a1dc859fa787c92f9d77f15ee7e68'
+            'b2cff507097860054418925fbc3466b11c31854a58db2e3c3c2f3a76c9581968'
+            '08d57441c0a0b0c0400a1c6f1a1fec86b159d698337e6389e41516b1610d35b6'
+            '30547ac11d4aea652e85c888792db43656cb1181d763e4420b4d0980ac3e8f47'
+            '6cd137e7c571cbaefb7217828ad20cbb15430672d7953859b239b09b2c8f0a90')
+
+build() {
+    local po lang
+    for po in "${srcdir}"/glassfort-update-*.po; do
+        lang=${po##*/glassfort-update-}
+        lang=${lang%.po}
+        msgfmt --check -o "${srcdir}/glassfort-update-${lang}.mo" "${po}"
+    done
+}
 
 check() {
     cd "${srcdir}"
@@ -32,6 +58,16 @@ check() {
 
 package() {
     cd "${srcdir}"
-    install -Dm644 glassfort_update.py "${pkgdir}/usr/lib/glassfort-update/glassfort_update.py"
+    install -Dm644 -t "${pkgdir}/usr/lib/glassfort-update" glassfort_update.py update_ui.py
     install -Dm755 glassfort-update-check "${pkgdir}/usr/bin/glassfort-update-check"
+    install -Dm755 glassfort-update "${pkgdir}/usr/bin/glassfort-update"
+    install -Dm644 org.glassfort.update.desktop \
+        "${pkgdir}/usr/share/applications/org.glassfort.update.desktop"
+    install -Dm644 Main.qml "${pkgdir}/usr/share/glassfort-update/qml/Main.qml"
+    local mo lang
+    for mo in "${srcdir}"/glassfort-update-*.mo; do
+        lang=${mo##*/glassfort-update-}
+        lang=${lang%.mo}
+        install -Dm644 "${mo}" "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/glassfort-update.mo"
+    done
 }

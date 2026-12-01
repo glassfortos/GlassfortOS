@@ -10,8 +10,10 @@ glassfort-helper (D-49); this module never runs pacman.
 from __future__ import annotations
 
 import argparse
+import gettext
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -224,6 +226,72 @@ def check_space(root: Path = Path("/"), esp: Path = ESP) -> list[SpaceProblem]:
 
 
 # --- Command line ----------------------------------------------------------------
+
+
+# --- UI helpers (no Qt, so they are testable without PySide6) --------------------
+
+# GLASSFORT_UPDATE_LOCALEDIR: for tests with uninstalled catalogues.
+_translation = gettext.translation(
+    "glassfort-update", localedir=os.environ.get("GLASSFORT_UPDATE_LOCALEDIR"), fallback=True
+)
+
+
+def _(text: str) -> str:
+    return _translation.gettext(text)
+
+
+def parse_before(text: str) -> dict:
+    """Normalise `glassfort-update-check before` output for the UI."""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        data = {}
+    news = data.get("news")
+    return {
+        "last_upgrade": data.get("last_upgrade") or "",
+        # None: the feed could not be read (offline); the UI says so but
+        # does not block the update.
+        "news": news if isinstance(news, list) else [],
+        "news_failed": news is None,
+        "space_problems": data.get("space_problems") or [],
+    }
+
+
+def parse_after(text: str) -> dict:
+    """Normalise `glassfort-update-check after` output for the UI."""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        data = {}
+    return {
+        "upgraded": int(data.get("upgraded") or 0),
+        "installed": int(data.get("installed") or 0),
+        "removed": int(data.get("removed") or 0),
+        "notable": list(data.get("notable") or []),
+        "restart_recommended": bool(data.get("restart_recommended")),
+    }
+
+
+def error_message(name: str, message: str) -> str:
+    """Plain-language text for a failed SystemUpgrade call."""
+    if name == "org.freedesktop.DBus.Error.AccessDenied":
+        return _("The update needs an administrator password.")
+    if name in (
+        "org.freedesktop.DBus.Error.ServiceUnknown",
+        "org.freedesktop.DBus.Error.NameHasNoOwner",
+    ):
+        return _("The Glassfort helper service is not available.")
+    if name == "org.freedesktop.DBus.Error.NoReply":
+        return _("The update is taking very long. Check again later.")
+    # The helper's own messages (glassfort-helper upgrade.rs, main.rs).
+    if message.startswith("The update failed:"):
+        detail = message.removeprefix("The update failed:").strip()
+        return _("The update failed.") + ("\n" + detail if detail else "")
+    if message.startswith("Another program is installing"):
+        return _("Another program is updating software right now. Try again later.")
+    if message.startswith("Another system change is running"):
+        return _("Another system change is running. Try again later.")
+    return message or _("The update failed.")
 
 
 def _json_default(obj: object) -> str:

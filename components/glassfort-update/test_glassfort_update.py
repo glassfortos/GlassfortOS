@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -140,3 +141,63 @@ def test_after_command_prints_json(tmp_path: Path, monkeypatch, capsys) -> None:
     out = capsys.readouterr().out
     assert '"restart_recommended": true' in out
     assert '"upgraded": 3' in out
+
+
+# --- UI helpers ---------------------------------------------------------------------
+
+
+def test_parse_before_normalises_check_output():
+    text = json.dumps(
+        {
+            "last_upgrade": "2026-11-30T10:00:00",
+            "news": [{"title": "t", "link": "l", "published": "p", "summary": "s"}],
+            "space_problems": [{"where": "boot", "free": 1, "needed": 2}],
+        }
+    )
+    r = gu.parse_before(text)
+    assert r["last_upgrade"] == "2026-11-30T10:00:00"
+    assert r["news"][0]["title"] == "t"
+    assert not r["news_failed"]
+    assert r["space_problems"][0]["where"] == "boot"
+
+
+def test_parse_before_offline_and_garbage():
+    r = gu.parse_before(json.dumps({"last_upgrade": None, "news": None, "space_problems": []}))
+    assert r["news"] == [] and r["news_failed"] and r["last_upgrade"] == ""
+    r = gu.parse_before("not json")
+    assert r["news"] == [] and r["space_problems"] == []
+
+
+def test_parse_after():
+    r = gu.parse_after(
+        json.dumps(
+            {
+                "upgraded": 3,
+                "installed": 1,
+                "removed": 0,
+                "notable": ["Linux kernel"],
+                "restart_recommended": True,
+            }
+        )
+    )
+    assert r == {
+        "upgraded": 3,
+        "installed": 1,
+        "removed": 0,
+        "notable": ["Linux kernel"],
+        "restart_recommended": True,
+    }
+    assert gu.parse_after("")["upgraded"] == 0
+
+
+def test_error_message_is_plain_language():
+    assert "password" in gu.error_message("org.freedesktop.DBus.Error.AccessDenied", "x")
+    assert "helper" in gu.error_message("org.freedesktop.DBus.Error.ServiceUnknown", "x")
+    assert gu.error_message("org.freedesktop.DBus.Error.Failed", "The update failed:\nboom") == (
+        "The update failed.\nboom"
+    )
+    assert "Another program" in gu.error_message(
+        "org.freedesktop.DBus.Error.Failed", "Another program is installing ... (lock file)"
+    )
+    assert gu.error_message("org.freedesktop.DBus.Error.Failed", "odd") == "odd"
+    assert gu.error_message("org.freedesktop.DBus.Error.Failed", "") == "The update failed."

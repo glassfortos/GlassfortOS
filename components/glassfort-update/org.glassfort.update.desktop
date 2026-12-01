@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+Name[de]=Aktualisierungen
+Comment=Update the system with a restore point before every change
+Comment[de]=Das System aktualisieren, mit Wiederherstellungspunkt vor jeder Änderung
+Exec=glassfort-update
+Icon=system-software-update
+Categories=System;
+Keywords=update;upgrade;pacman;software;
+Keywords[de]=Update;Aktualisierung;Software;

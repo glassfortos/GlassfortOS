@@ -55,6 +55,7 @@ jobs:
           ruff check .
           ruff format --check .
           pytest -q -p no:cacheprovider
+          ./update-po --check
 
       - name: Translations (Restore Points)
         run: components/glassfort-timemachine/update-po --check

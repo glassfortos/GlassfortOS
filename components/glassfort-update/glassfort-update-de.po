@@ -1,0 +1,130 @@
+# German translation of the Glassfort update app.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: Main.qml update_ui.py
+msgid "Updates"
+msgstr "Aktualisierungen"
+
+#: Main.qml
+msgid "Checking for important notes…"
+msgstr "Wichtige Hinweise werden geprüft …"
+
+#: Main.qml
+msgid "Update Glassfort"
+msgstr "Glassfort aktualisieren"
+
+#: Main.qml
+msgid "Updating…"
+msgstr "Wird aktualisiert …"
+
+#: Main.qml
+msgid "Your system is up to date"
+msgstr "Dein System ist auf dem neuesten Stand"
+
+#: Main.qml
+msgid "The update did not finish"
+msgstr "Die Aktualisierung wurde nicht abgeschlossen"
+
+#: Main.qml
+msgid "Last update: %1."
+msgstr "Letzte Aktualisierung: %1."
+
+#: Main.qml
+msgid "Glassfort saves a restore point before the update, so you can always go back."
+msgstr "Glassfort legt vor der Aktualisierung einen Wiederherstellungspunkt an, du kannst also jederzeit zurück."
+
+#: Main.qml
+msgid "The Arch Linux news could not be loaded. You can still update."
+msgstr "Die Arch-Linux-Neuigkeiten konnten nicht geladen werden. Du kannst trotzdem aktualisieren."
+
+#: Main.qml
+msgid "The boot partition has only %1 free; the update needs %2. Remove old restore points first."
+msgstr "Auf der Boot-Partition sind nur %1 frei, die Aktualisierung braucht %2. Entferne zuerst alte Wiederherstellungspunkte."
+
+#: Main.qml
+msgid "The system disk has only %1 free; the update needs %2. Free up some space first."
+msgstr "Auf dem Systemlaufwerk sind nur %1 frei, die Aktualisierung braucht %2. Schaffe zuerst etwas Platz."
+
+#: Main.qml
+msgid "Read the full note"
+msgstr "Ganzen Hinweis lesen"
+
+#: Main.qml
+msgid "I have read these notes and done what they ask"
+msgstr "Ich habe diese Hinweise gelesen und befolgt"
+
+#: Main.qml
+msgid "You can keep working. Do not turn off the computer until the update has finished."
+msgstr "Du kannst weiterarbeiten. Schalte den Computer nicht aus, bis die Aktualisierung fertig ist."
+
+#: Main.qml
+msgid "There was nothing to update."
+msgstr "Es gab nichts zu aktualisieren."
+
+#: Main.qml
+msgid "%1 updated, %2 new, %3 removed."
+msgstr "%1 aktualisiert, %2 neu, %3 entfernt."
+
+#: Main.qml
+msgid "Includes: %1."
+msgstr "Darunter: %1."
+
+#: Main.qml
+msgid "Restart soon, so the new system parts are used."
+msgstr "Starte bald neu, damit die neuen Systemteile verwendet werden."
+
+#: Main.qml
+msgid "Nothing is lost: the state before the update was saved. If something does not work, go back to it in Restore Points."
+msgstr "Nichts ist verloren: Der Zustand vor der Aktualisierung wurde gespeichert. Wenn etwas nicht funktioniert, kehre unter Wiederherstellungspunkte dorthin zurück."
+
+#: Main.qml
+msgid "Details"
+msgstr "Details"
+
+#: Main.qml
+msgid "Open Restore Points"
+msgstr "Wiederherstellungspunkte öffnen"
+
+#: Main.qml
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#: Main.qml
+msgid "Update now"
+msgstr "Jetzt aktualisieren"
+
+#: Main.qml
+msgid "Restart now"
+msgstr "Jetzt neu starten"
+
+#: Main.qml
+msgid "Close"
+msgstr "Schließen"
+
+#: glassfort_update.py
+msgid "The update needs an administrator password."
+msgstr "Für die Aktualisierung ist ein Administratorpasswort nötig."
+
+#: glassfort_update.py
+msgid "The Glassfort helper service is not available."
+msgstr "Der Glassfort-Hilfsdienst ist nicht verfügbar."
+
+#: glassfort_update.py
+msgid "The update is taking very long. Check again later."
+msgstr "Die Aktualisierung dauert sehr lange. Sieh später noch einmal nach."
+
+#: glassfort_update.py
+msgid "The update failed."
+msgstr "Die Aktualisierung ist fehlgeschlagen."
+
+#: glassfort_update.py
+msgid "Another program is updating software right now. Try again later."
+msgstr "Ein anderes Programm aktualisiert gerade Software. Versuche es später noch einmal."
+
+#: glassfort_update.py
+msgid "Another system change is running. Try again later."
+msgstr "Gerade läuft eine andere Systemänderung. Versuche es später noch einmal."

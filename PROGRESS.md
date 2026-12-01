@@ -57,11 +57,11 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 
 ### glassfort-update, part 2 (sub-task started 2026-12-01T23:10:00+01:00, roadmap Phase 2, D-49/D-50)
   - [x] commit 1 helper: SystemUpgrade() (no args; polkit org.glassfort.helper.system-upgrade auth_admin_keep; fixed `pacman -Syu --noconfirm`; refuses while pacman's lock exists; output lines as D-Bus signal UpgradeOutput; audit log; unit tests); README, docs/02
-  - [ ] commit 2 glassfort-update UI (PySide6 + Kirigami): check -> news/space -> update through the helper -> summary -> restart
+  - [x] commit 2 glassfort-update UI (PySide6 + Kirigami): check -> news/space -> update through the helper -> summary -> restart
   - [ ] commit 3 known-good: after a successful session start, pin the post snapshot of the last upgrade
   - [ ] commit 4 VM test: phase2 runs the update through SystemUpgrade
   - Files: components/glassfort-helper/*, components/glassfort-update/*, docs/02-system.md, tests/vm/*
-  - Next step if interrupted: commit 2 – Kirigami UI in components/glassfort-update (look at glassfort-installer for the PySide6 + Kirigami setup)
+  - Next step if interrupted: commit 3 – known-good pin after a successful boot (user unit after the session start; snapper D-Bus as the user, ALLOW_GROUPS=wheel)
 
 ### v0.1 everywhere in the docs (sub-task started 2026-12-01T22:50:00+01:00, maintainer request)
   - [x] find every place that describes the release state (repo docs, website, wiki, GitHub About/Project, CHANGELOG)
