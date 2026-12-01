@@ -52,8 +52,13 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
 - **Files expected to change:** tests/vm/*, docs/07-testing.md, PROGRESS.md
-- **Next step if interrupted:** CI 45884008454 (34962c3) green. The Phase 2 VM run started 20:49 was killed by Claude Code because the host ran low on memory (7.1 GiB host, 4 GiB VM); not restarted, waiting for the maintainer. Rerun: tests/vm/phase2 --keep (or --memory 3072), expect 0 failed checks. Then glassfort-update, Secure Boot validation. images/*.jpg stay untracked.
+- **Next step if interrupted:** Phase 2 VM rerun started 2026-12-01 (maintainer request) with `tests/vm/phase2 --keep --memory 2560` (earlier run was killed for low host memory); results in ~/.cache/glassfort-vm/results/phase2-20261201-*. First try failed: CI ISO artifacts expire after 3 days (retention-days: 3), so CI was re-run on main via workflow_dispatch (run 46649775106, green). VM test now running with 2560 MiB (host had only 3.2 GiB free). If interrupted, check that directory's phase2.log; if stage 1 finished, continue with --reuse DIR. Expect 0 failed checks. Then glassfort-update, Secure Boot validation. images/*.jpg stay untracked.
 - **Blocked because:** –
+
+### Side tasks while the Phase 2 VM run downloads (sub-task started 2026-12-01T14:45:00+01:00, maintainer request)
+  - [x] 1 CI: keep the ISO artifact 14 days instead of 3 (expired ISO blocked today's VM rerun); phase2 says so when no ISO is left
+  - [ ] 2 installer: language switch blocks the UI ~10 s -> run keyboard/config calls asynchronously
+  - Files: .github/workflows/ci.yml, tests/vm/phase2, components/glassfort-installer/*
 
 ### Wiki as user guide (sub-task started 2026-11-26T22:00:00+01:00, maintainer request)
   - [x] D-47 (Proposed): Wiki = user guide for stable, user-facing topics; docs/ stays the specification

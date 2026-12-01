@@ -58,7 +58,11 @@ if [[ -z $iso ]]; then
             break
         fi
     done
-    [[ -n $run ]] || { echo "no green CI run with an ISO artifact" >&2; exit 1; }
+    [[ -n $run ]] || {
+        echo "no green CI run on main with an ISO artifact (CI keeps it 14 days);" >&2
+        echo "re-run CI with: gh workflow run ci.yml --ref main, or pass --iso FILE" >&2
+        exit 1
+    }
     dl=$cache/iso-$run
     if [[ ! -d $dl ]]; then
         echo "==> downloading the ISO of CI run $run"

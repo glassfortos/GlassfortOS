@@ -163,6 +163,6 @@ jobs:
           path: |
             iso-out/*.iso
             iso-out/SHA256SUMS
-          retention-days: 3
+          retention-days: 14
           compression-level: 0
           if-no-files-found: error

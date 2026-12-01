@@ -67,6 +67,9 @@ tests/vm/phase2 --iso FILE      # or a local ISO
 tests/vm/phase2 --reuse DIR     # stage 2 only, on the disk of an earlier run
 ```
 
+CI keeps the ISO artifact for 14 days. If the newest one has expired, build
+a fresh one with `gh workflow run ci.yml --ref main` (about 2.4 GB to download).
+
 1. **Stage 1 (install):** boots the ISO and waits for the installer UI,
    then runs `glassfort-install` through the QEMU guest agent with the plan
    the UI sends (German, encrypted disk). It checks that a recovery key was
