@@ -14,8 +14,9 @@ First part: the checks that run as the user, in `glassfort_update.py`.
 | 2. Free space | `check_space`: at least 3 GiB on `/` and 300 MiB on the ESP (`/boot`) |
 | 5. Plain-language summary | `changes_of_last_upgrade`, `summarize`: counts, notable packages (kernel, Plasma, graphics drivers, firmware, system core), whether a restart is recommended |
 
-Still to come: the helper's `SystemUpgrade` D-Bus method (D-49; steps 3
-and 4), the Kirigami UI (D-50), and pinning the post snapshot as "known
+The helper's `SystemUpgrade` D-Bus method (D-49, step 4) exists in
+`glassfort-helper` 0.2.0. Still to come: the Kirigami UI (D-50) with the
+snapshot description (step 3), and pinning the post snapshot as "known
 good" after the next successful boot (step 6). A preview of pending
 updates before the upgrade needs a package list without `pacman -Sy`;
 `checkupdates` (pacman-contrib) would be a new dependency, so that waits

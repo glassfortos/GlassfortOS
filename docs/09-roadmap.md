@@ -23,7 +23,7 @@ Board view: [Glassfort Roadmap](https://github.com/orgs/glassfortos/projects/1) 
 
 ## Phase 2 – Own ISO, Restore Points, update app
 
-Status: ISO, installer and Restore Points done (v0.1); update app backend started; update app interface, `SystemUpgrade` and Secure Boot open.
+Status: ISO, installer and Restore Points done (v0.1); update app backend and the helper's `SystemUpgrade` written (VM test pending); update app interface and Secure Boot open.
 
 
 - archiso profile, ISO built in CI

@@ -2,10 +2,11 @@
 # Maintainer: Glassfort project <https://github.com/glassfortos/GlassfortOS>
 
 # glassfort-helper: privileged D-Bus service behind polkit (docs/02, docs/05,
-# D-44). Phase 2: snapshot restore for the Time Machine.
+# D-44). Phase 2: snapshot restore for the Time Machine, system upgrade for
+# the update app (D-49).
 
 pkgname=glassfort-helper
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Glassfort privileged helper: validated system actions behind polkit'
 arch=('x86_64')
@@ -16,6 +17,8 @@ depends=(
     'glibc'
     'dbus'
     'polkit'
+    'systemd'
+    'pacman'
     'limine-snapper-sync>=1.33.0-2'
 )
 makedepends=('cargo')
@@ -25,19 +28,21 @@ source=(
     'Cargo.lock'
     'main.rs'
     'restore.rs'
+    'upgrade.rs'
     'glassfort-helper.service'
     'org.glassfort.Helper1.conf'
     'org.glassfort.Helper1.service'
     'org.glassfort.helper.policy'
 )
-sha256sums=('16b8203c6d07d6108685d16d37960990c10ef832f73250c9f0906524616ed5a1'
-            'd856ca23961a39b36280c504bbc6872a007ccf30590b721df9bbd43f8d4c7c40'
-            '0835c9381b63d9d16906df598cd0776c0b710bc0f3a4f0dced699a320937b35a'
+sha256sums=('a09efc326b89bb526c52e619627bb8c62121974c16321274f56ea70ec1ffdd34'
+            'afd2fc4b65c94968dc2f29419811a60586bf107cf60fe1a90a78e1cc0167474f'
+            '0cbefac919d335c453456242a93ed0af2b9c1bf6978036799b0a86cf82c51d62'
             '10d5ba62c84a3660826018c35f75c6775a8711e4206f2793b0fd9a60faf8b951'
+            '572532f8823af2abf48547deb5c2e57266e2d348eec34785b57ecd7e1317c035'
             'faf4776264a1c06d60044e82caa281855cddb432d1142a356f22c75b75ce9857'
             '13d3185873127b8d68d1bedd2e298d9d1f949182687c71b48ca362653781b8d3'
             '1a80797bd7e46e8032e3c1a9224785279fbbdb93c2361337af114225bb6300fe'
-            'df2169cae1f2eee864b85af7b4348c6e8ccc3d97995158836e9aec0a977df764')
+            'f8cc750ca91b0b54c0b5d8e34c4ff3885076f9f16f8df514ba4e90c35b2086a8')
 
 prepare() {
     cd "${srcdir}"

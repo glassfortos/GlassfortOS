@@ -4,10 +4,12 @@
 //! It runs as root, owns `org.glassfort.Helper1` on the system bus and offers
 //! a small set of typed actions. Every action is checked with polkit for the
 //! calling bus name before anything runs; every request and its outcome go to
-//! the journal (stderr of the systemd unit). Phase 2 has one action:
-//! restoring a snapshot for the Time Machine.
+//! the journal (stderr of the systemd unit). Phase 2 has two actions:
+//! restoring a snapshot for the Time Machine and a full system upgrade for
+//! the update app (D-49).
 
 mod restore;
+mod upgrade;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -15,12 +17,14 @@ use std::time::Duration;
 
 use tokio::sync::Mutex;
 use zbus::message::Header;
+use zbus::object_server::SignalEmitter;
 use zbus::Variant;
 use zbus::{fdo, interface, Connection};
 
 const BUS_NAME: &str = "org.glassfort.Helper1";
 const OBJECT_PATH: &str = "/org/glassfort/Helper1";
 const ACTION_RESTORE: &str = "org.glassfort.helper.restore-snapshot";
+const ACTION_UPGRADE: &str = "org.glassfort.helper.system-upgrade";
 /// Exit after this long without a request; D-Bus activation starts the
 /// service again when needed.
 const IDLE_EXIT: Duration = Duration::from_secs(300);
@@ -111,6 +115,65 @@ impl Helper {
         self.activity.notify_one();
         result.map_err(fdo::Error::Failed)
     }
+
+    /// Upgrade the whole system (`pacman -Syu`). Takes no arguments: the
+    /// caller cannot choose packages or options. pacman's output arrives as
+    /// `UpgradeOutput` signals while it runs; the call returns when pacman
+    /// has finished, so callers need a long method call timeout.
+    async fn system_upgrade(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] conn: &Connection,
+        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
+    ) -> fdo::Result<()> {
+        self.activity.notify_one();
+        let sender = header
+            .sender()
+            .map(|s| s.to_string())
+            .ok_or_else(|| fdo::Error::AccessDenied("No sender".into()))?;
+        let uid = caller_uid(conn, &sender).await;
+        let who = uid.map_or_else(|| sender.clone(), |u| format!("uid {u}"));
+
+        if let Err(e) = authorize(conn, &sender, ACTION_UPGRADE).await {
+            eprintln!("audit: system-upgrade by {who}: not authorized");
+            return Err(e);
+        }
+        let Ok(_guard) = self.busy.try_lock() else {
+            eprintln!("audit: system-upgrade by {who}: refused, another action is running");
+            return Err(fdo::Error::Failed(
+                "Another system change is running".into(),
+            ));
+        };
+
+        eprintln!("audit: system-upgrade by {who}: started");
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        let run = upgrade::run(tx);
+        tokio::pin!(run);
+        let result = loop {
+            tokio::select! {
+                Some(line) = rx.recv() => {
+                    let _ = Self::upgrade_output(&emitter, &line).await;
+                    self.activity.notify_one();
+                }
+                result = &mut run => {
+                    while let Ok(line) = rx.try_recv() {
+                        let _ = Self::upgrade_output(&emitter, &line).await;
+                    }
+                    break result;
+                }
+            }
+        };
+        match &result {
+            Ok(()) => eprintln!("audit: system-upgrade by {who}: done"),
+            Err(e) => eprintln!("audit: system-upgrade by {who}: failed: {e}"),
+        }
+        self.activity.notify_one();
+        result.map_err(fdo::Error::Failed)
+    }
+
+    /// One line of pacman's output during `SystemUpgrade`.
+    #[zbus(signal)]
+    async fn upgrade_output(emitter: &SignalEmitter<'_>, line: &str) -> zbus::Result<()>;
 
     /// Interface version, so clients can check what the helper offers.
     #[zbus(property)]

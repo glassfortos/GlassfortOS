@@ -52,15 +52,23 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
 - **Files expected to change:** tests/vm/*, PROGRESS.md
-- **Next step if interrupted:** see sub-task "v0.1 everywhere in the docs" below; afterwards glassfort-update (helper SystemUpgrade, Kirigami UI, known-good pin), then Secure Boot. Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de).
+- **Next step if interrupted:** see sub-task "glassfort-update, part 2" below; then Secure Boot. Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de).
 - **Blocked because:** –
+
+### glassfort-update, part 2 (sub-task started 2026-12-01T23:10:00+01:00, roadmap Phase 2, D-49/D-50)
+  - [x] commit 1 helper: SystemUpgrade() (no args; polkit org.glassfort.helper.system-upgrade auth_admin_keep; fixed `pacman -Syu --noconfirm`; refuses while pacman's lock exists; output lines as D-Bus signal UpgradeOutput; audit log; unit tests); README, docs/02
+  - [ ] commit 2 glassfort-update UI (PySide6 + Kirigami): check -> news/space -> update through the helper -> summary -> restart
+  - [ ] commit 3 known-good: after a successful session start, pin the post snapshot of the last upgrade
+  - [ ] commit 4 VM test: phase2 runs the update through SystemUpgrade
+  - Files: components/glassfort-helper/*, components/glassfort-update/*, docs/02-system.md, tests/vm/*
+  - Next step if interrupted: commit 2 – Kirigami UI in components/glassfort-update (look at glassfort-installer for the PySide6 + Kirigami setup)
 
 ### v0.1 everywhere in the docs (sub-task started 2026-12-01T22:50:00+01:00, maintainer request)
   - [x] find every place that describes the release state (repo docs, website, wiki, GitHub About/Project, CHANGELOG)
   - [x] update them; checks: links, JSON, consistency with DECISIONS
   - [x] commit + push repo (ff9478e), push wiki, GitHub Project board (Restore Points done, update app in progress, v0.1 item), Discussions announcement #1
   - [x] fix: Pages deploy fails on the first attempt ("No artifacts named github-pages") – split build and deploy jobs as in GitHub's starter workflow
-  - Next step if interrupted: check that the Website run of the pages.yml fix deploys on the first attempt; then glassfort-update. Was: grep for "no public", "being tested", "not released", "coming", "preview", "Phase 2" across docs/, website/, README, CONTRIBUTING, wiki
+  - done: Website run of 79a1974 deployed on the first attempt. Was: grep for "no public", "being tested", "not released", "coming", "preview", "Phase 2" across docs/, website/, README, CONTRIBUTING, wiki
 
 ### Side tasks while the Phase 2 VM run downloads (sub-task started 2026-12-01T14:45:00+01:00, maintainer request)
   - [x] 1 CI: keep the ISO artifact 14 days instead of 3 (expired ISO blocked today's VM rerun); phase2 says so when no ISO is left

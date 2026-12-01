@@ -18,4 +18,16 @@
       <allow_active>auth_admin_keep</allow_active>
     </defaults>
   </action>
+
+  <action id="org.glassfort.helper.system-upgrade">
+    <description>Update the system</description>
+    <description xml:lang="de">Das System aktualisieren</description>
+    <message>Authentication is required to update the system.</message>
+    <message xml:lang="de">Zum Aktualisieren des Systems ist eine Authentifizierung erforderlich.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
 </policyconfig>
