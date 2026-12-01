@@ -38,7 +38,7 @@ Claude Code adds new decisions as **Proposed**. Only the maintainer sets **Decid
 | D-26 | Signing key | Offline on hardware token; CI builds unsigned, maintainer signs. Until the real key exists, VM tests use a throwaway key that never leaves the VM | Decided | 2026-11-22 |
 | D-27 | Telemetry | None: Glassfort sends no usage or hardware data. Bug reports only when the user files them | Decided | 2026-12-01 |
 | D-28 | Community channel | Forum, Matrix or Discord | Open | – |
-| D-29 | v0.1 scope | Proposal: Phase 1 complete | Open | – |
+| D-29 | v0.1 scope | v0.1 is a **developer preview**: Phase 1 plus the Phase 2 ISO, installer and Restore Points, after `tests/vm/phase2` passes on the release ISO. Git tag `v0.1`, GitHub pre-release; the ISO keeps its dated name `glassfort-2026.12` (D-25) | Decided | 2026-12-01 |
 | D-30 | Domains | `glassfort.org` primary, `glassfortos.com` redirect – not yet registered | Open | – |
 | D-31 | Legal (Germany) | Impressum, privacy policy, side-activity check | Open | – |
 | D-32 | `glassfort-settings` dependencies | Hard `depends` on everything its configuration needs: snapper, snap-pac, btrfs-progs, limine, limine-mkinitcpio-hook, limine-snapper-sync, linux-lts + headers, firewalld, apparmor, zram-generator, keyd | Decided | 2026-11-22 |
@@ -51,6 +51,7 @@ Claude Code adds new decisions as **Proposed**. Only the maintainer sets **Decid
 | D-39 | Default apps in `glassfort-desktop` | Hard dependencies (installed with the meta package), not optdepends | Decided | 2026-11-24 |
 | D-40 | LibreOffice | `libreoffice-fresh` | Decided | 2026-11-24 |
 | D-41 | Boot splash | Plymouth with a Glassfort theme; `glassfort-desktop` depends on plymouth, `glassfort-setup` adds the initramfs hook and `quiet splash` | Decided | 2026-11-25 |
+| D-51 | Developer preview hosting | Developer previews attach the ISO to the GitHub release in two parts below the 2 GiB per-file limit, with `SHA256SUMS` and joining instructions; a workflow publishes the exact CI artifact that passed the VM tests. User releases still go to SourceForge and/or an own mirror | Decided | 2026-12-01 |
 | D-50 | Update app stack | `glassfort-update` is a Kirigami app in Python + PySide6, like the installer (D-42); everything that needs root goes through `glassfort-helper` (D-49) | Decided | 2026-12-01 |
 | D-49 | System upgrade privilege | `pacman -Syu` runs only through a typed `glassfort-helper` D-Bus method `SystemUpgrade` (no arguments, no package list from the caller; polkit `auth_admin_keep`; journal audit log). This extends D-44 in Phase 2; no pkexec wrapper | Decided | 2026-12-01 |
 | D-48 | Shortcut overlay trigger | `Super+K` opens the shortcut list (plasmoid `org.glassfort.shortcuts`, keyboard icon in the top bar, global shortcut set by the default layout). A letter works on every keyboard layout; `Super+/` (first choice) did nothing on the German layout. "Hold `Super`" is a later goal: on Wayland only KWin sees a held modifier, so it needs a KWin plugin | Decided | 2026-12-01 |

@@ -4,7 +4,7 @@ Order of priority: first what everything is judged by (look and usability), then
 
 Board view: [Glassfort Roadmap](https://github.com/orgs/glassfortos/projects/1) (GitHub Project). This file stays the source of truth; when a phase or deliverable changes here, update the board as well.
 
-**v0.1 scope: Open.** Proposal: v0.1 = Phase 1 complete (installable on top of a plain Arch install).
+**v0.1 – Developer Preview (D-29):** Phase 1 complete plus the Phase 2 ISO, installer and Restore Points, tested with `tests/vm/phase2`. For developers and testers only: no hosted repository or signing key yet, no update app interface, no Secure Boot.
 
 ## Phase 0 – Repository foundation
 
@@ -22,6 +22,9 @@ Board view: [Glassfort Roadmap](https://github.com/orgs/glassfortos/projects/1) 
 - **Done when:** on a fresh Arch install, `pacman -S glassfort-desktop` (after adding the repo) turns it into Glassfort, and a broken update can be rolled back from the boot menu.
 
 ## Phase 2 – Own ISO, Restore Points, update app
+
+Status: ISO, installer and Restore Points done (v0.1); update app backend started; update app interface, `SystemUpgrade` and Secure Boot open.
+
 
 - archiso profile, ISO built in CI
 - `glassfort-installer` (QML/Kirigami + archinstall), moved forward from Phase 4 (D-12: no interim Calamares)

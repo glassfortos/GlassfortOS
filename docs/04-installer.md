@@ -2,7 +2,7 @@
 
 ## Live ISO
 
-- Boots straight into the Glassfort desktop (Wayland), installer opens automatically – similar to the macOS setup assistant.
+- Boots straight into the Glassfort desktop (Wayland), installer opens automatically – similar to the macOS setup assistant. Built in CI from `iso/`.
 - Orca screen reader available from the first screen (`Super+Alt+S`); keyboard navigation everywhere.
 
 ## Installer (`glassfort-installer`)

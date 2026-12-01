@@ -23,15 +23,18 @@ optional VM.
 
 ## Status
 
-**Phase 1 (foundation on plain Arch) is complete** – but Glassfort is not
-ready for users yet: there is no public package repository and no
-installer image. Phase 2 brings the own ISO, Restore Points, the update app
-and Secure Boot ([roadmap](docs/09-roadmap.md)).
+Phase 1 is complete; Phase 2 is in progress ([roadmap](docs/09-roadmap.md)).
+CI builds an installable ISO; the first developer preview (v0.1) is being
+tested. Glassfort is **not ready for daily use**.
 
-What works today, tested end to end in a VM (`tests/vm/phase1`): on a plain
-Arch install with Btrfs and Limine, `pacman -S glassfort-desktop` turns the
-system into Glassfort, and a broken update can be rolled back from the boot
-menu.
+What works today, tested end to end in a VM (`tests/vm/phase2`): boot the
+ISO into the Glassfort live desktop, install with Glassfort's own
+installer (encrypted Btrfs, Limine), then break an update and roll back
+from the boot menu or from Restore Points.
+
+Not there yet: a hosted package repository and signing key (installed
+systems keep the Glassfort packages from the ISO; Arch updates work as
+usual), the update app's interface, and Secure Boot.
 
 ## What is in it
 
@@ -42,9 +45,12 @@ menu.
 | **Glass design** | Own colour schemes, Kvantum and GTK themes generated from one palette, light/dark switching by time of day, Inter and JetBrains Mono, wallpaper, boot splash, login and lock screen. |
 | **Windows-style shell** | Own Plasma widgets: start menu (search, pinned apps, recent files), dock (pinned and running apps, live previews, jump lists), control center (Wi-Fi, Bluetooth, volume, brightness, night light, dark mode, Do Not Disturb, screen recording). |
 | **Curated Plasma** | KDE Plasma 6 with a curated set of apps: Firefox, Thunderbird, LibreOffice, Dolphin, kitty and more. |
+| **Restore Points** | A timeline of snapshots in System Settings; keep a state or go back to it, through a small privileged helper with a password prompt. |
+| **Own installer** | Five screens (language, Wi-Fi, disk, user, look), encrypted by default, with a recovery key; English and German. |
+| **Shortcut list** | `Super+K` shows the important shortcuts; `Ctrl+Shift+Esc` opens the system monitor. |
 
-Planned: Restore Points and update app (Phase 2), an AI assistant that can only
-use typed, validated tools (Phase 3), own installer and first boot
+Planned: the update app's interface and Secure Boot (rest of Phase 2), an
+AI assistant that can only use typed, validated tools (Phase 3), first boot
 (Phase 4), Windows apps in a VM (Phase 5).
 
 ## Repository
@@ -55,7 +61,8 @@ use typed, validated tools (Phase 3), own installer and first boot
 | [`docs/`](docs/) | Specification: [overview](docs/00-overview.md), [architecture](docs/01-architecture.md), [system](docs/02-system.md), [desktop & design](docs/03-desktop-design.md), [testing](docs/07-testing.md), [roadmap](docs/09-roadmap.md), [decisions](docs/DECISIONS.md) |
 | [`repo/`](repo/) | Signing and publishing the `[glassfort]` package repository |
 | [`scripts/`](scripts/) | CI and developer tools (headless screenshots of widgets and whole sessions, qmllint, link check) |
-| [`tests/vm/`](tests/vm/) | Automated Phase 1 VM test (QEMU/KVM, OVMF) |
+| [`iso/`](iso/) | archiso profile of the live ISO |
+| [`tests/vm/`](tests/vm/) | Automated VM tests (QEMU/KVM, OVMF): plain Arch (Phase 1), install from the ISO and roll back (Phase 2), live ISO |
 
 For contributors: [`CONTRIBUTING.md`](CONTRIBUTING.md),
 [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
