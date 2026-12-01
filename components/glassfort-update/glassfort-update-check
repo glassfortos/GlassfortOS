@@ -1,0 +1,4 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Checks before and after a Glassfort system upgrade (JSON output).
+exec python3 /usr/lib/glassfort-update/glassfort_update.py "$@"

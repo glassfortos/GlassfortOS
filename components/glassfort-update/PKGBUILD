@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Glassfort project <https://github.com/glassfortos/GlassfortOS>
+
+# glassfort-update: Glassfort's update app (docs/02-system.md, "Update
+# flow"; D-49, D-50). First part: the unprivileged checks before and after
+# an upgrade. The Kirigami UI and the helper's SystemUpgrade method follow.
+
+pkgname=glassfort-update
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Glassfort update app: Arch news, free space and upgrade summary'
+arch=('any')
+url='https://github.com/glassfortos/GlassfortOS'
+license=('GPL-3.0-or-later')
+depends=('python')
+checkdepends=('python-pytest')
+source=(
+    'glassfort_update.py'
+    'glassfort-update-check'
+    'test_glassfort_update.py'
+)
+sha256sums=(
+    '218cbb1656286fa505a703576f7cfd82a972aba68784ff9264377c80d620f1f8'
+    '05dc02fa2e6b3ce26132c09f215dfd7dc4c82c5f3db3523f442552e6638bab3e'
+    '4260d46125c0b30c5e51d06179d518b1d5c3085f8276586cf3fd3cd4de9229e9'
+)
+
+check() {
+    cd "${srcdir}"
+    python -m pytest -q -p no:cacheprovider test_glassfort_update.py
+}
+
+package() {
+    cd "${srcdir}"
+    install -Dm644 glassfort_update.py "${pkgdir}/usr/lib/glassfort-update/glassfort_update.py"
+    install -Dm755 glassfort-update-check "${pkgdir}/usr/bin/glassfort-update-check"
+}

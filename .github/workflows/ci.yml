@@ -49,6 +49,13 @@ jobs:
           pytest -q -p no:cacheprovider
           ./update-po --check
 
+      - name: Python (update app)
+        working-directory: components/glassfort-update
+        run: |
+          ruff check .
+          ruff format --check .
+          pytest -q -p no:cacheprovider
+
       - name: Translations (Restore Points)
         run: components/glassfort-timemachine/update-po --check
 

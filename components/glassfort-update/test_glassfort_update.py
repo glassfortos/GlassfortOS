@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Tests for the unprivileged update checks."""
+
+from __future__ import annotations
+
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import glassfort_update as gu
+
+FEED = """<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>Arch Linux: Recent news updates</title>
+<item>
+  <title>foo &gt;= 2.0 update requires manual intervention</title>
+  <link>https://archlinux.org/news/foo-update/</link>
+  <description>&lt;p&gt;Run &lt;code&gt;pacman -Syu --overwrite '*'&lt;/code&gt;
+    &amp;amp; reboot.&lt;/p&gt;</description>
+  <pubDate>Mon, 30 Nov 2026 10:00:00 +0000</pubDate>
+</item>
+<item>
+  <title>New mirror policy</title>
+  <link>https://archlinux.org/news/mirrors/</link>
+  <description>Nothing to do.</description>
+  <pubDate>Sun, 29 Nov 2026 10:00:00 +0000</pubDate>
+</item>
+<item>
+  <title>Old change: Manual Intervention needed for bar</title>
+  <link>https://archlinux.org/news/bar/</link>
+  <description>old</description>
+  <pubDate>Fri, 02 Jan 2026 10:00:00 +0000</pubDate>
+</item>
+<item><title>No date</title></item>
+<item><title>Bad date</title><pubDate>yesterday</pubDate></item>
+</channel></rss>
+"""
+
+LOG = """\
+[2026-11-01T09:00:00+0100] [PACMAN] Running 'pacman -Syu'
+[2026-11-01T09:00:05+0100] [PACMAN] starting full system upgrade
+[2026-11-01T09:00:30+0100] [ALPM] upgraded firefox (140.0-1 -> 141.0-1)
+[2026-11-01T09:00:40+0100] [ALPM] transaction completed
+[2026-11-28T18:00:00+0100] [PACMAN] Running 'pacman -Syu'
+[2026-11-28T18:00:04+0100] [PACMAN] synchronizing package lists
+[2026-11-28T18:00:09+0100] [PACMAN] starting full system upgrade
+[2026-11-28T18:00:20+0100] [ALPM] transaction started
+[2026-11-28T18:00:21+0100] [ALPM] upgraded linux-lts (6.12.60-1 -> 6.12.61-1)
+[2026-11-28T18:00:22+0100] [ALPM] upgraded kwin (6.8.2-1 -> 6.8.3-1)
+[2026-11-28T18:00:23+0100] [ALPM] installed libfoo (1.0-1)
+[2026-11-28T18:00:24+0100] [ALPM] removed oldlib (0.9-2)
+[2026-11-28T18:00:25+0100] [ALPM] upgraded mesa (1:25.2.0-1 -> 1:25.2.1-1)
+[2026-11-28T18:00:26+0100] [ALPM-SCRIPTLET] some output (not a change)
+[2026-11-28T18:00:30+0100] [ALPM] transaction completed
+[2026-11-28T19:00:00+0100] [PACMAN] Running 'pacman -S htop'
+[2026-11-28T19:00:05+0100] [ALPM] installed htop (3.4.1-1)
+"""
+
+
+def test_parse_news_skips_malformed_items_and_strips_markup() -> None:
+    items = gu.parse_news(FEED)
+    assert [i.title for i in items][:2] == [
+        "foo >= 2.0 update requires manual intervention",
+        "New mirror policy",
+    ]
+    assert len(items) == 3
+    assert items[0].summary == "Run pacman -Syu --overwrite '*' & reboot."
+    assert items[0].published == datetime(2026, 11, 30, 10, tzinfo=UTC)
+
+
+def test_news_needing_attention_since_last_upgrade() -> None:
+    items = gu.parse_news(FEED)
+    since = gu.last_upgrade(LOG)
+    found = gu.news_needing_attention(items, since)
+    assert [i.link for i in found] == ["https://archlinux.org/news/foo-update/"]
+
+
+def test_news_needing_attention_without_last_upgrade_is_oldest_first() -> None:
+    found = gu.news_needing_attention(gu.parse_news(FEED), None)
+    assert [i.link for i in found] == [
+        "https://archlinux.org/news/bar/",
+        "https://archlinux.org/news/foo-update/",
+    ]
+
+
+def test_fetch_news_refuses_plain_http() -> None:
+    try:
+        gu.fetch_news("http://archlinux.org/feeds/news/")
+    except ValueError:
+        return
+    raise AssertionError("plain http accepted")
+
+
+def test_last_upgrade() -> None:
+    assert gu.last_upgrade(LOG) == datetime.fromisoformat("2026-11-28T18:00:09+01:00")
+    assert gu.last_upgrade("") is None
+    assert gu.last_upgrade("[2026-11-28T18:00:09+0100] [PACMAN] Running 'pacman -S x'\n") is None
+
+
+def test_changes_of_last_upgrade_stop_at_next_command() -> None:
+    changes = gu.changes_of_last_upgrade(LOG)
+    assert [(c.action, c.package) for c in changes] == [
+        ("upgraded", "linux-lts"),
+        ("upgraded", "kwin"),
+        ("installed", "libfoo"),
+        ("removed", "oldlib"),
+        ("upgraded", "mesa"),
+    ]
+    assert changes[0].version == "6.12.60-1 -> 6.12.61-1"
+    assert gu.changes_of_last_upgrade("") == []
+
+
+def test_summarize() -> None:
+    s = gu.summarize(gu.changes_of_last_upgrade(LOG))
+    assert (s.upgraded, s.installed, s.removed) == (3, 1, 1)
+    assert s.notable == ["Linux kernel", "Plasma", "Graphics drivers"]
+    assert s.restart_recommended
+
+
+def test_summarize_small_update_needs_no_restart() -> None:
+    s = gu.summarize([gu.Change("upgraded", "firefox", "140.0-1 -> 141.0-1")])
+    assert s.notable == []
+    assert not s.restart_recommended
+    # A removed kernel package alone is no reason to restart.
+    assert not gu.summarize([gu.Change("removed", "linux", "6.1-1")]).restart_recommended
+
+
+def test_space_problems() -> None:
+    assert gu.space_problems(gu.MIN_FREE_ROOT, gu.MIN_FREE_ESP) == []
+    problems = gu.space_problems(gu.MIN_FREE_ROOT - 1, gu.MIN_FREE_ESP - 1)
+    assert [p.where for p in problems] == ["system", "boot"]
+
+
+def test_after_command_prints_json(tmp_path: Path, monkeypatch, capsys) -> None:
+    log = tmp_path / "pacman.log"
+    log.write_text(LOG)
+    monkeypatch.setattr(gu, "PACMAN_LOG", log)
+    assert gu.main(["after"]) == 0
+    out = capsys.readouterr().out
+    assert '"restart_recommended": true' in out
+    assert '"upgraded": 3' in out
