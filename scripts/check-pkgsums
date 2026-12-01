@@ -23,6 +23,8 @@ while read -r pkgbuild; do
     # Source the PKGBUILD in a subshell and print "file<TAB>sum" per entry.
     pairs=$(
         cd "$dir"
+        source=()
+        sha256sums=()
         # shellcheck disable=SC1091
         source ./PKGBUILD
         for i in "${!source[@]}"; do
