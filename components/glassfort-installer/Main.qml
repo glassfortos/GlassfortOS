@@ -42,6 +42,10 @@ Kirigami.ApplicationWindow {
         plan = p;
     }
 
+    function setPlanValues(values) {
+        plan = Object.assign({}, plan, values);
+    }
+
     function next() {
         let i = step + 1;
         // Screen 2 (Wi-Fi) is skipped when the computer is wired.
@@ -130,6 +134,7 @@ Kirigami.ApplicationWindow {
                     id: languagePage
                     plan: window.plan
                     onEdited: (key, value) => window.setPlan(key, value)
+                    onEditedMany: values => window.setPlanValues(values)
                 }
                 NetworkPage {
                     id: networkPage

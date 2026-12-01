@@ -15,6 +15,9 @@ Item {
     readonly property bool canContinue: plan.locale !== "" && plan.keyboard !== ""
 
     signal edited(string key, var value)
+    // Several plan keys at once: one plan update re-evaluates the bindings
+    // once instead of once per key.
+    signal editedMany(var values)
 
     function indexOf(list, key, value) {
         for (let i = 0; i < list.length; i++) {
@@ -51,9 +54,11 @@ Item {
                     highlighted: ListView.isCurrentItem
                     onClicked: {
                         installer.setLanguage(modelData.locale);
-                        page.edited("locale", modelData.locale);
-                        page.edited("keyboard", modelData.keyboard);
-                        page.edited("timezone", modelData.timezone);
+                        page.editedMany({
+                            locale: modelData.locale,
+                            keyboard: modelData.keyboard,
+                            timezone: modelData.timezone
+                        });
                         installer.setKeyboard(modelData.keyboard);
                     }
                 }

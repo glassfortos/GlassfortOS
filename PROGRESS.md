@@ -57,7 +57,8 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 
 ### Side tasks while the Phase 2 VM run downloads (sub-task started 2026-12-01T14:45:00+01:00, maintainer request)
   - [x] 1 CI: keep the ISO artifact 14 days instead of 3 (expired ISO blocked today's VM rerun); phase2 says so when no ISO is left
-  - [ ] 2 installer: language switch blocks the UI ~10 s -> run keyboard/config calls asynchronously
+  - [x] 2 installer: language switch blocks the UI ~10 s. Cause (likely): the time zone ComboBox binding reads installer.timezones, which runs `timedatectl list-timezones` synchronously, on every plan change (3 per click) and on retranslate. Fix: cache time zones/keyboards in installer_ui.py, one plan update per click (committed)
+  - [ ] 2b verify the language switch is instant in the live ISO VM (tests/vm/live-iso, after the phase2 run frees memory)
   - Files: .github/workflows/ci.yml, tests/vm/phase2, components/glassfort-installer/*
 
 ### Wiki as user guide (sub-task started 2026-11-26T22:00:00+01:00, maintainer request)

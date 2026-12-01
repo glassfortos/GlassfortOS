@@ -73,6 +73,11 @@ class Installer(QObject):
         self._proc: QProcess | None = None
         self._buf = b""
         self._error = ""
+        # QML bindings read these properties again on every plan change and
+        # on retranslate; compute them once (per language) instead of running
+        # timedatectl each time, which blocked the UI for seconds.
+        self._timezones = _run(["timedatectl", "list-timezones"]).split() or ["UTC"]
+        self._keyboards = self._translated_keyboards()
 
     # --- Language and keyboard -------------------------------------------------
 
@@ -88,20 +93,24 @@ class Installer(QObject):
             for lang in data.LANGUAGES
         ]
 
+    @staticmethod
+    def _translated_keyboards() -> list[dict]:
+        return [{"keymap": k[0], "name": _(k[3])} for k in data.KEYBOARDS]
+
     @Property("QVariantList", notify=languageChanged)
     def keyboards(self) -> list[dict]:
-        return [{"keymap": k[0], "name": _(k[3])} for k in data.KEYBOARDS]
+        return self._keyboards
 
     @Property("QVariantList", constant=True)
     def timezones(self) -> list[str]:
-        out = _run(["timedatectl", "list-timezones"]).split()
-        return out or ["UTC"]
+        return self._timezones
 
     @Slot(str)
     def setLanguage(self, locale: str) -> None:
         """Switch the UI language for strings looked up from now on."""
         os.environ["LANGUAGE"] = locale
         _translation["current"] = gettext.translation(DOMAIN, languages=[locale], fallback=True)
+        self._keyboards = self._translated_keyboards()
         self.languageChanged.emit()
 
     @Slot(str)
