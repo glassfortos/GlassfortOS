@@ -32,13 +32,16 @@ To publish a release, fill in all fields and push:
   "url": "https://…/glassfort-2027.01-x86_64.iso",
   "size": "2.6 GB",
   "sha256": "…",
-  "signature": "https://…/glassfort-2027.01-x86_64.iso.sig"
+  "signature": "https://…/glassfort-2027.01-x86_64.iso.sig",
+  "note": null
 }
 ```
 
 The ISO itself is not hosted here: GitHub limits release files to 2 GiB
 (docs/08, Hosting). `signature` may be `null` until the signing key exists
-(D-26).
+(D-26). `note` is an optional line under the version, e.g. for a developer
+preview whose ISO comes in parts on the GitHub release page (D-51); `url`
+then points to that page.
 
 ## Local preview
 

@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Publish a developer preview (D-29, D-51): takes the ISO artifact of a CI
+# run that passed the VM tests, renames it to its release name, splits it
+# below GitHub's 2 GiB per-file limit and attaches it to a draft
+# pre-release with SHA256SUMS. The release is created as a draft at the CI
+# run's commit; the maintainer publishes it after a last look.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: CI run whose "iso" artifact passed tests/vm/phase2
+        required: true
+      tag:
+        description: Release tag, e.g. v0.1
+        required: true
+      iso_name:
+        description: Release ISO name without -x86_64.iso, e.g. glassfort-2026.12
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    name: Draft release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
+      ISO_NAME: ${{ inputs.iso_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check inputs
+        run: |
+          [[ $RUN_ID =~ ^[0-9]+$ ]] || { echo "run_id must be a number"; exit 1; }
+          [[ $TAG =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "tag must look like v0.1"; exit 1; }
+          [[ $ISO_NAME =~ ^glassfort-[0-9]{4}\.[0-9]{2}$ ]] || { echo "iso_name must look like glassfort-2026.12"; exit 1; }
+          [[ -f docs/releases/$TAG.md ]] || { echo "missing release notes docs/releases/$TAG.md"; exit 1; }
+          read -r conclusion branch sha < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
+            -q '[.conclusion, .head_branch, .head_sha] | @tsv')
+          [[ $conclusion == success && $branch == main ]] || { echo "run $RUN_ID is not a green run on main"; exit 1; }
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+
+      - name: Download the tested ISO
+        uses: actions/download-artifact@v8
+        with:
+          name: iso
+          path: iso-in
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify, rename and split
+        run: |
+          cd iso-in
+          sha256sum -c SHA256SUMS
+          src=$(ls ./*.iso)
+          mkdir ../out
+          iso=$ISO_NAME-x86_64.iso
+          mv "$src" "../out/$iso"
+          cd ../out
+          split -b 1900M -d -a 2 "$iso" "$iso.part"
+          sha256sum "$iso" "$iso".part* > SHA256SUMS
+          rm "$iso"
+          cat SHA256SUMS
+          ls -l
+
+      - name: Create the draft pre-release
+        run: |
+          gh release create "$TAG" out/* \
+            --draft --prerelease \
+            --target "$SHA" \
+            --title "Glassfort $TAG – Developer Preview" \
+            --notes-file "docs/releases/$TAG.md"

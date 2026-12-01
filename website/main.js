@@ -87,6 +87,8 @@ document.querySelectorAll(".mode-switch button").forEach((btn, _i, all) => {
   field("url").href = rel.url;
   field("size").textContent = rel.size;
   field("sha256").textContent = rel.sha256;
+  if (rel.note) field("note").textContent = rel.note;
+  else ready.querySelector('[data-optional="note"]').hidden = true;
   if (rel.signature) field("signature").href = rel.signature;
   else ready.querySelector('[data-optional="signature"]').hidden = true;
   document.querySelector('[data-dl="pending"]').hidden = true;
