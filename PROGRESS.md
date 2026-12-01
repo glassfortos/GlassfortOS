@@ -51,8 +51,8 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] local [glassfort] repo from CI packages, signed with repo/vm-test-key
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
-- **Files expected to change:** tests/vm/*, docs/07-testing.md, PROGRESS.md
-- **Next step if interrupted:** Phase 2 VM rerun started 2026-12-01 (maintainer request) with `tests/vm/phase2 --keep --memory 2560` (earlier run was killed for low host memory); results in ~/.cache/glassfort-vm/results/phase2-20261201-*. First try failed: CI ISO artifacts expire after 3 days (retention-days: 3), so CI was re-run on main via workflow_dispatch (run 46649775106, green). VM test now running with 2560 MiB (host had only 3.2 GiB free). If interrupted, check that directory's phase2.log; if stage 1 finished, continue with --reuse DIR. Expect 0 failed checks. Then glassfort-update, Secure Boot validation. images/*.jpg stay untracked.
+- **Files expected to change:** tests/vm/*, PROGRESS.md
+- **Next step if interrupted:** Phase 2 VM rerun PASSED 2026-12-01 (28/28 checks, 2560 MiB, ISO of CI run 46662941191 with all of today's fixes; keyboard icon of the shortcut list visible in the top bar). Next: live-iso check of the installer fixes (2b) and session checks (5b: Super+/, Ctrl+Shift+Esc, German layout), then glassfort-update (helper SystemUpgrade, UI), Secure Boot validation. images/*.jpg stay untracked.
 - **Blocked because:** –
 
 ### Side tasks while the Phase 2 VM run downloads (sub-task started 2026-12-01T14:45:00+01:00, maintainer request)

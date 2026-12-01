@@ -87,7 +87,12 @@ The installer UI itself is not clicked through here; see below.
 First green run: 2026-11-26, 21 checks ok, about 20 minutes (ISO from CI
 run 45834497492). Results go to
 `~/.cache/glassfort-vm/results/phase2-<time>/`; `--keep` keeps the 60 GiB
-sparse disk. Needs the same tools as Phase 1 plus a 4 GiB VM.
+sparse disk. Needs the same tools as Phase 1 plus a 4 GiB VM; `--memory 2560`
+is enough when the host is short on memory.
+
+Last green run: 2026-12-01, 28 checks ok (now including restore through
+glassfort-helper and pinning as a normal user), 2560 MiB VM, ISO from CI
+run 46662941191.
 
 ## Live ISO: boot and screenshots
 
