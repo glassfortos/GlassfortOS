@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // Glassfort default desktop layout (docs/03-desktop-design.md):
-// - slim top bar: system tray, control center, clock
+// - slim top bar: system tray, shortcut list, control center, clock
 // - floating dock at the bottom, centred: start menu and dock
 // Installed as contents/layouts/org.kde.plasma.desktop-layout.js of both
 // Glassfort global themes; plasmashell runs it for a new user's first
@@ -27,6 +27,10 @@ tray.writeConfig("hiddenItems", [
     "org.kde.plasma.bluetooth",
     "org.kde.plasma.brightness",
 ]);
+
+// Keyboard shortcut list; Super+/ opens it from anywhere (docs/03).
+var shortcuts = topBar.addWidget("org.glassfort.shortcuts");
+shortcuts.globalShortcut = "Meta+/";
 
 topBar.addWidget("org.glassfort.controlcenter");
 

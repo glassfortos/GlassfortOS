@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Maintainer: Glassfort project <https://github.com/glassfortos/GlassfortOS>
 
-# glassfort-shell: Glassfort's own Plasma widgets (D-36): start menu, dock
-# and control center. See README.md and docs/03-desktop-design.md.
+# glassfort-shell: Glassfort's own Plasma widgets (D-36): start menu, dock,
+# control center and keyboard shortcut list. See README.md and
+# docs/03-desktop-design.md.
 #
 # makepkg takes local sources only as flat files, so the plasmoid files
 # carry a prefix (startmenu-*) or a unique type name (StartMenu*.qml) and
@@ -11,7 +12,7 @@
 pkgname=glassfort-shell
 pkgver=0.1.0
 pkgrel=1
-pkgdesc='Glassfort start menu, dock and control center for Plasma'
+pkgdesc='Glassfort start menu, dock, control center and shortcut list for Plasma'
 arch=('any')
 url='https://github.com/glassfortos/GlassfortOS'
 license=('GPL-3.0-or-later')
@@ -54,6 +55,10 @@ source=(
     'ControlCenterPopup.qml'
     'ControlCenterSlider.qml'
     'ControlCenterTile.qml'
+    'shortcuts-metadata.json'
+    'shortcuts-main.xml'
+    'shortcuts-main.qml'
+    'ShortcutsPopup.qml'
     'layout.js'
 )
 sha256sums=(
@@ -77,7 +82,11 @@ sha256sums=(
     '79552a7a45a98193aa6a0ce3ec6bbf0982534cafa340df3a07184d26756d95b9'
     '141c2c4e48e5a49eece1a4415e7973c14d22e3c761c31c82dcf98e06537977d4'
     '0c666294f3944892357f663e08fe00869266d4e6884d3762d64164b744950a13'
-    '863937bb1bb6117722d4dbf6b368b8b0f17f4b49c386357b751449c08a404784'
+    'ad9ec455fe6e4272615214a980d5fbb0580844ce1385f41af2607ce067fc63c6'
+    '133311e09ba268710bc8db50c23976dfc8844afc67e83d4cae35c0ed8cd298a4'
+    '2a904441cb37d0392a382cdfac1db7959abf051ce3840130983964ac96a1bbc4'
+    'a683595e7399557e24cc0a7c8507d170b7d23a9fc78b9458bc91faaf0b76b1c5'
+    '50d02abfd402b8290bd5113c508df556b9fb86faa27c89f344b7fa32e48e65e4'
 )
 
 # Install a plasmoid: $1 = id, $2 = file prefix, then the QML type files.
@@ -99,6 +108,7 @@ package() {
     _install_plasmoid org.glassfort.dock dock DockTask.qml DockPreview.qml
     _install_plasmoid org.glassfort.controlcenter controlcenter \
         ControlCenterButton.qml ControlCenterPopup.qml ControlCenterSlider.qml ControlCenterTile.qml
+    _install_plasmoid org.glassfort.shortcuts shortcuts ShortcutsPopup.qml
 
     # Default panel layout of both Glassfort global themes (glassfort-theme).
     local lnf

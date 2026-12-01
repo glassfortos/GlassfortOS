@@ -40,7 +40,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
       - [x] hover window previews (live PipeWire thumbnails, click to switch, close button)
     - [x] control center plasmoid org.glassfort.controlcenter (Wi-Fi, Bluetooth, volume, brightness, night light, dark mode, DND, screen recording)
     - [x] panel layout (top bar + floating dock) in the global themes; verified with scripts/session-screenshot
-    - [ ] shortcut overlay (hold Super) – may move to a later step
+    - [x] shortcut overlay: Super+/ (D-48), hold Super later
   - [x] meta package glassfort-desktop (keyring dependency added once D-26 key exists):
     - [x] decisions D-37 (curated Plasma), D-38 (SDDM), D-39 (apps as hard deps), D-40 (libreoffice-fresh)
     - [x] glassfort-setup applies every 50-glassfort*.preset (settings commit)
@@ -62,6 +62,9 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] 3 installer: hide the Wi-Fi step dot when that screen is skipped (was a faded dot)
   - [x] 4 PROGRESS: tick Restore Points commit 1 (D-44 is already Decided and in docs/09)
   - Files: .github/workflows/ci.yml, tests/vm/phase2, components/glassfort-installer/*
+  - Maintainer answers 2026-12-01 for glassfort-update (record as decisions when that work starts): pacman -Syu runs through a typed glassfort-helper D-Bus method (SystemUpgrade, polkit auth_admin_keep, journal log; extends D-44 already in Phase 2); app in Python + PySide6/Kirigami like the installer
+  - [x] 5 shortcut overlay: maintainer chose Super+/ now, hold-Super later (D-48 Proposed); plasmoid org.glassfort.shortcuts in the top bar, layout.js sets Meta+/; screenshot via plasmoid-screenshot ok
+  - [ ] 5b check in a VM session: Super+/ opens it (also with the German layout, where / is Shift+7), icon placement in the top bar; then add it to the wiki page The-desktop (D-47: only tested features)
 
 ### Wiki as user guide (sub-task started 2026-11-26T22:00:00+01:00, maintainer request)
   - [x] D-47 (Proposed): Wiki = user guide for stable, user-facing topics; docs/ stays the specification

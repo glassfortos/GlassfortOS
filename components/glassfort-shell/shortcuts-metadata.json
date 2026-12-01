@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Glassfort project"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Shows Glassfort's most important keyboard shortcuts (Super+/)",
+        "Icon": "input-keyboard",
+        "Id": "org.glassfort.shortcuts",
+        "License": "GPL-3.0-or-later",
+        "Name": "Keyboard Shortcuts",
+        "Website": "https://github.com/glassfortos/GlassfortOS"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

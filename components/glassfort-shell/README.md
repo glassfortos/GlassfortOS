@@ -9,6 +9,7 @@ Glassfort's own Plasma widgets (D-36 in
 | `org.glassfort.startmenu` – start menu | first version |
 | `org.glassfort.dock` – taskbar/dock | first version |
 | `org.glassfort.controlcenter` – control center | first version |
+| `org.glassfort.shortcuts` – keyboard shortcut list | first version |
 
 Installed to `/usr/share/plasma/plasmoids/`.
 
@@ -19,8 +20,8 @@ themes (`contents/layouts/org.kde.plasma.desktop-layout.js`); plasmashell
 runs it for a new user's first session and when a global theme is
 applied together with its layout:
 
-- slim top bar (not floating): spacer, system tray, control center,
-  clock with date. The tray items the control center covers (network,
+- slim top bar (not floating): spacer, system tray, shortcut list
+  (global shortcut `Super+/`), control center, clock with date. The tray items the control center covers (network,
   volume, Bluetooth, brightness) are moved to the tray's overflow. In
   Plasma 6 the tray is itself a containment, so the script writes
   `hiddenItems` into the tray's own `[General]` group.
@@ -115,6 +116,16 @@ A button in the top bar with network and volume status. It opens:
 
 qmllint cannot see plasma-pa's `PreferredDevice` and `PulseAudio` (the
 plugin registers them at runtime) and warns about them.
+
+## Shortcut list
+
+- A keyboard icon in the top bar; `Super+/` opens it from anywhere (the
+  default layout sets the widget's global shortcut; users can change it
+  in the widget's settings). `Esc` closes it.
+- Lists only shortcuts that work on a fresh install (Plasma's defaults),
+  grouped into start and search, windows, apps and tools. Key names are
+  translatable (German: Strg, Umschalt).
+- "Hold `Super`" from docs/03 needs a KWin plugin and comes later (D-48).
 
 ## Checking
 
