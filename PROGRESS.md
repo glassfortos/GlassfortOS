@@ -70,7 +70,9 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] limine-snapper-notify vs. Glassfort restore banner: no duplicate (limine-restore-notify is already removed; limine-snapper-notify only turns journal errors mentioning limine-snapper into notifications) -> agent checks for such errors in every boot
   - [x] real SystemUpgrade with pending packages: agent installs the previous nano from archive.archlinux.org first
   - [ ] VM run with both (phase2 --tpm)
-  - Next step if interrupted: run scratchpad ci-iso-phase2.sh <full hash> --tpm and read the new checks
+    - run 1 (b7cc953, phase2-20261202-165612): 66/67; pending-update-prepared FAIL: nano is not installed on Glassfort and the archive download stalled; system-upgrade-upgraded-pending passed falsely (empty version == empty version)
+    - [x] fix: pending package cowsay (installed just before, arch any), curl with retries to a local file, refuse an empty version
+  - Next step if interrupted: run scratchpad ci-iso-phase2.sh <full hash of the fix commit> --tpm and read the pending checks
 
 ### TPM2 unlock (sub-task started 2026-12-02T15:10:00+01:00, roadmap Phase 2, D-09, docs/02 "Encryption")
   - maintainer 2026-12-02: systemd initramfs (sd-encrypt) for all installs; offered in the installer (checkbox, off by default) and as `sudo glassfort-tpm-enable`; only with Secure Boot (Glassfort keys, PCR 7)

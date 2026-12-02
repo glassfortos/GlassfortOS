@@ -124,24 +124,34 @@ limine_conf() {
 }
 
 # --- Pending update: the ISO is only hours old, so `pacman -Syu` would have
-# nothing to do. Install the previous version of nano from the Arch Linux
-# Archive; SystemUpgrade must then really download and upgrade it.
-PENDING_PKG=nano
+# nothing to do. Install the previous version of a package from the Arch
+# Linux Archive; SystemUpgrade must then really download and upgrade it.
+# cowsay: installed just before (update-cowsay), tiny, older builds archived.
+PENDING_PKG=cowsay
 downgrade_pending() {
-    local cur url old
-    cur=$(pacman -Q "$PENDING_PKG" | awk '{ print $2 }')
+    local cur arch url old file
+    cur=$(pacman -Q "$PENDING_PKG" 2>/dev/null | awk '{ print $2 }')
+    [[ -n $cur ]] || { echo "$PENDING_PKG is not installed"; return 1; }
+    arch=$(pacman -Qi "$PENDING_PKG" | awk -F': ' '/^Architecture/ { print $2 }')
     url=https://archive.archlinux.org/packages/${PENDING_PKG:0:1}/$PENDING_PKG/
     # The newest archived version below the installed one.
-    old=$({ curl -fsS "$url" | grep -oE "$PENDING_PKG-[0-9][^\"<]*-x86_64\.pkg\.tar\.zst\"" | tr -d '"'
-        echo "$PENDING_PKG-$cur-x86_64.pkg.tar.zst"; } | sort -uV |
-        awk -v c="$PENDING_PKG-$cur-x86_64.pkg.tar.zst" '$0 == c { print prev; exit } { prev = $0 }')
+    old=$({ curl -fsS --retry 5 --retry-all-errors --max-time 60 "$url" |
+        grep -oE "$PENDING_PKG-[0-9][^\"<]*-$arch\.pkg\.tar\.zst\"" | tr -d '"'
+        echo "$PENDING_PKG-$cur-$arch.pkg.tar.zst"; } | sort -uV |
+        awk -v c="$PENDING_PKG-$cur-$arch.pkg.tar.zst" '$0 == c { print prev; exit } { prev = $0 }')
     [[ -n $old ]] || { echo "no older $PENDING_PKG than $cur in $url"; return 1; }
+    # The archive can be slow: fetch with retries, then install the file.
+    file=$state_dir/$old
+    curl -fsS --retry 5 --retry-all-errors --max-time 300 -o "$file" "$url$old" || return 1
+    pacman -U --noconfirm "$file" >/dev/null || return 1
     echo "$cur" >"$state_dir/pending-version"
-    pacman -U --noconfirm "$url$old" >/dev/null || return 1
     say "pending update: $PENDING_PKG $(pacman -Q "$PENDING_PKG" | awk '{ print $2 }') -> $cur"
 }
 pending_upgraded() {
-    [[ $(pacman -Q "$PENDING_PKG" | awk '{ print $2 }') == "$(cat "$state_dir/pending-version")" ]] || {
+    local want
+    want=$(cat "$state_dir/pending-version" 2>/dev/null)
+    [[ -n $want ]] || { echo "no pending update was prepared"; return 1; }
+    [[ $(pacman -Q "$PENDING_PKG" | awk '{ print $2 }') == "$want" ]] || {
         pacman -Q "$PENDING_PKG"
         return 1
     }
