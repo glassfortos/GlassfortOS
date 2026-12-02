@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Re-enroll and re-sign the Limine binaries after every boot menu change
+# (snapshots, kernels), see glassfort-secureboot-sync.
+[Unit]
+Description=Watch the Limine boot menu for Secure Boot re-enrollment
+
+[Path]
+PathChanged=/boot/limine.conf
+
+[Install]
+WantedBy=paths.target

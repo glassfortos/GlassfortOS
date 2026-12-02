@@ -53,10 +53,10 @@ Mount options: `compress=zstd:1,noatime`.
 1. `sbctl create-keys`, then `sbctl enroll-keys --microsoft` (Microsoft keys kept for firmware option ROMs and dual-boot).
 2. In `/etc/default/limine`: `ENABLE_ENROLL_LIMINE_CONFIG=yes`.
 3. `limine-enroll-config` embeds the config checksum into the Limine EFI binary and signs it via sbctl; then `limine-update`.
-4. **Do not sign kernels.** Limine verifies kernels and initramfs via BLAKE2B hashes in `limine.conf`.
+4. **Do not sign kernels.** Limine verifies kernels and initramfs via BLAKE2B hashes in `limine.conf`. sbctl's mkinitcpio hook, which signs every kernel, is masked by `glassfort-settings` (`/etc/initcpio/post/sbctl` → `/dev/null`).
 5. Assets referenced from `limine.conf` (e.g. the splash image) need a hash too: `wallpaper: boot():/glassfort-splash.png#<b2sum>`.
-6. **Known pitfall:** firmware that boots the fallback path `EFI/BOOT/BOOTX64.EFI` instead of `limine_x64.efi` panics with "no config checksum enrolled". Our hook must always copy, enroll and sign **both** binaries after every config change.
-7. Recovery: if Limine panics because of a checksum mismatch, disable Secure Boot in firmware, run `limine-enroll-config && limine-update`, re-enable.
+6. **Both binaries, after every config change.** limine-entry-tool enrolls and signs only `EFI/limine/limine_x64.efi`; Glassfort installs boot the removable path `EFI/BOOT/BOOTX64.EFI`. Inside `limine-snapper-sync`'s sandboxed service the binary is enrolled but not signed. Tested in QEMU (2026-12-02): after one pacman transaction the system no longer booted ("CHECKSUM MISMATCH FOR CONFIG FILE"). `glassfort-secureboot-sync` (glassfort-settings) therefore runs after every change of `/boot/limine.conf` (systemd path unit) and after Limine upgrades (pacman hook): it enrolls, signs `limine_x64.efi`, copies it over `BOOTX64.EFI`, and checks after a pause that nothing overwrote it.
+7. Recovery: the checksum panic comes from Limine itself, so it also happens with Secure Boot off. Start the Glassfort USB stick, unlock and mount the system (ESP at `/boot`), then in a chroot run `limine-enroll-config` and `/usr/lib/glassfort/glassfort-secureboot-sync`.
 
 The installer offers Secure Boot setup only when the firmware is in setup mode; otherwise it shows a short guide.
 

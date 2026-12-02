@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A Limine upgrade replaces the EFI binaries: enroll and sign them again.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = limine
+Target = limine-mkinitcpio-hook
+Target = sbctl
+
+[Action]
+Description = Enrolling and signing the Limine boot binaries...
+When = PostTransaction
+Exec = /usr/lib/glassfort/glassfort-secureboot-sync

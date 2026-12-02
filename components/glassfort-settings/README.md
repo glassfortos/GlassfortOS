@@ -25,6 +25,8 @@ partitions, formats or replaces a bootloader.
 | `50-glassfort.conf` | `/etc/limine-entry-tool.d/` | Limine: BLAKE2B verification, entry order, keep `BOOTX64.EFI` in sync (D-08) |
 | `glassfort-public.xml`, `glassfort-private.xml` | `/usr/lib/firewalld/zones/` | "Public network" (default, nothing incoming) and "Private network" (discovery, KDE Connect, sharing) |
 | `glassfort.conf` | `/etc/keyd/` | Copilot key (`Meta+Shift+F23`) → `Meta+A` (assistant) |
+| `glassfort-secureboot-sync` (+ `.service`, `.path`, `95-glassfort-secureboot-sync.hook`) | `/usr/lib/glassfort/`, `/usr/lib/systemd/system/` (path unit always active via `paths.target.wants`), `/usr/share/libalpm/hooks/` | Secure Boot (D-08): after every change of `/boot/limine.conf` and after Limine upgrades, enrolls the config checksum into `EFI/limine/limine_x64.efi`, signs it with sbctl and copies it over `EFI/BOOT/BOOTX64.EFI`, then checks after a pause that nothing overwrote it. Does nothing until config enrollment or sbctl keys are set up |
+| `/etc/initcpio/post/sbctl` → `/dev/null` | `/etc/initcpio/post/` | Masks sbctl's mkinitcpio hook, which would sign every kernel (Limine checks kernels by hash; CLAUDE.md rule 5) |
 | `50-glassfort.preset` | `/usr/lib/systemd/system-preset/` | Services enabled by Glassfort |
 | `glassfort-setup` | `/usr/bin/` | Applies the defaults that cannot be plain files (see below) |
 

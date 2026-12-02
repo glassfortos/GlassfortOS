@@ -64,11 +64,12 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - likely cause of the missing signature: limine-snapper-sync.service sandbox (CapabilityBoundingSet=CAP_SYS_ADMIN, ProtectKernelTunables) -> to verify
     - sbctl's mkinitcpio post hook signs /boot/vmlinuz-* (CLAUDE.md rule 5): must be disabled (NoExtract)
     - the ESP also has EFI/BOOT/BOOTIA32.EFI from archinstall (unsigned, 32-bit)
-  - [ ] ask maintainer: sbctl as a runtime dependency (installer / settings)
-  - [ ] implementation (installer: setup mode -> create + enroll keys; hook: enroll + sign limine_x64.efi and BOOTX64.EFI)
+  - [x] maintainer 2026-12-02: sbctl in glassfort-settings, kernel signing hook off; own path unit; correct docs/02 recovery
+  - [x] commit 1 settings: sbctl dep; /etc/initcpio/post/sbctl -> /dev/null (mkinitcpio skips sbctl's kernel signing, CLAUDE.md rule 5); glassfort-secureboot-sync (enroll + sign limine_x64.efi, copy to BOOTX64.EFI, re-check after a pause because limine-snapper-sync's own post hook can overwrite it unsigned) run by a .path unit on /boot/limine.conf and a pacman hook on limine upgrades; docs/02
+  - [ ] commit 2 installer: firmware in setup mode -> sbctl create-keys, enroll-keys --microsoft, ENABLE_ENROLL_LIMINE_CONFIG=yes, sync
   - [ ] VM test: OVMF secboot code + vars in setup mode, Secure Boot on after install, snapshot boot, fallback path BOOTX64.EFI
   - Files: components/glassfort-installer/*, components/glassfort-settings/*, components/third-party/*, tests/vm/*, docs/02, docs/07
-  - Next step if interrupted: maintainer decisions (sbctl dependency, sync approach, docs/02 recovery text), then implementation
+  - Next step if interrupted: commit 2 – installer Secure Boot enrollment in glassfort_install.py (setup mode check on the live system: SetupMode efivar)
 
 ### glassfort-update, part 2 (sub-task started 2026-12-01T23:10:00+01:00, roadmap Phase 2, D-49/D-50)
   - [x] commit 1 helper: SystemUpgrade() (no args; polkit org.glassfort.helper.system-upgrade auth_admin_keep; fixed `pacman -Syu --noconfirm`; refuses while pacman's lock exists; output lines as D-Bus signal UpgradeOutput; audit log; unit tests); README, docs/02

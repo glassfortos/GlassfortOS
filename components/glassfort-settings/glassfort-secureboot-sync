@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Keep both Limine EFI binaries bootable with Secure Boot (D-08, docs/02
+# "Secure Boot with Limine").
+#
+# With ENABLE_ENROLL_LIMINE_CONFIG=yes, Limine refuses to boot when the
+# BLAKE2B checksum enrolled in its binary does not match limine.conf, and
+# with Secure Boot the binary must be signed. limine-entry-tool enrolls and
+# signs only EFI/limine/limine_x64.efi; Glassfort installs boot the
+# removable path EFI/BOOT/BOOTX64.EFI, and inside limine-snapper-sync's
+# sandboxed service the binary is enrolled but not signed. Tested in QEMU:
+# one pacman transaction later the system no longer booted ("CHECKSUM
+# MISMATCH FOR CONFIG FILE", with Secure Boot on or off).
+#
+# This script enrolls the current limine.conf, signs limine_x64.efi with
+# sbctl (when keys exist) and copies it over BOOTX64.EFI. Run as root by
+# glassfort-secureboot-sync.service whenever /boot/limine.conf changes
+# (glassfort-secureboot-sync.path) and after Limine upgrades (pacman hook).
+# Kernels are never signed (Limine checks them by hash, CLAUDE.md rule 5).
+
+set -euo pipefail
+
+ESP=${GLASSFORT_ESP:-/boot}
+CONF=$ESP/limine.conf
+TARGET=$ESP/EFI/limine/limine_x64.efi
+FALLBACK=$ESP/EFI/BOOT/BOOTX64.EFI
+# limine-snapper-sync can rewrite the binary shortly after a config change
+# (its own post hook enrolls without signing): check again after a pause.
+SETTLE=${GLASSFORT_SB_SETTLE:-5}
+ATTEMPTS=5
+
+log() { printf 'glassfort-secureboot-sync: %s\n' "$*" >&2; }
+
+# The effective value: limine-entry-tool reads its own config, the
+# drop-ins, then /etc/default/limine, the last assignment wins.
+enroll_enabled() {
+    local value
+    value=$(grep -hE '^[[:space:]]*ENABLE_ENROLL_LIMINE_CONFIG=' \
+        /etc/limine-entry-tool.conf /etc/limine-entry-tool.d/*.conf /etc/default/limine \
+        2>/dev/null | tail -n1 | cut -d= -f2- | tr -d '"'"'"' ')
+    [[ $value == yes ]]
+}
+
+sb_keys() {
+    command -v sbctl >/dev/null && [[ -d /var/lib/sbctl/keys ]]
+}
+
+hash_of() { b2sum "$1" 2>/dev/null | cut -d' ' -f1; }
+
+if ! enroll_enabled && ! sb_keys; then
+    exit 0  # no Secure Boot set up: limine-entry-tool's own fallback copy is enough
+fi
+if [[ ! -f $TARGET || ! -f $CONF ]]; then
+    log "$TARGET or $CONF is missing; nothing to do"
+    exit 0
+fi
+
+for attempt in $(seq "$ATTEMPTS"); do
+    conf_before=$(hash_of "$CONF")
+    limine-enroll-config >/dev/null || { log "limine-enroll-config failed"; exit 1; }
+    if sb_keys; then
+        sbctl sign "$TARGET" >/dev/null || { log "signing $TARGET failed"; exit 1; }
+    fi
+    mkdir -p "${FALLBACK%/*}"
+    cp "$TARGET" "$FALLBACK.new"
+    mv -f "$FALLBACK.new" "$FALLBACK"
+    sync -f "$FALLBACK"
+    written=$(hash_of "$TARGET")
+
+    sleep "$SETTLE"
+    if [[ $(hash_of "$CONF") == "$conf_before" && $(hash_of "$TARGET") == "$written" &&
+        $(hash_of "$FALLBACK") == "$written" ]]; then
+        log "limine_x64.efi and BOOTX64.EFI enrolled$(sb_keys && echo ' and signed') (attempt $attempt)"
+        exit 0
+    fi
+    log "limine.conf or the binary changed meanwhile; again"
+done
+log "the boot files did not settle after $ATTEMPTS attempts"
+exit 1

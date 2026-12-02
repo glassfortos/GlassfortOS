@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Enroll limine.conf into the Limine binary, sign it and copy it to the
+# removable path (D-08). Started by glassfort-secureboot-sync.path.
+[Unit]
+Description=Enroll and sign the Limine boot binaries
+ConditionPathExists=/boot/EFI/limine/limine_x64.efi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/glassfort/glassfort-secureboot-sync
+# Writes the ESP and reads the sbctl keys; no network needed.
+PrivateNetwork=yes
+ProtectHome=yes
+NoNewPrivileges=yes

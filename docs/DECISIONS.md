@@ -41,7 +41,7 @@ Claude Code adds new decisions as **Proposed**. Only the maintainer sets **Decid
 | D-29 | v0.1 scope | v0.1 is a **developer preview**: Phase 1 plus the Phase 2 ISO, installer and Restore Points, after `tests/vm/phase2` passes on the release ISO. Git tag `v0.1`, GitHub pre-release; the ISO keeps its dated name `glassfort-2026.12` (D-25) | Decided | 2026-12-01 |
 | D-30 | Domains | `glassfort.org` primary, `glassfortos.com` redirect – not yet registered | Open | – |
 | D-31 | Legal (Germany) | Impressum, privacy policy, side-activity check | Open | – |
-| D-32 | `glassfort-settings` dependencies | Hard `depends` on everything its configuration needs: snapper, snap-pac, btrfs-progs, limine, limine-mkinitcpio-hook, limine-snapper-sync, linux-lts + headers, firewalld, apparmor, zram-generator, keyd | Decided | 2026-11-22 |
+| D-32 | `glassfort-settings` dependencies | Hard `depends` on everything its configuration needs: snapper, snap-pac, btrfs-progs, limine, limine-mkinitcpio-hook, limine-snapper-sync, linux-lts + headers, firewalld, apparmor, zram-generator, keyd; sbctl for Secure Boot (maintainer 2026-12-02) | Decided | 2026-11-22 |
 | D-33 | `[glassfort]` hosting (Phase 1) | Local only: built and tested via `file://` in VMs; public server decided later (see D-30) | Decided | 2026-11-22 |
 | D-34 | `glassfort-theme` dependencies | Hard `depends` on inter-font, ttf-jetbrains-mono, kvantum, adw-gtk-theme; Plasma itself comes from `glassfort-desktop` | Decided | 2026-11-23 |
 | D-35 | Wallpapers (interim) | Own abstract SVG placeholders in the palette (light + dark, no logo) until the final artwork exists (D-24) | Decided | 2026-11-23 |
