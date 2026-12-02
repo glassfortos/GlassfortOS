@@ -16,7 +16,7 @@
 
 1. **Language and keyboard**
 2. **Wi-Fi** (skipped when wired)
-3. **Disk:** default *"Erase disk, encrypted"* in one click → layout from `02-system.md`. Advanced: choose disk, dual-boot alongside existing system (later). With a TPM 2.0 and firmware in setup mode: checkbox *"Unlock automatically with the computer's security chip (TPM)"*, off by default (D-09, `02-system.md` "Encryption").
+3. **Disk:** default *"Erase disk, encrypted"* in one click → layout from `02-system.md`. Advanced: choose disk; dual boot next to Windows in Phase 2.1 (D-52, D-53). With a TPM 2.0 and firmware in setup mode: checkbox *"Unlock automatically with the computer's security chip (TPM)"*, off by default (D-09, `02-system.md` "Encryption").
 4. **User:** name, password; option *"Use this password to unlock the disk"* vs separate disk passphrase. Show the recovery key once.
 5. **Look:** light/dark/automatic, accent preview
 

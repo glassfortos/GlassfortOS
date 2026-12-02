@@ -55,6 +55,13 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 - **Next step if interrupted:** Secure Boot and TPM unlock VM-validated (2026-12-02: --tpm 63/63, plain 38/38); real hardware deferred by the maintainer. Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de); Ctrl+Alt+T opens no terminal; observe a real SystemUpgrade with pending packages.
 - **Blocked because:** –
 
+### Dual boot planned as Phase 2.1 (sub-task started 2026-12-02T17:30:00+01:00, maintainer request)
+  - maintainer 2026-12-02: allow dual boot; schedule it as "Phase 2.1" (after v0.2, before Phase 3)
+  - [x] DECISIONS: D-52 timing (Decided), D-53 MVP scope/design (Proposed)
+  - [x] docs/09 Phase 2.1 section (out of Phase 4), docs/04 disk screen
+  - [x] project board: new item "Phase 2.1 – Dual boot next to Windows" (Phase field: Phase 2, since adding a field option would rewrite all options); Phase 4 item renamed to "Installer: more languages"
+  - Next step if interrupted: done; D-53 waits for the maintainer's confirmation
+
 ### Phase 2 follow-ups (sub-task started 2026-12-02T16:20:00+01:00, maintainer: follow-ups before v0.2/Phase 3; real hardware deferred)
   - [x] Ctrl+Alt+T: no terminal (Konsole's .desktop carries the shortcut, Glassfort ships kitty) -> hidden org.glassfort.terminal-shortcut.desktop in glassfort-shell, overlay row, docs/03
   - [x] translations (de) for the glassfort-shell plasmoids (none exist: overlay, start menu, dock, control center; domain plasma_applet_<id>)

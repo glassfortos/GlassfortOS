@@ -33,6 +33,17 @@ Status: ISO, installer and Restore Points done (v0.1); update app (checks, helpe
 - Secure Boot with Limine validated on 3–4 firmware vendors
 - **Done when:** a user can install from the ISO and recover from a broken update without a terminal.
 
+## Phase 2.1 – Dual boot (D-52)
+
+After the v0.2 release, before the assistant. Design in D-53 (Proposed).
+
+- Installer: "Install next to Windows" when a Windows Boot Manager is found; target a second disk or free space made in Windows (no NTFS shrinking in the MVP)
+- Own FAT boot partition for Limine and the (snapshot) kernels; Limine entry that starts Windows
+- BitLocker detection and warning (recovery key needed once after Glassfort's Secure Boot keys are enrolled)
+- Hardware clock in local time when Windows is present
+- `tests/vm/phase2 --dual-boot`: QEMU VM with Windows 11 (evaluation ISO from Microsoft, never shipped), install next to it, both systems boot, rollback still works
+- **Done when:** a user installs Glassfort next to an existing Windows without a terminal, and both systems start from the boot menu, with and without Secure Boot.
+
 ## Phase 3 – Assistant (MVP)
 
 - `glassfort-helper` (Rust) extended for the assistant: polkit actions + audit log for settings and packages
@@ -44,7 +55,7 @@ Status: ISO, installer and Restore Points done (v0.1); update app (checks, helpe
 ## Phase 4 – First boot
 
 - `glassfort-firstboot`
-- Installer polish: dual boot alongside an existing system, more languages
+- Installer polish: more languages (dual boot moved to Phase 2.1, D-52)
 - **Done when:** a new user is guided from the first login to a set-up system (look, assistant, app packs) without a terminal.
 
 ## Phase 5 – Windows Apps
