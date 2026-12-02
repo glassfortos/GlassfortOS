@@ -9,7 +9,7 @@
 # every dependency on each CI run)
 
 pkgname=glassfort-desktop
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Glassfort desktop: Plasma, default apps and the Glassfort packages'
 arch=('any')
@@ -24,6 +24,7 @@ depends=(
     'glassfort-shell'
     'glassfort-theme'
     'glassfort-timemachine'
+    'glassfort-update'
     # Plasma (curated, D-37)
     'breeze'
     'discover'

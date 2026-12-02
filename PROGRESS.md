@@ -61,7 +61,8 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] commit 3 known-good: after a successful session start, pin the post snapshot of the last upgrade
   - [ ] commit 4 VM test: phase2 runs the update through SystemUpgrade
   - Files: components/glassfort-helper/*, components/glassfort-update/*, docs/02-system.md, tests/vm/*
-  - Next step if interrupted: commit 4 – VM test; needs glassfort-update in glassfort-desktop (ask maintainer: adds pyside6/kirigami to installed systems, D-50)
+  - maintainer 2026-12-02: glassfort-desktop depends on glassfort-update (yes)
+  - Next step if interrupted: commit 4 pushed? then wait for its CI ISO, run tests/vm/phase2 --keep --memory 2560 (fetch script in scratchpad, resumable; block suspend with systemd-inhibit)
 
 ### v0.1 everywhere in the docs (sub-task started 2026-12-01T22:50:00+01:00, maintainer request)
   - [x] find every place that describes the release state (repo docs, website, wiki, GitHub About/Project, CHANGELOG)

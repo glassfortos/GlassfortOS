@@ -43,6 +43,13 @@ tests/vm/phase1 --packages out/ # or locally built packages
      `glassfort-helper` (`RestoreSnapshot`) and reboots;
    - normal boot again: systemd is back, the desktop runs.
 
+   Since the update app (D-49/D-50) the first boot also upgrades the whole
+   system through `glassfort-helper`'s `SystemUpgrade` (as root; the desktop
+   user is refused without a password), checks the audit log and that the
+   app's window starts, and records the upgrade's post snapshot; the
+   snapshot boot checks that the record is dropped, and the last boot that
+   a record from an earlier boot is pinned as known good.
+
 The host only downloads the ISO, serves files on `127.0.0.1:8642` and reads
 the serial console; nothing is installed or changed on the host. Not
 covered here: LUKS (the passphrase prompt cannot be automated in this
