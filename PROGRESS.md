@@ -70,8 +70,11 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] commit 3 VM test pushed (2923096); its CI (46867162051) failed in Lint: d08d6ad changed installer files without updpkgsums -> fixed in commit 4
   - [x] commit 4 (maintainer request): glassfort-secureboot-enable in glassfort-settings (same steps as the installer, for later use after putting the firmware in setup mode); installer calls it; DonePage shows the Secure Boot result (enrolled / setup mode off -> short guide)
   - [ ] re-run phase2 --secure-boot (and once without) on the ISO with commit 4
+    - run 2026-12-02 (CI 46867734237): 46 ok, 1 FAIL "boot files settled" after the broken update. Cause: `pacman -Rdd systemd` removes /usr/lib/systemd/systemd-executor, so PID 1 can no longer start glassfort-secureboot-sync.service; limine-snapper-sync enrolled the new entry, BOOTX64.EFI stayed stale (NVRAM entry boots limine_x64.efi, so the boot worked). Test gap, not product: fix = settle before the break (path unit with systemd intact), after the break the agent runs the sync script itself
+    - [x] commit 5: test fix (settle checks named after-updates/after-break/after-restore)
+    - [ ] re-run on the ISO with commit 5
   - Files: components/glassfort-installer/*, components/glassfort-settings/*, components/third-party/*, tests/vm/*, docs/02, docs/07
-  - Next step if interrupted: run scratchpad ci-iso-phase2.sh <full hash of commit 4> --secure-boot; then once without --secure-boot
+  - Next step if interrupted: run scratchpad ci-iso-phase2.sh <full hash of commit 5> --secure-boot, then once without
 
 ### glassfort-update, part 2 (sub-task started 2026-12-01T23:10:00+01:00, roadmap Phase 2, D-49/D-50)
   - [x] commit 1 helper: SystemUpgrade() (no args; polkit org.glassfort.helper.system-upgrade auth_admin_keep; fixed `pacman -Syu --noconfirm`; refuses while pacman's lock exists; output lines as D-Bus signal UpgradeOutput; audit log; unit tests); README, docs/02

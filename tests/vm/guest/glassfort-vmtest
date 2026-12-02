@@ -93,20 +93,21 @@ kernels_not_signed() {
 settle_boot_files() {
     # Before a reboot: wait until glassfort-secureboot-sync has enrolled
     # and copied the binary after the last limine.conf change.
+    # $1 names the check.
     secure_boot_test || return 0
     local a b last="" stable=0
     for _ in $(seq 90); do
         a=$(b2sum </boot/EFI/limine/limine_x64.efi)
         b=$(b2sum </boot/EFI/BOOT/BOOTX64.EFI)
         if [[ $a == "$b" ]] && ! pgrep -f glassfort-secureboot-sync >/dev/null; then
-            [[ $a == "$last" ]] && ((++stable >= 5)) && { say "boot files settled"; return 0; }
+            [[ $a == "$last" ]] && ((++stable >= 5)) && { say "check ok boot-files-settled-$1"; return 0; }
         else
             stable=0
         fi
         last=$a
         sleep 2
     done
-    say "check FAIL boot files settled (limine_x64.efi and BOOTX64.EFI differ)"
+    say "check FAIL boot-files-settled-$1 (limine_x64.efi and BOOTX64.EFI differ)"
 }
 secure_boot_checks() {
     secure_boot_test || return 0
@@ -186,6 +187,9 @@ case $phase in
     # normal boot). With nothing to upgrade there is no snapshot pair, so
     # the record may be empty; then phase 2 checks with a pair of its own.
     say "known-good record: $(as_user glassfort-update-check record --since "$started" 2>&1 | tr '\n' ' ')"
+    # The cowsay install and the upgrade changed limine.conf: the path unit
+    # must have enrolled and copied both binaries by now.
+    settle_boot_files after-updates
     say "broken update"
     echo 1 >"$state"
     sync
@@ -198,7 +202,16 @@ case $phase in
     conf=$(limine_conf)
     say "snapper: $(snapper -c root list --columns number,type,description 2>/dev/null | tail -n +3 | tr '\n' ';')"
     [[ -n $conf ]] && say "snapshot entries after break: $(grep -ci 'snapshot' "$conf" || true)"
-    settle_boot_files
+    # Removing systemd also removed /usr/lib/systemd/systemd-executor, so
+    # PID 1 can no longer start glassfort-secureboot-sync.service for the
+    # new snapshot entry (limine-snapper-sync was triggered before). A
+    # system broken this way still boots through the firmware's entry for
+    # limine_x64.efi; only the BOOTX64.EFI copy would be stale. Run the
+    # sync here so the test boots the same files as after a normal break.
+    if secure_boot_test; then
+        /usr/lib/glassfort/glassfort-secureboot-sync 2>&1 | while read -r l; do say "$l"; done
+    fi
+    settle_boot_files after-break
     say "rebooting into the broken system"
     sync
     # systemctl is gone; reboot through SysRq.
@@ -253,7 +266,7 @@ case $phase in
         say "check FAIL restore-via-helper ($(tail -5 "$state_dir/restore.log" | tr '\n' ' ' | cut -c1-300))"
     fi
     journalctl -u glassfort-helper --no-pager -o cat | tail -15 | sed 's/^/helper: /' | while read -r l; do say "$l"; done
-    settle_boot_files
+    settle_boot_files after-restore
     sync
     systemctl reboot
     ;;
