@@ -23,7 +23,8 @@ Kirigami.ApplicationWindow {
         password: "",
         disk_passphrase: null,
         hostname: "glassfort",
-        look: "auto"
+        look: "auto",
+        tpm: false
     })
     property int step: 0
     readonly property var steps: [languagePage, networkPage, diskPage, userPage, lookPage]
@@ -70,9 +71,10 @@ Kirigami.ApplicationWindow {
 
     Connections {
         target: installer
-        function onFinished(recoveryKey, secureBoot) {
+        function onFinished(recoveryKey, secureBoot, tpm) {
             donePage.recoveryKey = recoveryKey;
             donePage.secureBoot = secureBoot;
+            donePage.tpm = tpm;
             stack.currentIndex = window.steps.length + 1;
         }
         function onFailed(message) {

@@ -27,6 +27,7 @@ import contextlib
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -93,6 +94,7 @@ class Plan:
     disk_passphrase: str | None = None  # None: same as the user password
     hostname: str = "glassfort"
     look: str = "auto"
+    tpm: bool = False  # unlock with the TPM (needs encryption and Secure Boot)
 
     @property
     def passphrase(self) -> str:
@@ -131,6 +133,8 @@ def parse_plan(data: dict, zoneinfo: Path = Path("/usr/share/zoneinfo")) -> Plan
         raise PlanError("invalid host name")
     if plan.look not in LOOKS:
         raise PlanError("invalid look")
+    if plan.tpm and not plan.encrypt:
+        raise PlanError("TPM unlock needs encryption")
     return plan
 
 
@@ -593,6 +597,43 @@ def setup_secure_boot(root: Path, log) -> str:
     return "enrolled"
 
 
+TPM = Path("/sys/class/tpm/tpm0")
+TPM_ENROLL_KEY = "var/lib/glassfort/tpm-enroll.key"
+
+
+def tpm_available(tpm: Path | None = None, efivars: Path | None = None) -> bool:
+    """TPM unlock can be offered: a TPM 2.0, and firmware in setup mode, so
+    the installer can set up Secure Boot (TPM unlock needs it, docs/02)."""
+    try:
+        major = ((tpm or TPM) / "tpm_version_major").read_text().strip()
+    except OSError:
+        return False
+    return major == "2" and efi_flag("SetupMode", efivars)
+
+
+def prepare_tpm_unlock(plan: Plan, root: Path, secure_boot: str) -> str:
+    """TPM unlock chosen in the installer (docs/02 "Encryption"). PCR 7 has
+    its final value only at the first start with Secure Boot on, so this
+    adds a one-time key file inside the encrypted system as an extra key
+    slot; glassfort-tpm-firstboot.service enrolls the TPM with it and then
+    removes it. Returns "pending", "no-secure-boot" or "" (not chosen)."""
+    if not (plan.tpm and plan.encrypt):
+        return ""
+    if secure_boot != "enrolled":
+        return "no-secure-boot"
+    key = root / TPM_ENROLL_KEY
+    key.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(key, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(secrets.token_bytes(64))
+    subprocess.run(
+        ["cryptsetup", "luksAddKey", "--key-file=-", partition_path(plan.disk, 2), str(key)],
+        input=plan.passphrase.encode(),
+        check=True,
+    )
+    return "pending"
+
+
 def enroll_recovery_key(plan: Plan) -> str:
     """Add a LUKS recovery key (shown once by the UI, docs/02-system.md)."""
     with tempfile.NamedTemporaryFile("w", prefix="glassfort-key-") as key:
@@ -632,8 +673,10 @@ def install(plan: Plan, emit: Emitter) -> None:
         with LOG.open("a") as log:
             secure_boot = setup_secure_boot(root, log)
             log.write(f"secure boot: {secure_boot}\n")
+            tpm = prepare_tpm_unlock(plan, root, secure_boot)
+            log.write(f"tpm: {tpm or 'not chosen'}\n")
     key = enroll_recovery_key(plan) if plan.encrypt else None
-    emit("done", recovery_key=key, secure_boot=secure_boot)
+    emit("done", recovery_key=key, secure_boot=secure_boot, tpm=tpm)
 
 
 # --- CLI -------------------------------------------------------------------------
@@ -643,6 +686,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="glassfort-install", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("disks", help="list target disks as JSON")
+    sub.add_parser("tpm", help="whether TPM unlock can be offered, as JSON")
     p_cfg = sub.add_parser("config", help="print the archinstall config for a plan (stdin)")
     p_cfg.add_argument("--disk-size", type=int, required=True, help="bytes")
     sub.add_parser("install", help="install from a plan (JSON on stdin)")
@@ -651,6 +695,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "disks":
         print(json.dumps(list_disks()))
+        return 0
+    if args.cmd == "tpm":
+        print(json.dumps({"available": tpm_available()}))
         return 0
     try:
         plan = parse_plan(json.load(sys.stdin))

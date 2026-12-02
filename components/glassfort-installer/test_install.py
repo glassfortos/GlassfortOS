@@ -303,3 +303,42 @@ def test_systemd_cmdline() -> None:
         " lsm=landlock,apparmor quiet splash"
     )
     assert gi.systemd_cmdline(new, "1234-uuid") == new
+
+
+def test_tpm_needs_encryption(zoneinfo: Path) -> None:
+    assert gi.parse_plan(plan_data(tpm=True), zoneinfo).tpm
+    with pytest.raises(gi.PlanError, match="TPM"):
+        gi.parse_plan(plan_data(tpm=True, encrypt=False), zoneinfo)
+
+
+def test_tpm_available(tmp_path: Path) -> None:
+    tpm, efivars = tmp_path / "tpm0", tmp_path / "efivars"
+    efivars.mkdir()
+    assert not gi.tpm_available(tpm, efivars)  # no TPM
+    tpm.mkdir()
+    (tpm / "tpm_version_major").write_text("2\n")
+    assert not gi.tpm_available(tpm, efivars)  # not in setup mode
+    (efivars / f"SetupMode-{gi.EFI_GLOBAL}").write_bytes(b"\x06\x00\x00\x00\x01")
+    assert gi.tpm_available(tpm, efivars)
+    (tpm / "tpm_version_major").write_text("1\n")
+    assert not gi.tpm_available(tpm, efivars)  # TPM 1.2
+
+
+def test_prepare_tpm_unlock(zoneinfo: Path, tmp_path: Path, monkeypatch) -> None:
+    calls: list[tuple[list[str], bytes]] = []
+    monkeypatch.setattr(
+        gi.subprocess, "run", lambda argv, **kw: calls.append((argv, kw.get("input")))
+    )
+    plan = gi.parse_plan(plan_data(tpm=True), zoneinfo)
+    assert gi.prepare_tpm_unlock(gi.parse_plan(plan_data(), zoneinfo), tmp_path, "enrolled") == ""
+    assert gi.prepare_tpm_unlock(plan, tmp_path, "setup-mode-off") == "no-secure-boot"
+    assert calls == []
+
+    assert gi.prepare_tpm_unlock(plan, tmp_path, "enrolled") == "pending"
+    key = tmp_path / gi.TPM_ENROLL_KEY
+    assert key.stat().st_mode & 0o777 == 0o600
+    assert len(key.read_bytes()) == 64
+    ((argv, given),) = calls
+    assert argv[:3] == ["cryptsetup", "luksAddKey", "--key-file=-"]
+    assert argv[-1] == str(key)
+    assert given == plan.passphrase.encode()

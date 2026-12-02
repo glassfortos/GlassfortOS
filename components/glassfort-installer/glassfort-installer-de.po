@@ -41,6 +41,14 @@ msgstr "Alle Dateien, Programme und Systeme auf %1 werden gelöscht."
 msgid "Encrypt the disk (recommended)"
 msgstr "Festplatte verschlüsseln (empfohlen)"
 
+#: DiskPage.qml
+msgid "Unlock automatically with the computer's security chip (TPM)"
+msgstr "Automatisch mit dem Sicherheitschip des Computers (TPM) entsperren"
+
+#: DiskPage.qml
+msgid "You no longer type the disk password at start, as long as Secure Boot stays on. If the disk is taken out of this computer, it stays locked. Your password and the recovery key keep working."
+msgstr "Beim Start musst du das Festplatten-Passwort nicht mehr eingeben, solange Secure Boot eingeschaltet bleibt. Wird die Festplatte aus diesem Computer ausgebaut, bleibt sie gesperrt. Dein Passwort und der Wiederherstellungsschlüssel funktionieren weiterhin."
+
 #: DonePage.qml
 msgid "Glassfort is installed"
 msgstr "Glassfort ist installiert"
@@ -60,6 +68,14 @@ msgstr "Secure Boot ist mit Glassforts eigenen Schlüsseln eingerichtet. Es wird
 #: DonePage.qml
 msgid "Secure Boot is off. Glassfort works without it. To turn it on later, choose \"Reset to Setup Mode\" or \"Clear Secure Boot keys\" in the firmware settings, start Glassfort and run \"sudo glassfort-secureboot-enable\" in a terminal."
 msgstr "Secure Boot ist aus. Glassfort funktioniert auch ohne. Um es später einzuschalten, wähle in den Firmware-Einstellungen „Reset to Setup Mode“ oder „Clear Secure Boot keys“ (die Namen unterscheiden sich), starte Glassfort und führe in einem Terminal „sudo glassfort-secureboot-enable“ aus."
+
+#: DonePage.qml
+msgid "At the first start you type the disk password once more; after that the security chip (TPM) unlocks the disk."
+msgstr "Beim ersten Start gibst du das Festplatten-Passwort noch einmal ein; danach entsperrt der Sicherheitschip (TPM) die Festplatte."
+
+#: DonePage.qml
+msgid "Automatic unlocking with the TPM was not set up, because it needs Secure Boot. You can set it up later with \"sudo glassfort-tpm-enable\"."
+msgstr "Das automatische Entsperren mit dem TPM wurde nicht eingerichtet, weil es Secure Boot braucht. Du kannst es später mit \"sudo glassfort-tpm-enable\" einrichten."
 
 #: DonePage.qml
 msgid "Restart now"

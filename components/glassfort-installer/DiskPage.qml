@@ -110,7 +110,29 @@ Item {
             Layout.fillWidth: true
             checked: page.plan.encrypt
             text: qsTr("Encrypt the disk (recommended)")
-            onToggled: page.edited("encrypt", checked)
+            onToggled: {
+                page.edited("encrypt", checked);
+                if (!checked)
+                    page.edited("tpm", false);
+            }
+        }
+
+        // Only with a TPM 2.0 and firmware in setup mode: TPM unlock needs
+        // the Secure Boot the installer sets up (docs/02 "Encryption").
+        QQC2.CheckBox {
+            id: tpm
+            Layout.fillWidth: true
+            visible: installer.tpmAvailable && page.plan.encrypt
+            checked: page.plan.tpm
+            text: qsTr("Unlock automatically with the computer's security chip (TPM)")
+            onToggled: page.edited("tpm", checked)
+        }
+        QQC2.Label {
+            Layout.fillWidth: true
+            visible: tpm.visible
+            wrapMode: Text.WordWrap
+            font: Kirigami.Theme.smallFont
+            text: qsTr("You no longer type the disk password at start, as long as Secure Boot stays on. If the disk is taken out of this computer, it stays locked. Your password and the recovery key keep working.")
         }
     }
 }

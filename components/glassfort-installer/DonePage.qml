@@ -13,6 +13,8 @@ Item {
     property string recoveryKey: ""
     // glassfort-install's result: "enrolled", "setup-mode-off", "no-uefi"
     property string secureBoot: ""
+    // TPM unlock: "pending" (set up at the first start), "no-secure-boot", ""
+    property string tpm: ""
 
     ColumnLayout {
         anchors.fill: parent
@@ -70,6 +72,18 @@ Item {
             visible: page.secureBoot === "setup-mode-off"
             type: Kirigami.MessageType.Information
             text: qsTr("Secure Boot is off. Glassfort works without it. To turn it on later, choose \"Reset to Setup Mode\" or \"Clear Secure Boot keys\" in the firmware settings, start Glassfort and run \"sudo glassfort-secureboot-enable\" in a terminal.")
+        }
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: page.tpm === "pending"
+            type: Kirigami.MessageType.Positive
+            text: qsTr("At the first start you type the disk password once more; after that the security chip (TPM) unlocks the disk.")
+        }
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: page.tpm === "no-secure-boot"
+            type: Kirigami.MessageType.Information
+            text: qsTr("Automatic unlocking with the TPM was not set up, because it needs Secure Boot. You can set it up later with \"sudo glassfort-tpm-enable\".")
         }
 
         Item {

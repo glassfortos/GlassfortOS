@@ -16,7 +16,7 @@
 
 1. **Language and keyboard**
 2. **Wi-Fi** (skipped when wired)
-3. **Disk:** default *"Erase disk, encrypted"* in one click → layout from `02-system.md`. Advanced: choose disk, dual-boot alongside existing system (later).
+3. **Disk:** default *"Erase disk, encrypted"* in one click → layout from `02-system.md`. Advanced: choose disk, dual-boot alongside existing system (later). With a TPM 2.0 and firmware in setup mode: checkbox *"Unlock automatically with the computer's security chip (TPM)"*, off by default (D-09, `02-system.md` "Encryption").
 4. **User:** name, password; option *"Use this password to unlock the disk"* vs separate disk passphrase. Show the recovery key once.
 5. **Look:** light/dark/automatic, accent preview
 
@@ -30,6 +30,8 @@ Then: progress screen with short slides about the six promises; restart.
 - `[glassfort]` repository and keyring
 - firewalld, AppArmor, zram, hardened sysctl
 - Secure Boot enrollment if the firmware is in setup mode: own keys with sbctl (Microsoft keys kept), config checksum enrolled, both Limine binaries signed (`02-system.md`, "Secure Boot with Limine")
+- systemd in the initramfs (`sd-encrypt`, `rd.luks.name=`), converted from archinstall's busybox hooks
+- TPM unlock if chosen and Secure Boot was set up: a one-time key file in the encrypted system; `glassfort-tpm-firstboot.service` enrolls the TPM at the first start and removes it. The last screen says so (or that TPM unlock needs Secure Boot)
 
 ## First boot (`glassfort-firstboot`, extends Plasma Setup)
 

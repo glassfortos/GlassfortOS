@@ -62,13 +62,15 @@ class Installer(QObject):
     networkChanged = Signal()
     progress = Signal(str, int)  # stage, percent
     # recovery key ("" without encryption), Secure Boot result of the
-    # backend ("enrolled", "setup-mode-off", "no-uefi")
-    finished = Signal(str, str)
+    # backend ("enrolled", "setup-mode-off", "no-uefi"), TPM unlock
+    # ("pending", "no-secure-boot", "" when not chosen)
+    finished = Signal(str, str, str)
     failed = Signal(str)  # message
 
     def __init__(self) -> None:
         super().__init__()
         self._disks: list[dict] = []
+        self._tpm = False
         self._wifi: list[dict] = []
         self._online = False
         self._wired = False
@@ -193,8 +195,16 @@ class Installer(QObject):
     def disks(self) -> list[dict]:
         return self._disks
 
+    @Property(bool, notify=disksChanged)
+    def tpmAvailable(self) -> bool:
+        return self._tpm
+
     @Slot()
     def refreshDisks(self) -> None:
+        try:
+            self._tpm = bool(json.loads(_run(["sudo", "-n", BACKEND, "tpm"])).get("available"))
+        except (json.JSONDecodeError, AttributeError):
+            self._tpm = False
         out = _run(["sudo", "-n", BACKEND, "disks"])
         try:
             disks = json.loads(out)
@@ -240,7 +250,9 @@ class Installer(QObject):
             if ev.get("event") == "progress":
                 self.progress.emit(ev.get("stage", ""), int(ev.get("percent", 0)))
             elif ev.get("event") == "done":
-                self.finished.emit(ev.get("recovery_key") or "", ev.get("secure_boot") or "")
+                self.finished.emit(
+                    ev.get("recovery_key") or "", ev.get("secure_boot") or "", ev.get("tpm") or ""
+                )
             elif ev.get("event") == "error":
                 self._error = ev.get("message", "")
 

@@ -62,10 +62,10 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] commit 1: sd-encrypt initramfs for all installs (installer converts after glassfort-setup, then limine-update; VM test uses rd.luks.key=)
   - [ ] VM test of commit 1 (phase2 --secure-boot)
   - [x] commit 2: glassfort-tpm-enable + glassfort-tpm-firstboot(.service) in glassfort-settings 0.4.0, docs/02; tpm2-tss already comes with gnupg (no new dependency)
-  - [ ] commit 3: installer checkbox (TPM2 present + setup mode), German strings
+  - [x] commit 3: installer checkbox (TPM2 present + setup mode), one-time key, DonePage messages, German strings
   - [ ] commit 4: phase2 --tpm (swtpm), checks: enrolled, unlocks without passphrase, passphrase still works
   - Files: components/glassfort-installer/*, components/glassfort-settings/*, tests/vm/*, docs/02, docs/04, docs/07
-  - Next step if interrupted: VM test of commit 1 runs (job b4z21afhk); next commit 3 (installer checkbox)
+  - Next step if interrupted: VM test of commit 1 runs (job b4z21afhk); next commit 4 (phase2 --tpm with swtpm)
 
 ### Secure Boot with Limine (sub-task started 2026-12-02T11:50:00+01:00, roadmap Phase 2, D-08, docs/02)
   - [x] research (2026-12-02, QEMU: OVMF_CODE.secboot + fresh VARS, disk of phase2-20261202-110829; experiment dir ~/.cache/glassfort-vm/sb):
