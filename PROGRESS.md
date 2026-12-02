@@ -55,6 +55,21 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 - **Next step if interrupted:** glassfort-update done (2026-12-02). Next: Secure Boot validation (docs/02, roadmap Phase 2). Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de); Ctrl+Alt+T opens no terminal; observe a real SystemUpgrade with pending packages.
 - **Blocked because:** –
 
+### Secure Boot with Limine (sub-task started 2026-12-02T11:50:00+01:00, roadmap Phase 2, D-08, docs/02)
+  - [x] research (2026-12-02, QEMU: OVMF_CODE.secboot + fresh VARS, disk of phase2-20261202-110829; experiment dir ~/.cache/glassfort-vm/sb):
+    - sbctl create-keys + enroll-keys --microsoft from the installed system works (setup mode -> keys, SB on after reboot)
+    - ENABLE_ENROLL_LIMINE_CONFIG=yes + limine-update: enrolls + signs only EFI/limine/limine_x64.efi; EFI/BOOT/BOOTX64.EFI (the path our installs boot, removable layout) stays unsigned -> "Access Denied" with SB on
+    - copying the signed limine_x64.efi to BOOTX64.EFI boots with SB on
+    - after ONE normal pacman transaction (snap-pac snapshots -> limine-snapper-sync rewrites limine.conf): limine_x64.efi re-enrolled but NOT signed; BOOTX64.EFI keeps the old checksum -> "PANIC: CHECKSUM MISMATCH FOR CONFIG FILE", also with SB off (Limine's own check): docs/02 recovery step 7 does not work, needs a live USB
+    - likely cause of the missing signature: limine-snapper-sync.service sandbox (CapabilityBoundingSet=CAP_SYS_ADMIN, ProtectKernelTunables) -> to verify
+    - sbctl's mkinitcpio post hook signs /boot/vmlinuz-* (CLAUDE.md rule 5): must be disabled (NoExtract)
+    - the ESP also has EFI/BOOT/BOOTIA32.EFI from archinstall (unsigned, 32-bit)
+  - [ ] ask maintainer: sbctl as a runtime dependency (installer / settings)
+  - [ ] implementation (installer: setup mode -> create + enroll keys; hook: enroll + sign limine_x64.efi and BOOTX64.EFI)
+  - [ ] VM test: OVMF secboot code + vars in setup mode, Secure Boot on after install, snapshot boot, fallback path BOOTX64.EFI
+  - Files: components/glassfort-installer/*, components/glassfort-settings/*, components/third-party/*, tests/vm/*, docs/02, docs/07
+  - Next step if interrupted: maintainer decisions (sbctl dependency, sync approach, docs/02 recovery text), then implementation
+
 ### glassfort-update, part 2 (sub-task started 2026-12-01T23:10:00+01:00, roadmap Phase 2, D-49/D-50)
   - [x] commit 1 helper: SystemUpgrade() (no args; polkit org.glassfort.helper.system-upgrade auth_admin_keep; fixed `pacman -Syu --noconfirm`; refuses while pacman's lock exists; output lines as D-Bus signal UpgradeOutput; audit log; unit tests); README, docs/02
   - [x] commit 2 glassfort-update UI (PySide6 + Kirigami): check -> news/space -> update through the helper -> summary -> restart
