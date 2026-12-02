@@ -37,11 +37,11 @@ Status: ISO, installer and Restore Points done (v0.1); update app (checks, helpe
 
 After the v0.2 release, before the assistant. Design in D-53 (Proposed).
 
-- Installer: "Install next to Windows" when a Windows Boot Manager is found; target a second disk or free space made in Windows (no NTFS shrinking in the MVP)
+- Installer: "Install next to Windows" when a Windows Boot Manager is found; the installer shrinks the Windows partition itself (`ntfsresize`, slider for the split), or uses a second disk or free space; guide instead when Windows hibernates (Fast Startup) or uses BitLocker
 - Own FAT boot partition for Limine and the (snapshot) kernels; Limine entry that starts Windows
 - BitLocker detection and warning (recovery key needed once after Glassfort's Secure Boot keys are enrolled)
 - Hardware clock in local time when Windows is present
-- `tests/vm/phase2 --dual-boot`: QEMU VM with Windows 11 (evaluation ISO from Microsoft, never shipped), install next to it, both systems boot, rollback still works
+- `tests/vm/phase2 --dual-boot`: QEMU VM with Windows 11 (evaluation ISO from Microsoft, never shipped), shrink its partition, install next to it, both systems boot (Windows also passes its own disk check), rollback still works
 - **Done when:** a user installs Glassfort next to an existing Windows without a terminal, and both systems start from the boot menu, with and without Secure Boot.
 
 ## Phase 3 – Assistant (MVP)
