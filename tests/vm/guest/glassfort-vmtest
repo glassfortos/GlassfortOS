@@ -7,7 +7,10 @@
 # through the test phases. Its state lives in /var/log, a separate
 # subvolume, so it survives a rollback of @.
 #
-#   phase 0  first boot: check the Glassfort setup, then a normal update
+#   phase 0  first boot: with --tpm first check the TPM enrollment, take
+#            the test key out of the initramfs and reboot once, so this and
+#            every later boot is unlocked by the TPM; then check the
+#            Glassfort setup, then a normal update
 #            through glassfort-helper's SystemUpgrade (snapshot pair; the
 #            update app records its post snapshot), then a broken one
 #            (removes systemd, so the next normal boot has no init), reboot
@@ -120,6 +123,54 @@ limine_conf() {
     done
 }
 
+# --- TPM unlock (tests/vm/phase2 --tpm) ---
+tpm_test() { [[ -e /etc/glassfort-vmtest-tpm ]]; }
+luks_dev() { cryptsetup status root 2>/dev/null | awk '$1 == "device:" { print $2 }'; }
+luks_slots() { systemd-cryptenroll "$(luks_dev)" 2>&1; }
+tpm_firstboot_done() {
+    # The oneshot service ran and succeeded.
+    local r
+    r=$(systemctl show -p ActiveState,Result glassfort-tpm-firstboot.service)
+    if grep -q 'Result=success' <<<"$r" && ! grep -q 'ActiveState=activating' <<<"$r"; then
+        return 0
+    fi
+    echo "$r"
+    return 1
+}
+tpm_step() {
+    # First boot (unlocked with the test key file): the installer's TPM
+    # choice was enrolled; then remove the key file from the initramfs and
+    # reboot, so the next boot can only be unlocked by the TPM (or a typed
+    # passphrase, which nobody types: the host's driver reports a hang).
+    if [[ ! -e $state_dir/tpm-key-removed ]]; then
+        for _ in $(seq 60); do
+            systemctl show -p ActiveState glassfort-tpm-firstboot.service | grep -q activating || break
+            sleep 2
+        done
+        check tpm-firstboot-service tpm_firstboot_done
+        check tpm-slot-enrolled sh -c "systemd-cryptenroll $(luks_dev) | grep -qw tpm2"
+        check tpm-onetime-key-gone test ! -e /var/lib/glassfort/tpm-enroll.key
+        check tpm-passphrase-slot-kept sh -c "systemd-cryptenroll $(luks_dev) | grep -qw password"
+        check tpm-recovery-slot-kept sh -c "systemd-cryptenroll $(luks_dev) | grep -qw recovery"
+        luks_slots | sed 's/^/luks: /' | while read -r l; do say "$l"; done
+        sed -i 's| rd.luks.key=[^ ]*||' /etc/kernel/cmdline
+        sed -i 's|/etc/glassfort-vmtest.key ||' /etc/mkinitcpio.conf
+        limine-update >/dev/null 2>&1
+        settle_boot_files tpm
+        touch "$state_dir/tpm-key-removed"
+        say "rebooting to check TPM unlock"
+        sync
+        systemctl reboot
+        exit 0
+    fi
+    if [[ ! -e $state_dir/tpm-checked ]]; then
+        touch "$state_dir/tpm-checked"
+        check tpm-no-key-file-in-cmdline sh -c '! grep -q rd.luks.key /proc/cmdline'
+        check tpm-unlocked-boot sh -c "journalctl -b -o cat | grep -qi 'tpm2'"
+        journalctl -b -o cat | grep -i 'tpm2' | head -5 | sed 's/^/journal: /' | while read -r l; do say "$l"; done
+    fi
+}
+
 say "agent phase=$phase kernel=$(uname -r) root=$(findmnt -no SOURCE /)"
 say "cmdline: $(cat /proc/cmdline)"
 
@@ -131,6 +182,7 @@ case $phase in
         sleep 2
     done
     sleep 20
+    tpm_test && tpm_step
     check graphical-target systemctl is-active graphical.target
     check sddm systemctl is-active sddm.service
     check networkmanager systemctl is-active NetworkManager.service
@@ -230,6 +282,7 @@ case $phase in
     say "check ok booted-snapshot $num"
     check systemd-in-snapshot test -x /usr/lib/systemd/systemd
     secure_boot_checks snapshot
+    tpm_test && check tpm-unlocked-snapshot sh -c '! grep -q rd.luks.key /proc/cmdline'
     # Booting a snapshot means the last update was not good: the update app
     # drops its record instead of pinning it later.
     record=$(write_known_good_record 5)
@@ -274,6 +327,7 @@ case $phase in
     sleep 30
     check systemd-back test -x /usr/lib/systemd/systemd
     secure_boot_checks after-restore
+    tpm_test && check tpm-unlocked-after-restore sh -c '! grep -q rd.luks.key /proc/cmdline' 
     check not-on-snapshot test -z "$(snapshot_root)"
     # The restored snapshot contained pacman's lock (snap-pac); it must be gone.
     check pacman-unlocked test ! -e /var/lib/pacman/db.lck

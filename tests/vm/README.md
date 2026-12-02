@@ -108,6 +108,17 @@ not signed. Before each reboot the agent waits until
 `glassfort-secureboot-sync` has caught up with the last `limine.conf`
 change.
 
+With `--tpm` (implies `--secure-boot`; needs `swtpm`) the VM also gets a
+TPM 2.0. One TPM state serves the whole run (`tpm/` in the results
+directory). The plan asks for TPM unlock, and stage 1 checks that the
+installer offers it and left its one-time key. In the first boot the agent
+checks `glassfort-tpm-firstboot.service`: the TPM slot was enrolled, the
+one-time key is gone, and the passphrase and recovery slots are kept.
+Then it takes the test key file out of the initramfs and reboots. Every
+later boot (normal, snapshot, after the restore) can only be unlocked by
+the TPM. If a boot waits for the passphrase instead, the driver reports
+`tpm-unlock` as failed after 5 minutes.
+
 Last green runs: 2026-12-02, ISO from CI run 46877546363 (commit
 1cb5dba), 2560 MiB VM: with `--secure-boot` 49 checks ok, without it 36
 checks ok (including the update app: SystemUpgrade through

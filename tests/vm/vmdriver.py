@@ -109,6 +109,9 @@ def main() -> int:
     # The broken boot prints nothing on the serial console (no console=ttyS0,
     # quiet splash); the agent's silence after the reboot is the signal.
     broken_deadline = None
+    # --tpm: after the agent took its key file out of the initramfs, only
+    # the TPM can unlock; a boot that waits for a passphrase stays silent.
+    tpm_deadline = None
     boot_count = 0
     with args.log.open("a", encoding="utf-8", errors="replace") as log:
 
@@ -157,6 +160,13 @@ def main() -> int:
             mon.key("ret")
 
         while time.monotonic() < deadline:
+            if tpm_deadline and time.monotonic() > tpm_deadline:
+                print(
+                    "check FAIL tpm-unlock: no agent after the reboot (waiting for the passphrase?)",
+                    flush=True,
+                )
+                shot("tpm-unlock")
+                return 1
             if (
                 args.snapshot_menu
                 and not broken_seen
@@ -196,6 +206,10 @@ def main() -> int:
                         return 1
                     if msg.endswith("boot1 ready"):
                         shot("desktop")
+                    if msg.endswith("rebooting to check TPM unlock"):
+                        tpm_deadline = time.monotonic() + 300
+                    elif "agent phase=" in msg:
+                        tpm_deadline = None
                     if msg.endswith("rebooting into the broken system"):
                         broken_deadline = time.monotonic() + 240
                     if args.until in msg:

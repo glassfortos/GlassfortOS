@@ -6,7 +6,7 @@
 # docs/09-roadmap.md).
 #
 # Usage: tests/vm/phase2 [--iso FILE] [--memory MiB] [--keep] [--reuse DIR]
-#                         [--secure-boot]
+#                       [--secure-boot] [--tpm]
 #   --iso     the ISO (default: the newest green CI run on main, cached)
 #   --memory  VM memory (default 4096)
 #   --keep    keep the VM disk afterwards
@@ -16,6 +16,10 @@
 #             mode: the installer enrolls its own keys, and every later
 #             boot (normal, snapshot, after the restore) runs with Secure
 #             Boot on
+#   --tpm     also a TPM 2.0 (swtpm; implies --secure-boot): the installer
+#             is asked for TPM unlock; after the first boot the test key
+#             leaves the initramfs, so every later boot is unlocked by the
+#             TPM
 #
 # Stage 1 boots the ISO and drives glassfort-install through the QEMU guest
 # agent with the plan the installer UI sends (encrypted disk). It then
@@ -40,6 +44,7 @@ iso=""
 reuse=""
 passphrase="glassfort-test-1"
 secure_boot=0
+tpm=0
 
 while (($#)); do
     case $1 in
@@ -48,8 +53,9 @@ while (($#)); do
         --keep) keep=1; shift ;;
         --reuse) reuse=$(realpath "$2"); keep=1; shift 2 ;;
         --secure-boot) secure_boot=1; shift ;;
-        -h | --help) sed -n '4,30s/^# \{0,1\}//p' "$0"; exit 0 ;;
-        *) sed -n '4,30s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+        --tpm) tpm=1; secure_boot=1; shift ;;
+        -h | --help) sed -n '4,35s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        *) sed -n '4,35s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
     esac
 done
 
@@ -69,6 +75,9 @@ if ((secure_boot)); then
     sb_args=(-global "driver=cfi.pflash01,property=secure,value=on")
 fi
 [[ -f $ovmf_code ]] || { echo "edk2-ovmf not installed" >&2; exit 1; }
+if ((tpm)); then
+    command -v swtpm >/dev/null || { echo "missing tool: swtpm (--tpm)" >&2; exit 1; }
+fi
 
 mkdir -p "$cache"
 if [[ -n $reuse ]]; then
@@ -113,8 +122,10 @@ if [[ -z $reuse ]]; then
     cp "$ovmf_vars" "$results/OVMF_VARS.fd"
 fi
 qemu_pid=""
+swtpm_pid=""
 cleanup() {
     [[ -n $qemu_pid ]] && kill "$qemu_pid" 2>/dev/null
+    [[ -n $swtpm_pid ]] && kill "$swtpm_pid" 2>/dev/null
     ((keep)) || rm -f "$disk"
 }
 trap cleanup EXIT
@@ -124,6 +135,18 @@ start_qemu() {
     local name=$1
     shift
     rm -f "$results"/{monitor,qmp,qga,serial}.sock
+    local tpm_args=()
+    if ((tpm)); then
+        # One TPM for the whole run: its state lives next to the disk.
+        mkdir -p "$results/tpm"
+        rm -f "$results/swtpm.sock"
+        swtpm socket --tpm2 --tpmstate "dir=$results/tpm" \
+            --ctrl "type=unixio,path=$results/swtpm.sock" --log "file=$results/swtpm.log" &
+        swtpm_pid=$!
+        for _ in $(seq 50); do [[ -S $results/swtpm.sock ]] && break; sleep 0.1; done
+        tpm_args=(-chardev "socket,id=chrtpm,path=$results/swtpm.sock"
+            -tpmdev "emulator,id=tpm0,chardev=chrtpm" -device "tpm-tis,tpmdev=tpm0")
+    fi
     # vmport=off: otherwise the VMware mouse emulation takes the pointer.
     qemu-system-x86_64 \
         -machine "$machine" "${sb_args[@]}" -cpu host -smp 4 -m "$memory" \
@@ -137,7 +160,7 @@ start_qemu() {
         -qmp "unix:$results/qmp.sock,server,nowait" \
         -monitor "unix:$results/monitor.sock,server,nowait" \
         -serial "unix:$results/serial.sock,server,nowait" \
-        "$@" >"$results/qemu-$name.log" 2>&1 &
+        "${tpm_args[@]}" "$@" >"$results/qemu-$name.log" 2>&1 &
     qemu_pid=$!
 }
 
@@ -146,6 +169,11 @@ stop_qemu() {
     kill "$qemu_pid" 2>/dev/null || true
     wait "$qemu_pid" 2>/dev/null || true
     qemu_pid=""
+    if [[ -n $swtpm_pid ]]; then
+        kill "$swtpm_pid" 2>/dev/null || true
+        wait "$swtpm_pid" 2>/dev/null || true
+        swtpm_pid=""
+    fi
 }
 
 guest() { vmctl exec /bin/sh -c "$*"; }
@@ -174,9 +202,19 @@ for _ in $(seq 120); do
 done
 vmctl shot 01-live-installer >/dev/null
 guest "sudo -u glassfort sudo -n /usr/bin/glassfort-install disks" | tee -a "$results/phase2.log"
+tpm_plan=false
+if ((tpm)); then
+    tpm_plan=true
+    # What the disk page asks before it shows the TPM checkbox.
+    if guest "sudo -u glassfort sudo -n /usr/bin/glassfort-install tpm" | grep -q '"available": true'; then
+        log "check ok installer offers TPM unlock"
+    else
+        log "check FAIL installer offers TPM unlock"
+    fi
+fi
 
 log "stage 1: install (glassfort-install with the UI's plan)"
-plan=$(printf '{"locale":"de_DE","keyboard":"de-latin1","timezone":"Europe/Berlin","disk":"/dev/vda","username":"tester","full_name":"Glassfort Tester","password":"%s","encrypt":true,"disk_passphrase":null,"hostname":"glassfort","look":"auto"}' "$passphrase")
+plan=$(printf '{"locale":"de_DE","keyboard":"de-latin1","timezone":"Europe/Berlin","disk":"/dev/vda","username":"tester","full_name":"Glassfort Tester","password":"%s","encrypt":true,"disk_passphrase":null,"hostname":"glassfort","look":"auto","tpm":%s}' "$passphrase" "$tpm_plan")
 b64=$(printf '%s' "$plan" | base64 -w0)
 guest "pkill -f 'python3 -E -s /usr/lib/glassfort-[i]nstaller'; echo $b64 | base64 -d >/tmp/plan.json; chmod 644 /tmp/plan.json
     nohup sudo -u glassfort sh -c 'sudo -n /usr/bin/glassfort-install install </tmp/plan.json >/tmp/events.log 2>&1' >/dev/null 2>&1 &"
@@ -239,6 +277,10 @@ guest "set -e
         if grep -q 'secure boot: enrolled' /var/log/glassfort-install.log; then echo 'check ok installer enrolled secure boot keys'; else echo 'check FAIL installer enrolled secure boot keys'; fi
         if [ -d /mnt/t/var/lib/sbctl/keys ] && grep -q '^ENABLE_ENROLL_LIMINE_CONFIG=yes' /mnt/t/etc/default/limine; then echo 'check ok secure boot config'; else echo 'check FAIL secure boot config'; fi
         if [ \"\$(b2sum </mnt/t/boot/EFI/BOOT/BOOTX64.EFI)\" = \"\$(b2sum </mnt/t/boot/EFI/limine/limine_x64.efi)\" ]; then echo 'check ok fallback binary in sync'; else echo 'check FAIL fallback binary in sync'; fi
+    fi
+    if [ $tpm = 1 ]; then
+        touch /mnt/t/etc/glassfort-vmtest-tpm
+        if grep -q 'tpm: pending' /var/log/glassfort-install.log && [ -f /mnt/t/var/lib/glassfort/tpm-enroll.key ]; then echo 'check ok installer left the one-time TPM key'; else echo 'check FAIL installer left the one-time TPM key'; fi
     fi
     grep -E '^ */|cmdline' /mnt/t/boot/limine.conf
     umount -R /mnt/t
