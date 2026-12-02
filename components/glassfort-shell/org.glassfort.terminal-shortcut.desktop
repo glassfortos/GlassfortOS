@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Ctrl+Alt+T opens the terminal (docs/03). Plasma's default for this
+# shortcut comes from Konsole's .desktop file; Glassfort ships kitty
+# instead (D-39), so without this file the shortcut does nothing.
+# kglobalaccel takes default shortcuts from X-KDE-Shortcuts in .desktop
+# files. Hidden, so menus and search show kitty only once.
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Exec=kitty
+TryExec=kitty
+Icon=kitty
+NoDisplay=true
+X-KDE-Shortcuts=Ctrl+Alt+T

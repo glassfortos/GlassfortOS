@@ -131,6 +131,9 @@ plugin registers them at runtime) and warns about them.
   `Ctrl+Shift+Esc` to the system monitor, next to Plasma's `Meta+Esc`.
   kglobalaccel takes default shortcuts only from `X-KDE-Shortcuts` in
   `.desktop` files; an `/etc/xdg/kglobalshortcutsrc` is not read.
+- `org.glassfort.terminal-shortcut.desktop` (hidden) gives `Ctrl+Alt+T`
+  to kitty. Plasma's default for it comes from Konsole's `.desktop` file,
+  and Glassfort ships kitty instead.
 
 ## Checking
 

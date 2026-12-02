@@ -32,6 +32,7 @@
 | `Super+.` | Emoji picker |
 | `Super+Arrow` | Snap window |
 | `Ctrl+Shift+Esc` | System monitor (Plasma's `Meta+Esc` works too; glassfort-shell ships a hidden `.desktop` file with this shortcut) |
+| `Ctrl+Alt+T` | Terminal (kitty; glassfort-shell ships a hidden `.desktop` file with this shortcut, since Plasma's default comes from Konsole) |
 | `Alt+Tab` | Window switcher with previews |
 | Copilot key / `Super+A` | Assistant (Phase 3; `Super+A` is Plasma's "next activity" today and must be freed then) |
 
