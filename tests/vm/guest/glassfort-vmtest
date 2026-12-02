@@ -166,8 +166,10 @@ tpm_step() {
     if [[ ! -e $state_dir/tpm-checked ]]; then
         touch "$state_dir/tpm-checked"
         check tpm-no-key-file-in-cmdline sh -c '! grep -q rd.luks.key /proc/cmdline'
-        check tpm-unlocked-boot sh -c "journalctl -b -o cat | grep -qi 'tpm2'"
-        journalctl -b -o cat | grep -i 'tpm2' | head -5 | sed 's/^/journal: /' | while read -r l; do say "$l"; done
+        # The proof is this boot itself: no key file in the initramfs, and
+        # nobody typed the passphrase (the driver fails a silent boot). The
+        # cryptsetup lines are only logged for the record.
+        journalctl -b -o cat -t systemd-cryptsetup | head -5 | sed 's/^/cryptsetup: /' | while read -r l; do say "$l"; done
     fi
 }
 

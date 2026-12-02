@@ -119,11 +119,13 @@ later boot (normal, snapshot, after the restore) can only be unlocked by
 the TPM. If a boot waits for the passphrase instead, the driver reports
 `tpm-unlock` as failed after 5 minutes.
 
-Last green runs: 2026-12-02, ISO from CI run 46877546363 (commit
-1cb5dba), 2560 MiB VM: with `--secure-boot` 49 checks ok, without it 36
-checks ok (including the update app: SystemUpgrade through
-glassfort-helper, the app's window, known-good record and pin). In both
-runs `pacman -Syu` had nothing to upgrade (the ISO was hours old), so the
+Last green runs: 2026-12-02, ISO from CI run 46893482452 (commit
+d44805e, systemd initramfs with sd-encrypt), 2560 MiB VM: with `--tpm`
+63 checks ok, without options 38 checks ok. Before that, on the ISO
+from CI run 46877546363 (commit 1cb5dba): with `--secure-boot` 49 checks
+ok, without it 36. The checks include the update app (SystemUpgrade
+through glassfort-helper, the app's window, known-good record and pin).
+In all runs `pacman -Syu` had nothing to upgrade (the ISO was hours old), so the
 download and transaction path of SystemUpgrade was not exercised.
 
 The broken update removes systemd, and with it
