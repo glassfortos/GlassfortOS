@@ -6,11 +6,16 @@
 # docs/09-roadmap.md).
 #
 # Usage: tests/vm/phase2 [--iso FILE] [--memory MiB] [--keep] [--reuse DIR]
+#                         [--secure-boot]
 #   --iso     the ISO (default: the newest green CI run on main, cached)
 #   --memory  VM memory (default 4096)
 #   --keep    keep the VM disk afterwards
 #   --reuse   skip stage 1 and run stage 2 on the disk in DIR (the results
 #             directory of an earlier run whose stage 1 finished)
+#   --secure-boot  firmware with Secure Boot (OVMF secboot, SMM) in setup
+#             mode: the installer enrolls its own keys, and every later
+#             boot (normal, snapshot, after the restore) runs with Secure
+#             Boot on
 #
 # Stage 1 boots the ISO and drives glassfort-install through the QEMU guest
 # agent with the plan the installer UI sends (encrypted disk). It then
@@ -34,6 +39,7 @@ keep=0
 iso=""
 reuse=""
 passphrase="glassfort-test-1"
+secure_boot=0
 
 while (($#)); do
     case $1 in
@@ -41,8 +47,9 @@ while (($#)); do
         --memory) memory=$2; shift 2 ;;
         --keep) keep=1; shift ;;
         --reuse) reuse=$(realpath "$2"); keep=1; shift 2 ;;
-        -h | --help) sed -n '4,25s/^# \{0,1\}//p' "$0"; exit 0 ;;
-        *) sed -n '4,25s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+        --secure-boot) secure_boot=1; shift ;;
+        -h | --help) sed -n '4,30s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        *) sed -n '4,30s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
     esac
 done
 
@@ -51,7 +58,16 @@ for tool in qemu-system-x86_64 qemu-img python3 magick; do
 done
 [[ -r /dev/kvm ]] || { echo "/dev/kvm is not accessible" >&2; exit 1; }
 ovmf_code=/usr/share/edk2/x64/OVMF_CODE.4m.fd
+# OVMF_VARS without keys: Secure Boot off, setup mode on.
 ovmf_vars=/usr/share/edk2/x64/OVMF_VARS.4m.fd
+machine="q35,accel=kvm,vmport=off"
+sb_args=()
+if ((secure_boot)); then
+    # The Secure Boot build needs SMM and a secure flash.
+    ovmf_code=/usr/share/edk2/x64/OVMF_CODE.secboot.4m.fd
+    machine+=",smm=on"
+    sb_args=(-global "driver=cfi.pflash01,property=secure,value=on")
+fi
 [[ -f $ovmf_code ]] || { echo "edk2-ovmf not installed" >&2; exit 1; }
 
 mkdir -p "$cache"
@@ -110,7 +126,7 @@ start_qemu() {
     rm -f "$results"/{monitor,qmp,qga,serial}.sock
     # vmport=off: otherwise the VMware mouse emulation takes the pointer.
     qemu-system-x86_64 \
-        -machine "q35,accel=kvm,vmport=off" -cpu host -smp 4 -m "$memory" \
+        -machine "$machine" "${sb_args[@]}" -cpu host -smp 4 -m "$memory" \
         -drive "if=pflash,format=raw,readonly=on,file=$ovmf_code" \
         -drive "if=pflash,format=raw,file=$results/OVMF_VARS.fd" \
         -drive "file=$disk,if=virtio,format=qcow2" \
@@ -211,6 +227,15 @@ guest "set -e
     mkdir -p /mnt/t/etc/sddm.conf.d
     printf '[Autologin]\nUser=tester\nSession=plasma\n' >/mnt/t/etc/sddm.conf.d/zz-vmtest.conf
     arch-chroot /mnt/t limine-update
+    # The path unit that re-enrolls after a limine.conf change does not run
+    # in this chroot (no-op without Secure Boot).
+    arch-chroot /mnt/t /usr/lib/glassfort/glassfort-secureboot-sync
+    if [ $secure_boot = 1 ]; then
+        touch /mnt/t/etc/glassfort-vmtest-secureboot
+        if grep -q 'secure boot: enrolled' /var/log/glassfort-install.log; then echo 'check ok installer enrolled secure boot keys'; else echo 'check FAIL installer enrolled secure boot keys'; fi
+        if [ -d /mnt/t/var/lib/sbctl/keys ] && grep -q '^ENABLE_ENROLL_LIMINE_CONFIG=yes' /mnt/t/etc/default/limine; then echo 'check ok secure boot config'; else echo 'check FAIL secure boot config'; fi
+        if [ \"\$(b2sum </mnt/t/boot/EFI/BOOT/BOOTX64.EFI)\" = \"\$(b2sum </mnt/t/boot/EFI/limine/limine_x64.efi)\" ]; then echo 'check ok fallback binary in sync'; else echo 'check FAIL fallback binary in sync'; fi
+    fi
     grep -E '^ */|cmdline' /mnt/t/boot/limine.conf
     umount -R /mnt/t
     cryptsetup close vmtest

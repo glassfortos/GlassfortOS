@@ -70,6 +70,49 @@ write_known_good_record() {
     chown "$u:" "$dir/known-good.json"
     echo "$dir/known-good.json"
 }
+# --- Secure Boot (tests/vm/phase2 --secure-boot) ---
+secure_boot_test() { [[ -e /etc/glassfort-vmtest-secureboot ]]; }
+secure_boot_on() {
+    local v=/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c
+    [[ $(od -An -t u1 -j4 -N1 "$v" 2>/dev/null | tr -d ' ') == 1 ]]
+}
+binaries_signed() {
+    local out
+    out=$(sbctl verify 2>&1)
+    if grep -q 'limine_x64.efi is signed' <<<"$out" && grep -q 'BOOTX64.EFI is signed' <<<"$out"; then
+        return 0
+    fi
+    echo "$out"
+    return 1
+}
+kernels_not_signed() {
+    # CLAUDE.md rule 5: Limine checks kernels by hash; sbctl's kernel hook
+    # is masked by glassfort-settings.
+    ! sbctl verify 2>&1 | grep -E 'vmlinuz[^ ]* is signed'
+}
+settle_boot_files() {
+    # Before a reboot: wait until glassfort-secureboot-sync has enrolled
+    # and copied the binary after the last limine.conf change.
+    secure_boot_test || return 0
+    local a b last="" stable=0
+    for _ in $(seq 90); do
+        a=$(b2sum </boot/EFI/limine/limine_x64.efi)
+        b=$(b2sum </boot/EFI/BOOT/BOOTX64.EFI)
+        if [[ $a == "$b" ]] && ! pgrep -f glassfort-secureboot-sync >/dev/null; then
+            [[ $a == "$last" ]] && ((++stable >= 5)) && { say "boot files settled"; return 0; }
+        else
+            stable=0
+        fi
+        last=$a
+        sleep 2
+    done
+    say "check FAIL boot files settled (limine_x64.efi and BOOTX64.EFI differ)"
+}
+secure_boot_checks() {
+    secure_boot_test || return 0
+    check "secure-boot-on-$1" secure_boot_on
+    check "boot-binaries-signed-$1" binaries_signed
+}
 limine_conf() {
     for f in /boot/limine.conf /boot/limine/limine.conf /boot/EFI/limine/limine.conf /boot/EFI/BOOT/limine.conf; do
         [[ -f $f ]] && { echo "$f"; return; }
@@ -100,6 +143,8 @@ case $phase in
     check plymouth-hook grep -qE '^HOOKS=.*[ (]plymouth[ )]' /etc/mkinitcpio.conf
     check cmdline-splash grep -qw splash /proc/cmdline
     check plymouth-theme test "$(plymouth-set-default-theme)" = glassfort
+    secure_boot_checks first-boot
+    secure_boot_test && check kernels-not-signed kernels_not_signed
     conf=$(limine_conf)
     say "limine.conf=${conf:-missing}"
     if [[ -n $conf ]]; then
@@ -153,6 +198,7 @@ case $phase in
     conf=$(limine_conf)
     say "snapper: $(snapper -c root list --columns number,type,description 2>/dev/null | tail -n +3 | tr '\n' ';')"
     [[ -n $conf ]] && say "snapshot entries after break: $(grep -ci 'snapshot' "$conf" || true)"
+    settle_boot_files
     say "rebooting into the broken system"
     sync
     # systemctl is gone; reboot through SysRq.
@@ -170,6 +216,7 @@ case $phase in
     fi
     say "check ok booted-snapshot $num"
     check systemd-in-snapshot test -x /usr/lib/systemd/systemd
+    secure_boot_checks snapshot
     # Booting a snapshot means the last update was not good: the update app
     # drops its record instead of pinning it later.
     record=$(write_known_good_record 5)
@@ -206,12 +253,14 @@ case $phase in
         say "check FAIL restore-via-helper ($(tail -5 "$state_dir/restore.log" | tr '\n' ' ' | cut -c1-300))"
     fi
     journalctl -u glassfort-helper --no-pager -o cat | tail -15 | sed 's/^/helper: /' | while read -r l; do say "$l"; done
+    settle_boot_files
     sync
     systemctl reboot
     ;;
 2)
     sleep 30
     check systemd-back test -x /usr/lib/systemd/systemd
+    secure_boot_checks after-restore
     check not-on-snapshot test -z "$(snapshot_root)"
     # The restored snapshot contained pacman's lock (snap-pac); it must be gone.
     check pacman-unlocked test ! -e /var/lib/pacman/db.lck

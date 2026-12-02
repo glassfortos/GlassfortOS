@@ -11,7 +11,7 @@ Test where distros typically break (NVIDIA, scaling, Secure Boot), automatically
 | Package builds | Every changed package in a clean chroot |
 | Install tests | ISO installed in QEMU/KVM with OVMF (UEFI): `tests/vm/phase2` (install from the ISO with the installer's plan, then the rollback test on the installed system) and `tests/vm/live-iso` (live session screenshots); later swtpm (TPM 2.0) and openQA. A release ISO must pass `tests/vm/phase2` first |
 | Rollback tests | In a VM: break the system on purpose (e.g. remove a critical package), boot a snapshot, restore, verify. Phase 1 version: `tests/vm/phase1` (plain Arch → `pacman -S glassfort-desktop` → broken update → snapshot from the Limine menu → restore); Phase 2 version: `tests/vm/phase2` (install from the Glassfort ISO with an encrypted disk, then the same rollback test). Run locally for now |
-| Secure Boot tests | OVMF with enrolled custom keys: Limine boots, checksum enrollment works, fallback path `BOOTX64.EFI` works |
+| Secure Boot tests | `tests/vm/phase2 --secure-boot`: OVMF Secure Boot build in setup mode, the installer enrolls its own keys; install, update, broken update, snapshot boot and restore all with Secure Boot on; both Limine binaries enrolled and signed, kernels not signed |
 | Assistant security | Prompt-injection test suite; fuzzing of the helper D-Bus interface |
 
 ## Local checks

@@ -97,6 +97,17 @@ run 45834497492). Results go to
 sparse disk. Needs the same tools as Phase 1 plus a 4 GiB VM; `--memory 2560`
 is enough when the host is short on memory.
 
+With `--secure-boot` the VM uses OVMF's Secure Boot build (SMM, secure
+flash) with empty variables, i.e. setup mode: the installer enrolls
+Glassfort's own keys (sbctl, Microsoft keys kept), and every later boot
+runs with Secure Boot on. Extra checks: the installer enrolled the keys,
+`ENABLE_ENROLL_LIMINE_CONFIG=yes`, `BOOTX64.EFI` equals the enrolled and
+signed `limine_x64.efi`; in the first boot, the snapshot boot and after
+the restore: Secure Boot is on and both binaries are signed; kernels are
+not signed. Before each reboot the agent waits until
+`glassfort-secureboot-sync` has caught up with the last `limine.conf`
+change.
+
 Last green run: 2026-12-02, 36 checks ok (now including the update app:
 SystemUpgrade through glassfort-helper, the app's window, known-good
 record and pin), 2560 MiB VM, ISO from CI run 46852108957. In that run
