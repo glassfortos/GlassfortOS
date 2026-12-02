@@ -248,3 +248,41 @@ def test_fstab_with_snapshots() -> None:
     # Idempotent; no root entry -> unchanged.
     assert gi.fstab_with_snapshots(out) == out
     assert gi.fstab_with_snapshots("UUID=x /home btrfs rw 0 0\n") == "UUID=x /home btrfs rw 0 0\n"
+
+
+def test_efi_flag(tmp_path: Path) -> None:
+    var = tmp_path / f"SetupMode-{gi.EFI_GLOBAL}"
+    var.write_bytes(b"\x06\x00\x00\x00\x01")
+    assert gi.efi_flag("SetupMode", tmp_path)
+    var.write_bytes(b"\x06\x00\x00\x00\x00")
+    assert not gi.efi_flag("SetupMode", tmp_path)
+    assert not gi.efi_flag("SecureBoot", tmp_path)  # missing
+
+
+def test_setup_secure_boot(tmp_path: Path, monkeypatch) -> None:
+    efivars, root = tmp_path / "efivars", tmp_path / "root"
+    root.mkdir()
+    monkeypatch.setattr(gi, "EFIVARS", efivars)
+    calls: list[list[str]] = []
+    monkeypatch.setattr(gi.subprocess, "run", lambda argv, **kw: calls.append(argv))
+
+    assert gi.setup_secure_boot(root, None) == "no-uefi"
+    efivars.mkdir()
+    assert gi.setup_secure_boot(root, None) == "setup-mode-off"
+    assert calls == []
+
+    (efivars / f"SetupMode-{gi.EFI_GLOBAL}").write_bytes(b"\x06\x00\x00\x00\x01")
+    (root / "etc/default").mkdir(parents=True)
+    (root / "etc/default/limine").write_text("KERNEL_CMDLINE[default]=quiet")
+    assert gi.setup_secure_boot(root, None) == "enrolled"
+    assert [c[2:] for c in calls] == [
+        ["sbctl", "create-keys"],
+        ["sbctl", "enroll-keys", "--microsoft"],
+        ["/usr/lib/glassfort/glassfort-secureboot-sync"],
+    ]
+    text = (root / "etc/default/limine").read_text()
+    assert text.startswith("KERNEL_CMDLINE[default]=quiet\n")
+    assert text.endswith("ENABLE_ENROLL_LIMINE_CONFIG=yes\n")
+    # Idempotent: not added twice.
+    gi.setup_secure_boot(root, None)
+    assert (root / "etc/default/limine").read_text().count("ENABLE_ENROLL") == 1

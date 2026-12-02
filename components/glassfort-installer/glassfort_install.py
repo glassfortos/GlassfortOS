@@ -500,6 +500,53 @@ def finish(plan: Plan, emit: Emitter, root: Path) -> None:
     emit("progress", stage="finish", percent=97)
 
 
+EFI_GLOBAL = "8be4df61-93ca-11d2-aa0d-00e098032b8c"
+EFIVARS = Path("/sys/firmware/efi/efivars")
+
+
+def efi_flag(name: str, efivars: Path | None = None) -> bool:
+    """A one-byte global EFI variable such as SetupMode or SecureBoot
+    (efivarfs: 4 attribute bytes, then the value)."""
+    try:
+        data = ((efivars or EFIVARS) / f"{name}-{EFI_GLOBAL}").read_bytes()
+    except OSError:
+        return False
+    return len(data) >= 5 and data[4] == 1
+
+
+def setup_secure_boot(root: Path, log) -> str:
+    """Enroll Glassfort's own Secure Boot keys when the firmware is in setup
+    mode (docs/02 "Secure Boot with Limine", docs/04). Returns "enrolled",
+    "setup-mode-off" (the UI shows a short guide) or "no-uefi"."""
+    if not EFIVARS.is_dir():
+        return "no-uefi"
+    if not efi_flag("SetupMode"):
+        return "setup-mode-off"
+
+    def chroot(*argv: str) -> None:
+        subprocess.run(
+            ["arch-chroot", str(root), *argv], stdout=log, stderr=subprocess.STDOUT, check=True
+        )
+
+    chroot("sbctl", "create-keys")
+    # Microsoft's keys stay enrolled: firmware option ROMs (graphics cards)
+    # and other systems on the computer are signed with them.
+    chroot("sbctl", "enroll-keys", "--microsoft")
+    default = root / "etc/default/limine"
+    text = default.read_text() if default.exists() else ""
+    if not re.search(r"^ENABLE_ENROLL_LIMINE_CONFIG=yes$", text, re.M):
+        default.parent.mkdir(parents=True, exist_ok=True)
+        default.write_text(
+            text
+            + ("" if text.endswith("\n") or not text else "\n")
+            + "# Secure Boot (glassfort-install): enroll the config checksum.\n"
+            + "ENABLE_ENROLL_LIMINE_CONFIG=yes\n"
+        )
+    # Enroll and sign limine_x64.efi and BOOTX64.EFI (glassfort-settings).
+    chroot("/usr/lib/glassfort/glassfort-secureboot-sync")
+    return "enrolled"
+
+
 def enroll_recovery_key(plan: Plan) -> str:
     """Add a LUKS recovery key (shown once by the UI, docs/02-system.md)."""
     with tempfile.NamedTemporaryFile("w", prefix="glassfort-key-") as key:
@@ -536,8 +583,11 @@ def install(plan: Plan, emit: Emitter) -> None:
         run_archinstall(config, creds, emit, log)
     with mounted_target(plan) as root:
         finish(plan, emit, root)
+        with LOG.open("a") as log:
+            secure_boot = setup_secure_boot(root, log)
+            log.write(f"secure boot: {secure_boot}\n")
     key = enroll_recovery_key(plan) if plan.encrypt else None
-    emit("done", recovery_key=key)
+    emit("done", recovery_key=key, secure_boot=secure_boot)
 
 
 # --- CLI -------------------------------------------------------------------------

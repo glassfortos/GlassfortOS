@@ -29,7 +29,7 @@ Then: progress screen with short slides about the six promises; restart.
 - Correct GPU driver (see `02-system.md`)
 - `[glassfort]` repository and keyring
 - firewalld, AppArmor, zram, hardened sysctl
-- Secure Boot enrollment if the firmware is in setup mode
+- Secure Boot enrollment if the firmware is in setup mode: own keys with sbctl (Microsoft keys kept), config checksum enrolled, both Limine binaries signed (`02-system.md`, "Secure Boot with Limine")
 
 ## First boot (`glassfort-firstboot`, extends Plasma Setup)
 
