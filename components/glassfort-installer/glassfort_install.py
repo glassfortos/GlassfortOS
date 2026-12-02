@@ -523,27 +523,15 @@ def setup_secure_boot(root: Path, log) -> str:
     if not efi_flag("SetupMode"):
         return "setup-mode-off"
 
-    def chroot(*argv: str) -> None:
-        subprocess.run(
-            ["arch-chroot", str(root), *argv], stdout=log, stderr=subprocess.STDOUT, check=True
-        )
-
-    chroot("sbctl", "create-keys")
-    # Microsoft's keys stay enrolled: firmware option ROMs (graphics cards)
-    # and other systems on the computer are signed with them.
-    chroot("sbctl", "enroll-keys", "--microsoft")
-    default = root / "etc/default/limine"
-    text = default.read_text() if default.exists() else ""
-    if not re.search(r"^ENABLE_ENROLL_LIMINE_CONFIG=yes$", text, re.M):
-        default.parent.mkdir(parents=True, exist_ok=True)
-        default.write_text(
-            text
-            + ("" if text.endswith("\n") or not text else "\n")
-            + "# Secure Boot (glassfort-install): enroll the config checksum.\n"
-            + "ENABLE_ENROLL_LIMINE_CONFIG=yes\n"
-        )
-    # Enroll and sign limine_x64.efi and BOOTX64.EFI (glassfort-settings).
-    chroot("/usr/lib/glassfort/glassfort-secureboot-sync")
+    # The same command users run later (glassfort-settings): own keys with
+    # sbctl, Microsoft's keys kept, config enrollment on, both Limine
+    # binaries enrolled and signed.
+    subprocess.run(
+        ["arch-chroot", str(root), "glassfort-secureboot-enable"],
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        check=True,
+    )
     return "enrolled"
 
 

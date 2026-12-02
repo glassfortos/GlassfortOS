@@ -70,8 +70,9 @@ Kirigami.ApplicationWindow {
 
     Connections {
         target: installer
-        function onFinished(recoveryKey) {
+        function onFinished(recoveryKey, secureBoot) {
             donePage.recoveryKey = recoveryKey;
+            donePage.secureBoot = secureBoot;
             stack.currentIndex = window.steps.length + 1;
         }
         function onFailed(message) {

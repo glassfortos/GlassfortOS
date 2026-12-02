@@ -6,7 +6,7 @@
 # docs/02-system.md. Dependencies: D-32 in docs/DECISIONS.md.
 
 pkgname=glassfort-settings
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='System defaults for Glassfort'
 arch=('any')
@@ -45,6 +45,7 @@ source=(
     'glassfort-root'
     'glassfort-pacman-unlock.service'
     'glassfort-secureboot-sync'
+    'glassfort-secureboot-enable'
     'glassfort-secureboot-sync.service'
     'glassfort-secureboot-sync.path'
     '95-glassfort-secureboot-sync.hook'
@@ -61,6 +62,7 @@ sha256sums=('7f9b827e2b35ebfbd91b03d2cd58f2008c926ce4f1e75e7f704d5547cf3fd550'
             '77d0ee5b5aef1f5e2732868b9794775c865c978eae8ad852fc6ebdd5e2cc0102'
             'c2b5f00685cff05e84dd0f8d8081beaa578e54bab1cea8254fd1849e55aacc82'
             '75dad0371aeb51e79131bed0e06ee287839605516f8662039a8011a57fb6035f'
+            '86c2c71c7d27cc087f7ddb95ca3fac3f52461205494c66f74d760b79c7b2d8df'
             '2189f7bf138fb8cd53da2220a19afcb7ec0192e51b31344a4a007c6d7c8fdc16'
             'b5e419159d2d9d7fd3bc2dcd721dceab9a0590838eeb469eb9d2fe6234414c9c'
             'e45c3975debdc8327dd1df3156a177f76e71b2aae208be370be11c310b8d4668')
@@ -88,6 +90,7 @@ package() {
     # Secure Boot (D-08): keep both Limine binaries enrolled and signed.
     # Always active; it does nothing until Secure Boot is set up.
     install -Dm755 glassfort-secureboot-sync "${pkgdir}/usr/lib/glassfort/glassfort-secureboot-sync"
+    install -Dm755 glassfort-secureboot-enable "${pkgdir}/usr/bin/glassfort-secureboot-enable"
     install -Dm644 -t "${pkgdir}/usr/lib/systemd/system" \
         glassfort-secureboot-sync.service glassfort-secureboot-sync.path
     install -dm755 "${pkgdir}/usr/lib/systemd/system/paths.target.wants"

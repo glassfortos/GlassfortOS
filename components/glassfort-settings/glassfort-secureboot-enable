@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Set up Secure Boot with Glassfort's own keys (D-08, docs/02 "Secure Boot
+# with Limine"). The installer runs it when the firmware is in setup mode;
+# users run it later after putting the firmware into setup mode
+# ("Reset to Setup Mode" / "Clear Secure Boot keys" in the firmware
+# settings):
+#
+#   sudo glassfort-secureboot-enable
+#
+# Creates keys with sbctl (once), enrolls them with Microsoft's keys kept
+# (firmware option ROMs such as graphics cards, other systems on the
+# computer), turns on Limine's config enrollment and enrolls and signs both
+# Limine binaries (glassfort-secureboot-sync). The firmware turns Secure
+# Boot on at the next start. Kernels are never signed (CLAUDE.md rule 5).
+#
+# Exit codes: 0 done, 1 error, 2 not possible here (no UEFI, not in setup
+# mode).
+
+set -euo pipefail
+
+EFI_GLOBAL=8be4df61-93ca-11d2-aa0d-00e098032b8c
+# Overridable for tests only.
+EFIVARS=${GLASSFORT_EFIVARS:-/sys/firmware/efi/efivars}
+DEFAULT=${GLASSFORT_LIMINE_DEFAULT:-/etc/default/limine}
+KEYS=${GLASSFORT_SBCTL_KEYS:-/var/lib/sbctl/keys}
+SYNC=${GLASSFORT_SB_SYNC:-/usr/lib/glassfort/glassfort-secureboot-sync}
+
+say() { printf '%s\n' "$*"; }
+
+efi_flag() {
+    [[ $(od -An -t u1 -j4 -N1 "$EFIVARS/$1-$EFI_GLOBAL" 2>/dev/null | tr -d ' ') == 1 ]]
+}
+
+if ((EUID != 0)) && [[ -z ${GLASSFORT_TEST:-} ]]; then
+    say "Run it as administrator: sudo glassfort-secureboot-enable" >&2
+    exit 1
+fi
+if [[ ! -d $EFIVARS ]]; then
+    say "This computer did not start in UEFI mode; Secure Boot needs UEFI." >&2
+    exit 2
+fi
+if ! efi_flag SetupMode; then
+    say "The firmware is not in setup mode, so it does not accept new keys." >&2
+    say "Open the firmware settings, choose \"Reset to Setup Mode\" or" >&2
+    say "\"Clear Secure Boot keys\" (the names differ), start Glassfort and" >&2
+    say "run this command again." >&2
+    exit 2
+fi
+
+if [[ ! -d $KEYS ]]; then
+    sbctl create-keys
+fi
+sbctl enroll-keys --microsoft
+
+if ! grep -qx 'ENABLE_ENROLL_LIMINE_CONFIG=yes' "$DEFAULT" 2>/dev/null; then
+    mkdir -p "${DEFAULT%/*}"
+    if [[ -s $DEFAULT && -n $(tail -c1 "$DEFAULT") ]]; then
+        printf '\n' >>"$DEFAULT"
+    fi
+    printf '%s\n' '# Secure Boot (glassfort-secureboot-enable): enroll the config checksum.' \
+        'ENABLE_ENROLL_LIMINE_CONFIG=yes' >>"$DEFAULT"
+fi
+
+"$SYNC"
+say "Secure Boot is set up. The firmware turns it on at the next start."

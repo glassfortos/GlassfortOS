@@ -272,17 +272,5 @@ def test_setup_secure_boot(tmp_path: Path, monkeypatch) -> None:
     assert calls == []
 
     (efivars / f"SetupMode-{gi.EFI_GLOBAL}").write_bytes(b"\x06\x00\x00\x00\x01")
-    (root / "etc/default").mkdir(parents=True)
-    (root / "etc/default/limine").write_text("KERNEL_CMDLINE[default]=quiet")
     assert gi.setup_secure_boot(root, None) == "enrolled"
-    assert [c[2:] for c in calls] == [
-        ["sbctl", "create-keys"],
-        ["sbctl", "enroll-keys", "--microsoft"],
-        ["/usr/lib/glassfort/glassfort-secureboot-sync"],
-    ]
-    text = (root / "etc/default/limine").read_text()
-    assert text.startswith("KERNEL_CMDLINE[default]=quiet\n")
-    assert text.endswith("ENABLE_ENROLL_LIMINE_CONFIG=yes\n")
-    # Idempotent: not added twice.
-    gi.setup_secure_boot(root, None)
-    assert (root / "etc/default/limine").read_text().count("ENABLE_ENROLL") == 1
+    assert calls == [["arch-chroot", str(root), "glassfort-secureboot-enable"]]

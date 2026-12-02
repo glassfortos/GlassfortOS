@@ -92,14 +92,15 @@ What `install` does:
    Wi-Fi connections of the live session, `chattr +C` on the VM subvolume,
    and light or dark look if the user did not pick "automatic".
 3. **Secure Boot**: if the firmware is in setup mode (EFI variable
-   `SetupMode`), `sbctl create-keys` and `sbctl enroll-keys --microsoft` in
-   the new system, `ENABLE_ENROLL_LIMINE_CONFIG=yes` in
-   `/etc/default/limine`, then `glassfort-secureboot-sync`
-   (glassfort-settings) enrolls and signs `limine_x64.efi` and
+   `SetupMode`), `glassfort-secureboot-enable` (glassfort-settings) runs in
+   the new system: `sbctl create-keys`, `sbctl enroll-keys --microsoft`,
+   `ENABLE_ENROLL_LIMINE_CONFIG=yes` in `/etc/default/limine`, then
+   `glassfort-secureboot-sync` enrolls and signs `limine_x64.efi` and
    `BOOTX64.EFI`. The firmware turns Secure Boot on at the next start.
-   Otherwise nothing changes; `done` reports `secure_boot` as `enrolled`,
-   `setup-mode-off` or `no-uefi` (the short guide for the last two cases
-   is not in the UI yet).
+   Otherwise nothing changes. `done` reports `secure_boot` as `enrolled`,
+   `setup-mode-off` or `no-uefi`; the last screen says that Secure Boot is
+   set up, or (setup mode off) how to turn it on later with
+   `sudo glassfort-secureboot-enable`.
 4. **Recovery key**: `systemd-cryptenroll --recovery-key`; the UI shows it
    once (`{"event": "done", "recovery_key": …, "secure_boot": …}`).
 

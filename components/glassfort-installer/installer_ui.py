@@ -61,7 +61,9 @@ class Installer(QObject):
     wifiChanged = Signal()
     networkChanged = Signal()
     progress = Signal(str, int)  # stage, percent
-    finished = Signal(str)  # recovery key ("" without encryption)
+    # recovery key ("" without encryption), Secure Boot result of the
+    # backend ("enrolled", "setup-mode-off", "no-uefi")
+    finished = Signal(str, str)
     failed = Signal(str)  # message
 
     def __init__(self) -> None:
@@ -238,7 +240,7 @@ class Installer(QObject):
             if ev.get("event") == "progress":
                 self.progress.emit(ev.get("stage", ""), int(ev.get("percent", 0)))
             elif ev.get("event") == "done":
-                self.finished.emit(ev.get("recovery_key") or "")
+                self.finished.emit(ev.get("recovery_key") or "", ev.get("secure_boot") or "")
             elif ev.get("event") == "error":
                 self._error = ev.get("message", "")
 

@@ -67,9 +67,11 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] maintainer 2026-12-02: sbctl in glassfort-settings, kernel signing hook off; own path unit; correct docs/02 recovery
   - [x] commit 1 settings: sbctl dep; /etc/initcpio/post/sbctl -> /dev/null (mkinitcpio skips sbctl's kernel signing, CLAUDE.md rule 5); glassfort-secureboot-sync (enroll + sign limine_x64.efi, copy to BOOTX64.EFI, re-check after a pause because limine-snapper-sync's own post hook can overwrite it unsigned) run by a .path unit on /boot/limine.conf and a pacman hook on limine upgrades; docs/02
   - [x] commit 2 installer: firmware in setup mode -> sbctl create-keys, enroll-keys --microsoft, ENABLE_ENROLL_LIMINE_CONFIG=yes, sync
-  - [ ] commit 3 VM test: tests/vm/phase2 --secure-boot (pushed?), then a run on its CI ISO
+  - [x] commit 3 VM test pushed (2923096); its CI (46867162051) failed in Lint: d08d6ad changed installer files without updpkgsums -> fixed in commit 4
+  - [x] commit 4 (maintainer request): glassfort-secureboot-enable in glassfort-settings (same steps as the installer, for later use after putting the firmware in setup mode); installer calls it; DonePage shows the Secure Boot result (enrolled / setup mode off -> short guide)
+  - [ ] re-run phase2 --secure-boot (and once without) on the ISO with commit 4
   - Files: components/glassfort-installer/*, components/glassfort-settings/*, components/third-party/*, tests/vm/*, docs/02, docs/07
-  - Next step if interrupted: after commit 3 is pushed, run scratchpad ci-iso-phase2.sh with the FULL hash, but with --secure-boot added to the phase2 call
+  - Next step if interrupted: run scratchpad ci-iso-phase2.sh <full hash of commit 4> --secure-boot; then once without --secure-boot
 
 ### glassfort-update, part 2 (sub-task started 2026-12-01T23:10:00+01:00, roadmap Phase 2, D-49/D-50)
   - [x] commit 1 helper: SystemUpgrade() (no args; polkit org.glassfort.helper.system-upgrade auth_admin_keep; fixed `pacman -Syu --noconfirm`; refuses while pacman's lock exists; output lines as D-Bus signal UpgradeOutput; audit log; unit tests); README, docs/02

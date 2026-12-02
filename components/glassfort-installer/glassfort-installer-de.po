@@ -54,6 +54,14 @@ msgid "I have written down my recovery key"
 msgstr "Ich habe meinen Wiederherstellungsschlüssel notiert"
 
 #: DonePage.qml
+msgid "Secure Boot is set up with Glassfort's own keys. It turns on when the computer restarts."
+msgstr "Secure Boot ist mit Glassforts eigenen Schlüsseln eingerichtet. Es wird beim Neustart des Computers aktiv."
+
+#: DonePage.qml
+msgid "Secure Boot is off. Glassfort works without it. To turn it on later, choose \"Reset to Setup Mode\" or \"Clear Secure Boot keys\" in the firmware settings, start Glassfort and run \"sudo glassfort-secureboot-enable\" in a terminal."
+msgstr "Secure Boot ist aus. Glassfort funktioniert auch ohne. Um es später einzuschalten, wähle in den Firmware-Einstellungen „Reset to Setup Mode“ oder „Clear Secure Boot keys“ (die Namen unterscheiden sich), starte Glassfort und führe in einem Terminal „sudo glassfort-secureboot-enable“ aus."
+
+#: DonePage.qml
 msgid "Restart now"
 msgstr "Jetzt neu starten"
 

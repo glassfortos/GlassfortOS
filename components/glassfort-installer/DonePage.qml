@@ -11,6 +11,8 @@ Item {
     id: page
 
     property string recoveryKey: ""
+    // glassfort-install's result: "enrolled", "setup-mode-off", "no-uefi"
+    property string secureBoot: ""
 
     ColumnLayout {
         anchors.fill: parent
@@ -55,6 +57,19 @@ Item {
                 id: saved
                 text: qsTr("I have written down my recovery key")
             }
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: page.secureBoot === "enrolled"
+            type: Kirigami.MessageType.Positive
+            text: qsTr("Secure Boot is set up with Glassfort's own keys. It turns on when the computer restarts.")
+        }
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: page.secureBoot === "setup-mode-off"
+            type: Kirigami.MessageType.Information
+            text: qsTr("Secure Boot is off. Glassfort works without it. To turn it on later, choose \"Reset to Setup Mode\" or \"Clear Secure Boot keys\" in the firmware settings, start Glassfort and run \"sudo glassfort-secureboot-enable\" in a terminal.")
         }
 
         Item {
