@@ -35,7 +35,7 @@ Status: ISO, installer and Restore Points done (v0.1); update app (checks, helpe
 
 ## Phase 2.1 – Dual boot (D-52)
 
-After the v0.2 release, before the assistant. Design in D-53 (Proposed).
+After the v0.2 release, before the assistant. Design in D-53.
 
 - Installer: "Install next to Windows" when a Windows Boot Manager is found; the installer shrinks the Windows partition itself (`ntfsresize`, slider for the split), or uses a second disk or free space; guide instead when Windows hibernates (Fast Startup) or uses BitLocker
 - Own FAT boot partition for Limine and the (snapshot) kernels; Limine entry that starts Windows

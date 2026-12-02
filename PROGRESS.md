@@ -61,7 +61,8 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] docs/09 Phase 2.1 section (out of Phase 4), docs/04 disk screen
   - [x] project board: new item "Phase 2.1 – Dual boot next to Windows" (Phase field: Phase 2, since adding a field option would rewrite all options); Phase 4 item renamed to "Installer: more languages"
   - maintainer 2026-12-02: the installer itself must be able to shrink the Windows partition -> D-53 and docs/09 updated
-  - Next step if interrupted: D-53 waits for the maintainer's confirmation of the rest
+  - maintainer 2026-12-02: D-53 confirmed (Decided)
+  - Next step if interrupted: done; Phase 2.1 starts after the v0.2 release
 
 ### Phase 2 follow-ups (sub-task started 2026-12-02T16:20:00+01:00, maintainer: follow-ups before v0.2/Phase 3; real hardware deferred)
   - [x] Ctrl+Alt+T: no terminal (Konsole's .desktop carries the shortcut, Glassfort ships kitty) -> hidden org.glassfort.terminal-shortcut.desktop in glassfort-shell, overlay row, docs/03
