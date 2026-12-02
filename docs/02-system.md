@@ -65,6 +65,10 @@ The installer offers Secure Boot setup only when the firmware is in setup mode; 
 - LUKS2 for the system partition by default (Argon2id).
 - systemd in the initramfs (`systemd`, `sd-vconsole`, `sd-encrypt`, `sd-btrfs-overlayfs`; kernel parameter `rd.luks.name=<LUKS UUID>=root`): only systemd-cryptsetup can unlock with the TPM, and every install takes the same boot path. archinstall writes the older busybox hooks (`udev`, `encrypt`, `cryptdevice=`); the Glassfort installer converts them.
 - Optional TPM2 unlock via `systemd-cryptenroll --tpm2-device=auto` (PCR 7), always keeping the passphrase as fallback. The recovery key is shown once during installation.
+  - **Only with Secure Boot** (maintainer decision 2026-12-02). PCR 7 measures the Secure Boot state and keys, so without Secure Boot the TPM would release the key to any system started on the computer. `glassfort-tpm-enable` (glassfort-settings) refuses then.
+  - **Enrolled at the first start, not during the installation.** While installing, the firmware is still in setup mode, so PCR 7 does not yet have its final value. The installer adds a one-time key file inside the encrypted system (`/var/lib/glassfort/tpm-enroll.key`, root only) as an extra key slot. At the first start `glassfort-tpm-firstboot.service` enrolls the TPM with it, then removes that key slot and the file whether or not enrolling worked. Snapshots taken before that may still contain the file, but its key slot is gone.
+  - Later, or after changing the Secure Boot keys: `sudo glassfort-tpm-enable` (asks for the passphrase).
+  - `tpm2-tss` (needed by systemd-cryptsetup for TPM2) is already installed with `gnupg`, which pacman depends on.
 
 ## Hardening
 

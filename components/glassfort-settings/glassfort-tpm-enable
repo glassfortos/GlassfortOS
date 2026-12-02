@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Unlock the encrypted system with the TPM (D-09, docs/02 "Encryption"):
+#
+#   sudo glassfort-tpm-enable
+#
+# Binds a new LUKS key slot to TPM2 PCR 7 with systemd-cryptenroll. PCR 7
+# measures the Secure Boot state and keys, so the TPM only releases the key
+# while Secure Boot is on with the same keys; the command therefore refuses
+# without Secure Boot (maintainer decision 2026-12-02). The passphrase and
+# the recovery key keep working. Running it again replaces the TPM slot
+# (for example after the Secure Boot keys changed).
+#
+# Options:
+#   --unlock-key-file FILE  unlock with FILE instead of asking for the
+#                           passphrase (glassfort-tpm-firstboot.service)
+#
+# Exit codes: 0 done, 1 error, 2 not possible here (no UEFI, Secure Boot
+# off, no TPM 2.0, root not encrypted).
+
+set -euo pipefail
+
+EFI_GLOBAL=8be4df61-93ca-11d2-aa0d-00e098032b8c
+# Overridable for tests only.
+EFIVARS=${GLASSFORT_EFIVARS:-/sys/firmware/efi/efivars}
+TPM=${GLASSFORT_TPM:-/sys/class/tpm/tpm0}
+
+say() { printf '%s\n' "$*"; }
+fail() {
+    say "$1" >&2
+    exit "${2:-1}"
+}
+
+efi_flag() {
+    [[ $(od -An -t u1 -j4 -N1 "$EFIVARS/$1-$EFI_GLOBAL" 2>/dev/null | tr -d ' ') == 1 ]]
+}
+
+# The LUKS device behind the mapping that holds /.
+luks_device() {
+    local src name
+    src=$(findmnt -no SOURCE / | sed 's/\[.*\]$//')
+    name=${src#/dev/mapper/}
+    [[ $name != "$src" ]] || return 1
+    cryptsetup status "$name" 2>/dev/null | awk '$1 == "device:" { print $2 }'
+}
+
+unlock=()
+while (($#)); do
+    case $1 in
+    --unlock-key-file)
+        [[ -n ${2:-} ]] || fail "--unlock-key-file needs a file"
+        unlock=(--unlock-key-file="$2")
+        shift 2
+        ;;
+    *) fail "unknown option: $1 (usage: glassfort-tpm-enable [--unlock-key-file FILE])" ;;
+    esac
+done
+
+if ((EUID != 0)) && [[ -z ${GLASSFORT_TEST:-} ]]; then
+    fail "Run it as administrator: sudo glassfort-tpm-enable"
+fi
+[[ -d $EFIVARS ]] || fail "This computer did not start in UEFI mode; TPM unlock needs UEFI with Secure Boot." 2
+if ! efi_flag SecureBoot; then
+    say "Secure Boot is off. Without it the TPM would hand out the key to any system" >&2
+    say "started on this computer, so Glassfort does not use the TPM then." >&2
+    say "Set up Secure Boot first (sudo glassfort-secureboot-enable), restart, and" >&2
+    fail "run this command again." 2
+fi
+if [[ $(cat "$TPM/tpm_version_major" 2>/dev/null) != 2 ]]; then
+    fail "This computer has no TPM 2.0 (it may be switched off in the firmware settings)." 2
+fi
+dev=$(luks_device) && [[ -n $dev ]] || fail "The system is not encrypted, so there is nothing to unlock." 2
+
+# --wipe-slot=tpm2 replaces an earlier TPM slot only after the new one exists.
+systemd-cryptenroll "${unlock[@]}" --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 "$dev"
+say "The TPM now unlocks the system at start while Secure Boot is on."
+say "The passphrase and the recovery key still work."

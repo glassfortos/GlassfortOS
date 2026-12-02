@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# TPM unlock chosen in the installer: enroll at the first start with Secure
+# Boot on, then remove the one-time key (glassfort-tpm-firstboot).
+[Unit]
+Description=Set up TPM unlock chosen in the installer
+ConditionPathExists=/var/lib/glassfort/tpm-enroll.key
+After=tpm2.target local-fs.target
+Wants=tpm2.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/glassfort/glassfort-tpm-firstboot
+
+[Install]
+WantedBy=multi-user.target

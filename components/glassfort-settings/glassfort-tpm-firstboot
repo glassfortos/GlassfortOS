@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# TPM unlock chosen in the installer (docs/04, docs/02 "Encryption").
+#
+# PCR 7 only has its final value once the installed system starts with
+# Secure Boot on; during the installation the firmware was still in setup
+# mode. The installer therefore adds a one-time key file inside the
+# encrypted system as an extra LUKS key slot. At the first start this
+# script uses it to enroll the TPM (glassfort-tpm-enable), then removes the
+# key slot and the file in any case, so the extra key does not stay
+# usable. If enrolling is not possible (Secure Boot off, no TPM), users run
+# `sudo glassfort-tpm-enable` later.
+#
+# Run by glassfort-tpm-firstboot.service (only while the key file exists).
+
+set -uo pipefail
+
+KEY=${GLASSFORT_TPM_KEY:-/var/lib/glassfort/tpm-enroll.key}
+ENABLE=${GLASSFORT_TPM_ENABLE:-/usr/bin/glassfort-tpm-enable}
+
+log() { printf 'glassfort-tpm-firstboot: %s\n' "$*" >&2; }
+
+[[ -f $KEY ]] || exit 0
+
+"$ENABLE" --unlock-key-file "$KEY"
+status=$?
+case $status in
+0) log "TPM unlock set up" ;;
+2) log "TPM unlock not possible here (see above); run 'sudo glassfort-tpm-enable' later" ;;
+*) log "setting up TPM unlock failed (exit $status)" ;;
+esac
+
+src=$(findmnt -no SOURCE / | sed 's/\[.*\]$//')
+dev=$(cryptsetup status "${src#/dev/mapper/}" 2>/dev/null | awk '$1 == "device:" { print $2 }')
+if [[ -n $dev ]]; then
+    cryptsetup luksRemoveKey --key-file "$KEY" "$dev" ||
+        log "could not remove the one-time key slot from $dev"
+fi
+shred -u "$KEY" 2>/dev/null || rm -f "$KEY"
+exit "$status"

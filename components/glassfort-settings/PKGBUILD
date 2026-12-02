@@ -6,7 +6,7 @@
 # docs/02-system.md. Dependencies: D-32 in docs/DECISIONS.md.
 
 pkgname=glassfort-settings
-pkgver=0.3.0
+pkgver=0.4.0
 pkgrel=1
 pkgdesc='System defaults for Glassfort'
 arch=('any')
@@ -49,6 +49,9 @@ source=(
     'glassfort-secureboot-sync.service'
     'glassfort-secureboot-sync.path'
     '95-glassfort-secureboot-sync.hook'
+    'glassfort-tpm-enable'
+    'glassfort-tpm-firstboot'
+    'glassfort-tpm-firstboot.service'
 )
 sha256sums=('7f9b827e2b35ebfbd91b03d2cd58f2008c926ce4f1e75e7f704d5547cf3fd550'
             '41fff611ebe7c93783efbae3ce238833ef8e96a395b2ba460f26eb72cac4e994'
@@ -65,7 +68,10 @@ sha256sums=('7f9b827e2b35ebfbd91b03d2cd58f2008c926ce4f1e75e7f704d5547cf3fd550'
             '86c2c71c7d27cc087f7ddb95ca3fac3f52461205494c66f74d760b79c7b2d8df'
             '2189f7bf138fb8cd53da2220a19afcb7ec0192e51b31344a4a007c6d7c8fdc16'
             'b5e419159d2d9d7fd3bc2dcd721dceab9a0590838eeb469eb9d2fe6234414c9c'
-            'e45c3975debdc8327dd1df3156a177f76e71b2aae208be370be11c310b8d4668')
+            'e45c3975debdc8327dd1df3156a177f76e71b2aae208be370be11c310b8d4668'
+            'dfd5477cd01094b212ec73a6dd24938dd87942d450978fc9adb082a2c2663672'
+            'fdbc13f2321100af10b8a64078deb205019f6a3ad3cf5d9f6223147c9b29f37d'
+            '5e0d48e01b0332ce1a1782d01d205d26f5c85bf4f3eedb7905292df91b2f3041')
 
 package() {
     cd "${srcdir}"
@@ -98,6 +104,15 @@ package() {
         "${pkgdir}/usr/lib/systemd/system/paths.target.wants/glassfort-secureboot-sync.path"
     install -Dm644 95-glassfort-secureboot-sync.hook \
         "${pkgdir}/usr/share/libalpm/hooks/95-glassfort-secureboot-sync.hook"
+    # TPM unlock (D-09): the command, and the first-start enrollment the
+    # installer asks for (only runs while its one-time key file exists).
+    install -Dm755 glassfort-tpm-enable "${pkgdir}/usr/bin/glassfort-tpm-enable"
+    install -Dm755 glassfort-tpm-firstboot "${pkgdir}/usr/lib/glassfort/glassfort-tpm-firstboot"
+    install -Dm644 glassfort-tpm-firstboot.service \
+        "${pkgdir}/usr/lib/systemd/system/glassfort-tpm-firstboot.service"
+    install -dm755 "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants"
+    ln -s ../glassfort-tpm-firstboot.service \
+        "${pkgdir}/usr/lib/systemd/system/multi-user.target.wants/glassfort-tpm-firstboot.service"
     # sbctl's mkinitcpio post hook signs every kernel; Limine checks kernels
     # by hash instead and signing them is not allowed (CLAUDE.md rule 5).
     # mkinitcpio uses /etc/initcpio/post before /usr/lib/initcpio/post and
