@@ -97,9 +97,11 @@ run 45834497492). Results go to
 sparse disk. Needs the same tools as Phase 1 plus a 4 GiB VM; `--memory 2560`
 is enough when the host is short on memory.
 
-Last green run: 2026-12-01, 28 checks ok (now including restore through
-glassfort-helper and pinning as a normal user), 2560 MiB VM, ISO from CI
-run 46662941191.
+Last green run: 2026-12-02, 36 checks ok (now including the update app:
+SystemUpgrade through glassfort-helper, the app's window, known-good
+record and pin), 2560 MiB VM, ISO from CI run 46852108957. In that run
+`pacman -Syu` had nothing to upgrade (the ISO was hours old), so the
+download and transaction path of SystemUpgrade was not exercised.
 
 ## Live ISO: boot and screenshots
 

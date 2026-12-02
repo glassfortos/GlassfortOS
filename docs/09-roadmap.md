@@ -23,7 +23,7 @@ Board view: [Glassfort Roadmap](https://github.com/orgs/glassfortos/projects/1) 
 
 ## Phase 2 – Own ISO, Restore Points, update app
 
-Status: ISO, installer and Restore Points done (v0.1); update app (checks, helper `SystemUpgrade`, Kirigami interface, known-good pin) written, VM test pending; Secure Boot open.
+Status: ISO, installer and Restore Points done (v0.1); update app (checks, helper `SystemUpgrade`, Kirigami interface, known-good pin) done and VM-tested (2026-12-02); Secure Boot open.
 
 
 - archiso profile, ISO built in CI

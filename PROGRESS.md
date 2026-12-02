@@ -52,7 +52,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
 - **Files expected to change:** tests/vm/*, PROGRESS.md
-- **Next step if interrupted:** see sub-task "glassfort-update, part 2" below; then Secure Boot. Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de).
+- **Next step if interrupted:** glassfort-update done (2026-12-02). Next: Secure Boot validation (docs/02, roadmap Phase 2). Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de); Ctrl+Alt+T opens no terminal; observe a real SystemUpgrade with pending packages.
 - **Blocked because:** –
 
 ### glassfort-update, part 2 (sub-task started 2026-12-01T23:10:00+01:00, roadmap Phase 2, D-49/D-50)
@@ -62,7 +62,8 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - Files: components/glassfort-helper/*, components/glassfort-update/*, docs/02-system.md, tests/vm/*
   - maintainer 2026-12-02: glassfort-desktop depends on glassfort-update (yes)
   - [x] commit 4 VM test pushed (cf1f306); its CI failed on shellcheck SC2016 in the agent -> fix commit
-  - Next step if interrupted: after the shellcheck fix is pushed, wait for its CI ISO, run tests/vm/phase2 --keep --memory 2560 (scratchpad ci-iso-phase2.sh with the FULL commit hash; block suspend with systemd-inhibit)
+  - [x] VM test of the update app PASSED 2026-12-02 (36/36, CI run 46852108957); SystemUpgrade had nothing to upgrade there, so a real upgrade with packages is still unobserved
+  - Next step if interrupted: sub-task done; next Secure Boot (QEMU OVMF with custom keys + swtpm first)
 
 ### v0.1 everywhere in the docs (sub-task started 2026-12-01T22:50:00+01:00, maintainer request)
   - [x] find every place that describes the release state (repo docs, website, wiki, GitHub About/Project, CHANGELOG)
