@@ -50,6 +50,26 @@ as_user() {
     u=$(desktop_user)
     runuser -u "$u" -- env HOME="$(getent passwd "$u" | cut -d: -f6)" "$@"
 }
+update_app_starts() {
+    # The UI starts and keeps running (no missing QML module or import):
+    # `timeout` ends it after 15 s with status 124.
+    local out rc
+    out=$(runuser -u "$(desktop_user)" -- env QT_QPA_PLATFORM=offscreen timeout 15 glassfort-update 2>&1)
+    rc=$?
+    [[ $rc -eq 124 ]] || { echo "exit $rc: $out"; return 1; }
+}
+write_known_good_record() {
+    # write_known_good_record POST: a record of the update app from an
+    # earlier boot, as `glassfort-update-check record` leaves it.
+    local u home dir
+    u=$(desktop_user)
+    home=$(getent passwd "$u" | cut -d: -f6)
+    dir=$home/.local/state/glassfort-update
+    as_user mkdir -p "$dir"
+    printf '{"post": %s, "boot_id": "earlier"}\n' "$1" >"$dir/known-good.json"
+    chown "$u:" "$dir/known-good.json"
+    echo "$dir/known-good.json"
+}
 limine_conf() {
     for f in /boot/limine.conf /boot/limine/limine.conf /boot/EFI/limine/limine.conf /boot/EFI/BOOT/limine.conf; do
         [[ -f $f ]] && { echo "$f"; return; }
@@ -97,8 +117,7 @@ case $phase in
     # The update app (glassfort-update, D-49/D-50).
     check update-app-installed test -x /usr/bin/glassfort-update
     check known-good-autostart test -f /etc/xdg/autostart/org.glassfort.update-known-good.desktop
-    # The UI starts and keeps running (no missing QML module or import).
-    check update-app-starts sh -c 'as_out=$(runuser -u "$1" -- env QT_QPA_PLATFORM=offscreen timeout 15 glassfort-update 2>&1); test $? -eq 124 || { echo "$as_out"; exit 1; }' _ "$(desktop_user)"
+    check update-app-starts update_app_starts
     # Without an admin password (no polkit agent here) the user is refused.
     if as_user busctl --system --timeout=60 call org.glassfort.Helper1 /org/glassfort/Helper1 \
         org.glassfort.Helper1 SystemUpgrade >"$state_dir/upgrade-user.log" 2>&1; then
@@ -153,11 +172,9 @@ case $phase in
     check systemd-in-snapshot test -x /usr/lib/systemd/systemd
     # Booting a snapshot means the last update was not good: the update app
     # drops its record instead of pinning it later.
-    home=$(getent passwd "$(desktop_user)" | cut -d: -f6)
-    as_user mkdir -p "$home/.local/state/glassfort-update"
-    as_user sh -c 'echo "{\"post\": 5, \"boot_id\": \"earlier\"}" > "$HOME/.local/state/glassfort-update/known-good.json"'
+    record=$(write_known_good_record 5)
     as_user glassfort-update-check confirm >/dev/null 2>&1
-    check known-good-dropped-after-rollback test ! -e "$home/.local/state/glassfort-update/known-good.json"
+    check known-good-dropped-after-rollback test ! -e "$record"
     say "limine tools: $(printf '%s ' /usr/bin/limine-*)"
     echo 2 >"$state"
     sync
@@ -211,9 +228,7 @@ case $phase in
     # Known good: a record from an earlier boot is pinned at login (the
     # autostart entry runs the same command).
     post=$(snapper --jsonout -c root list --columns number,type | grep -B1 '"post"' | grep -oE '[0-9]+' | tail -1)
-    home=$(getent passwd "$(desktop_user)" | cut -d: -f6)
-    as_user mkdir -p "$home/.local/state/glassfort-update"
-    as_user sh -c "echo '{\"post\": $post, \"boot_id\": \"earlier\"}' > \"\$HOME/.local/state/glassfort-update/known-good.json\""
+    write_known_good_record "$post" >/dev/null
     say "known-good confirm: $(as_user glassfort-update-check confirm 2>&1 | tr '\n' ' ')"
     check known-good-pinned sh -c "snapper -c root list --columns number,userdata | grep -E '^ *$post .*glassfort=known-good.*important=yes|^ *$post .*important=yes.*glassfort=known-good'"
     check sddm systemctl is-active sddm.service
