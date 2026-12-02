@@ -108,11 +108,18 @@ not signed. Before each reboot the agent waits until
 `glassfort-secureboot-sync` has caught up with the last `limine.conf`
 change.
 
-Last green run: 2026-12-02, 36 checks ok (now including the update app:
-SystemUpgrade through glassfort-helper, the app's window, known-good
-record and pin), 2560 MiB VM, ISO from CI run 46852108957. In that run
-`pacman -Syu` had nothing to upgrade (the ISO was hours old), so the
+Last green runs: 2026-12-02, ISO from CI run 46877546363 (commit
+1cb5dba), 2560 MiB VM: with `--secure-boot` 49 checks ok, without it 36
+checks ok (including the update app: SystemUpgrade through
+glassfort-helper, the app's window, known-good record and pin). In both
+runs `pacman -Syu` had nothing to upgrade (the ISO was hours old), so the
 download and transaction path of SystemUpgrade was not exercised.
+
+The broken update removes systemd, and with it
+`/usr/lib/systemd/systemd-executor`: PID 1 can then no longer start
+services, including `glassfort-secureboot-sync.service`. The agent
+therefore checks the path unit after the updates (systemd intact) and
+runs the sync script itself after the break.
 
 ## Live ISO: boot and screenshots
 

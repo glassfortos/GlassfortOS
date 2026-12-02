@@ -52,7 +52,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
 - **Files expected to change:** tests/vm/*, PROGRESS.md
-- **Next step if interrupted:** glassfort-update done (2026-12-02). Next: Secure Boot validation (docs/02, roadmap Phase 2). Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de); Ctrl+Alt+T opens no terminal; observe a real SystemUpgrade with pending packages.
+- **Next step if interrupted:** glassfort-update done; Secure Boot VM-validated (2026-12-02, 49/49 with SB, 36/36 without). Next: Secure Boot on real firmware (maintainer), TPM unlock with swtpm. Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de); Ctrl+Alt+T opens no terminal; observe a real SystemUpgrade with pending packages.
 - **Blocked because:** –
 
 ### Secure Boot with Limine (sub-task started 2026-12-02T11:50:00+01:00, roadmap Phase 2, D-08, docs/02)
@@ -72,9 +72,12 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [ ] re-run phase2 --secure-boot (and once without) on the ISO with commit 4
     - run 2026-12-02 (CI 46867734237): 46 ok, 1 FAIL "boot files settled" after the broken update. Cause: `pacman -Rdd systemd` removes /usr/lib/systemd/systemd-executor, so PID 1 can no longer start glassfort-secureboot-sync.service; limine-snapper-sync enrolled the new entry, BOOTX64.EFI stayed stale (NVRAM entry boots limine_x64.efi, so the boot worked). Test gap, not product: fix = settle before the break (path unit with systemd intact), after the break the agent runs the sync script itself
     - [x] commit 5: test fix (settle checks named after-updates/after-break/after-restore)
-    - [ ] re-run on the ISO with commit 5
+    - [x] re-run --secure-boot on the ISO with commit 5: PASSED 49/49 (CI 46877546363, results phase2-20261202-133257)
+    - [x] same ISO without --secure-boot: PASSED 36/36 (results phase2-20261202-140636)
+    - [x] docs/07, docs/09, tests/vm/README updated; wiki page waits for real hardware (D-47: only tested features; the VM is not real firmware)
+  - Open (needs maintainer): Secure Boot on 3–4 real firmware vendors; TPM unlock with swtpm untested
   - Files: components/glassfort-installer/*, components/glassfort-settings/*, components/third-party/*, tests/vm/*, docs/02, docs/07
-  - Next step if interrupted: run scratchpad ci-iso-phase2.sh <full hash of commit 5> --secure-boot, then once without
+  - Next step if interrupted: sub-task done (VM); next: real hardware with the maintainer, swtpm TPM unlock
 
 ### glassfort-update, part 2 (sub-task started 2026-12-01T23:10:00+01:00, roadmap Phase 2, D-49/D-50)
   - [x] commit 1 helper: SystemUpgrade() (no args; polkit org.glassfort.helper.system-upgrade auth_admin_keep; fixed `pacman -Syu --noconfirm`; refuses while pacman's lock exists; output lines as D-Bus signal UpgradeOutput; audit log; unit tests); README, docs/02
