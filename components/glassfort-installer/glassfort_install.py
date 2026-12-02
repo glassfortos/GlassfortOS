@@ -433,6 +433,63 @@ def fstab_with_snapshots(text: str) -> str:
     return text.rstrip("\n") + "\n" + line
 
 
+# archinstall writes the busybox initramfs (udev, keymap, encrypt) unless a
+# FIDO2 key is used. Glassfort boots with systemd in the initramfs: only
+# systemd-cryptsetup can unlock with the TPM (docs/02 "Encryption", D-09),
+# and every install takes the same boot path.
+SYSTEMD_HOOKS = {
+    "udev": "systemd",
+    "keymap": "sd-vconsole",
+    "consolefont": "",
+    "encrypt": "sd-encrypt",
+    "btrfs-overlayfs": "sd-btrfs-overlayfs",
+}
+
+
+def systemd_hooks(conf: str) -> str:
+    """mkinitcpio.conf with its HOOKS line moved to the systemd hooks."""
+
+    def convert(m: re.Match) -> str:
+        hooks: list[str] = []
+        for old in m.group(2).split():
+            new = SYSTEMD_HOOKS.get(old, old)
+            if new and new not in hooks:
+                hooks.append(new)
+        return f"{m.group(1)}({' '.join(hooks)})"
+
+    return re.sub(r"^(HOOKS=)\(([^)]*)\)", convert, conf, flags=re.MULTILINE)
+
+
+def systemd_cmdline(cmdline: str, luks_uuid: str) -> str:
+    """Kernel command line for sd-encrypt: rd.luks.name= (by the LUKS UUID)
+    instead of the encrypt hook's cryptdevice=."""
+    words = [w for w in cmdline.split() if not w.startswith(("cryptdevice=", "cryptkey="))]
+    if luks_uuid and not any(w.startswith("rd.luks.name=") for w in words):
+        words.insert(0, f"rd.luks.name={luks_uuid}=root")
+    return " ".join(words)
+
+
+def use_systemd_initramfs(plan: Plan, root: Path, log) -> None:
+    conf = root / "etc/mkinitcpio.conf"
+    conf.write_text(systemd_hooks(conf.read_text()))
+    if plan.encrypt:
+        uuid = subprocess.run(
+            ["cryptsetup", "luksUUID", partition_path(plan.disk, 2)],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        cmdline = root / "etc/kernel/cmdline"
+        cmdline.write_text(systemd_cmdline(cmdline.read_text(), uuid) + "\n")
+    # Rebuilds the initramfs and the boot entries with the new command line.
+    subprocess.run(
+        ["arch-chroot", str(root), "limine-update"],
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        check=True,
+    )
+
+
 def finish(plan: Plan, emit: Emitter, root: Path) -> None:
     """Glassfort steps on the mounted, installed system."""
     conf = root / "etc/pacman.conf"
@@ -485,6 +542,7 @@ def finish(plan: Plan, emit: Emitter, root: Path) -> None:
             stderr=subprocess.STDOUT,
             check=True,
         )
+        use_systemd_initramfs(plan, root, log)
 
     # Windows VM images: no copy-on-write (docs/02-system.md).
     subprocess.run(["chattr", "+C", str(root / "var/lib/glassfort/vm")], check=False)

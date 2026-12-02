@@ -63,6 +63,7 @@ The installer offers Secure Boot setup only when the firmware is in setup mode; 
 ## Encryption
 
 - LUKS2 for the system partition by default (Argon2id).
+- systemd in the initramfs (`systemd`, `sd-vconsole`, `sd-encrypt`, `sd-btrfs-overlayfs`; kernel parameter `rd.luks.name=<LUKS UUID>=root`): only systemd-cryptsetup can unlock with the TPM, and every install takes the same boot path. archinstall writes the older busybox hooks (`udev`, `encrypt`, `cryptdevice=`); the Glassfort installer converts them.
 - Optional TPM2 unlock via `systemd-cryptenroll --tpm2-device=auto` (PCR 7), always keeping the passphrase as fallback. The recovery key is shown once during installation.
 
 ## Hardening

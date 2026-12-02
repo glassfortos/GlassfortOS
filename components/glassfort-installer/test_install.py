@@ -274,3 +274,32 @@ def test_setup_secure_boot(tmp_path: Path, monkeypatch) -> None:
     (efivars / f"SetupMode-{gi.EFI_GLOBAL}").write_bytes(b"\x06\x00\x00\x00\x01")
     assert gi.setup_secure_boot(root, None) == "enrolled"
     assert calls == [["arch-chroot", str(root), "glassfort-secureboot-enable"]]
+
+
+def test_systemd_hooks() -> None:
+    conf = (
+        "MODULES=()\n"
+        "HOOKS=(base udev plymouth autodetect microcode modconf kms keyboard keymap consolefont"
+        " block encrypt filesystems btrfs-overlayfs fsck)\n"
+        "#HOOKS=(base udev)\n"
+    )
+    out = gi.systemd_hooks(conf)
+    assert (
+        "HOOKS=(base systemd plymouth autodetect microcode modconf kms keyboard sd-vconsole"
+        " block sd-encrypt filesystems sd-btrfs-overlayfs fsck)\n"
+    ) in out
+    assert "#HOOKS=(base udev)" in out
+    assert gi.systemd_hooks(out) == out
+
+
+def test_systemd_cmdline() -> None:
+    old = (
+        "cryptdevice=PARTUUID=44ea:root root=/dev/mapper/root rootflags=subvol=@ rw"
+        " lsm=landlock,apparmor quiet splash"
+    )
+    new = gi.systemd_cmdline(old, "1234-uuid")
+    assert new == (
+        "rd.luks.name=1234-uuid=root root=/dev/mapper/root rootflags=subvol=@ rw"
+        " lsm=landlock,apparmor quiet splash"
+    )
+    assert gi.systemd_cmdline(new, "1234-uuid") == new

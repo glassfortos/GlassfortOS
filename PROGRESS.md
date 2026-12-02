@@ -52,8 +52,20 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
 - **Files expected to change:** tests/vm/*, PROGRESS.md
-- **Next step if interrupted:** glassfort-update done; Secure Boot VM-validated (2026-12-02, 49/49 with SB, 36/36 without). Next: Secure Boot on real firmware (maintainer), TPM unlock with swtpm. Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de); Ctrl+Alt+T opens no terminal; observe a real SystemUpgrade with pending packages.
+- **Next step if interrupted:** TPM2 unlock sub-task (see below). Secure Boot VM-validated (2026-12-02, 49/49 with SB, 36/36 without); real firmware with the maintainer. Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de); Ctrl+Alt+T opens no terminal; observe a real SystemUpgrade with pending packages.
 - **Blocked because:** –
+
+### TPM2 unlock (sub-task started 2026-12-02T15:10:00+01:00, roadmap Phase 2, D-09, docs/02 "Encryption")
+  - maintainer 2026-12-02: systemd initramfs (sd-encrypt) for all installs; offered in the installer (checkbox, off by default) and as `sudo glassfort-tpm-enable`; only with Secure Boot (Glassfort keys, PCR 7)
+  - finding: PCR 7 during the install (setup mode) differs from the installed system's, so the installer only marks the wish; the enrollment runs at the first boot with Secure Boot on
+  - [x] read installer/glassfort-setup: archinstall writes udev/keymap/consolefont/encrypt + cryptdevice=PARTUUID unless a FIDO2 key is used
+  - [x] commit 1: sd-encrypt initramfs for all installs (installer converts after glassfort-setup, then limine-update; VM test uses rd.luks.key=)
+  - [ ] VM test of commit 1 (phase2 --secure-boot)
+  - [ ] commit 2: glassfort-tpm-enable + first-boot enrollment service (glassfort-settings), docs/02
+  - [ ] commit 3: installer checkbox (TPM2 present + setup mode), German strings
+  - [ ] commit 4: phase2 --tpm (swtpm), checks: enrolled, unlocks without passphrase, passphrase still works
+  - Files: components/glassfort-installer/*, components/glassfort-settings/*, tests/vm/*, docs/02, docs/04, docs/07
+  - Next step if interrupted: VM test of commit 1 (scratchpad ci-iso-phase2.sh <full hash> --secure-boot); meanwhile commit 2
 
 ### Secure Boot with Limine (sub-task started 2026-12-02T11:50:00+01:00, roadmap Phase 2, D-08, docs/02)
   - [x] research (2026-12-02, QEMU: OVMF_CODE.secboot + fresh VARS, disk of phase2-20261202-110829; experiment dir ~/.cache/glassfort-vm/sb):

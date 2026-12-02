@@ -84,7 +84,7 @@ a fresh one with `gh workflow run ci.yml --ref main` (about 2.4 GB to download).
    copy in `EFI/BOOT/` would hide the snapshot entries) and that the boot
    menu entry is called "Glassfort". Then it prepares the installed system
    for unattended boots: the Phase 1 test agent and, for the test only, a
-   LUKS key file in the initramfs (`cryptkey=`), so no passphrase has to be
+   LUKS key file in the initramfs (`rd.luks.key=`), so no passphrase has to be
    typed, plus SDDM autologin.
 2. **Stage 2 (system):** the Phase 1 rollback test on the installed system
    ([`vmdriver.py`](vmdriver.py)).

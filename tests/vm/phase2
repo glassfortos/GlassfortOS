@@ -21,7 +21,7 @@
 # agent with the plan the installer UI sends (encrypted disk). It then
 # prepares the installed system for unattended test boots: the Phase 1
 # test agent (guest/glassfort-vmtest) and a test-only LUKS key file in the
-# initramfs (cryptkey=), so no passphrase has to be typed. Stage 2 is the
+# initramfs (rd.luks.key=), so no passphrase has to be typed. Stage 2 is the
 # Phase 1 rollback test on the installed system (vmdriver.py).
 #
 # The installer UI itself is not driven here (mouse input in QEMU is not
@@ -222,7 +222,11 @@ guest "set -e
     chmod 600 /mnt/t/etc/glassfort-vmtest.key
     printf '%s' '$passphrase' | cryptsetup luksAddKey --key-file=- /dev/vda2 /mnt/t/etc/glassfort-vmtest.key
     sed -i 's|^FILES=(|FILES=(/etc/glassfort-vmtest.key |' /mnt/t/etc/mkinitcpio.conf
-    sed -i '1s|\$| cryptkey=rootfs:/etc/glassfort-vmtest.key|' /mnt/t/etc/kernel/cmdline
+    # sd-encrypt (D-09): rd.luks.key=<LUKS UUID>=<file in the initramfs>.
+    if grep -q '(.* sd-encrypt .*)' /mnt/t/etc/mkinitcpio.conf; then echo 'check ok systemd initramfs (sd-encrypt)'; else echo 'check FAIL systemd initramfs (sd-encrypt)'; fi
+    if grep -q 'rd.luks.name=' /mnt/t/etc/kernel/cmdline && ! grep -q 'cryptdevice=' /mnt/t/etc/kernel/cmdline; then echo 'check ok cmdline rd.luks.name'; else echo 'check FAIL cmdline rd.luks.name'; fi
+    luks_uuid=\$(cryptsetup luksUUID /dev/vda2)
+    sed -i \"1s|\\\$| rd.luks.key=\$luks_uuid=/etc/glassfort-vmtest.key|\" /mnt/t/etc/kernel/cmdline
     # SDDM logs the test user in, as in Phase 1.
     mkdir -p /mnt/t/etc/sddm.conf.d
     printf '[Autologin]\nUser=tester\nSession=plasma\n' >/mnt/t/etc/sddm.conf.d/zz-vmtest.conf
