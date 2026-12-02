@@ -123,6 +123,38 @@ limine_conf() {
     done
 }
 
+# --- Pending update: the ISO is only hours old, so `pacman -Syu` would have
+# nothing to do. Install the previous version of nano from the Arch Linux
+# Archive; SystemUpgrade must then really download and upgrade it.
+PENDING_PKG=nano
+downgrade_pending() {
+    local cur url old
+    cur=$(pacman -Q "$PENDING_PKG" | awk '{ print $2 }')
+    url=https://archive.archlinux.org/packages/${PENDING_PKG:0:1}/$PENDING_PKG/
+    # The newest archived version below the installed one.
+    old=$({ curl -fsS "$url" | grep -oE "$PENDING_PKG-[0-9][^\"<]*-x86_64\.pkg\.tar\.zst\"" | tr -d '"'
+        echo "$PENDING_PKG-$cur-x86_64.pkg.tar.zst"; } | sort -uV |
+        awk -v c="$PENDING_PKG-$cur-x86_64.pkg.tar.zst" '$0 == c { print prev; exit } { prev = $0 }')
+    [[ -n $old ]] || { echo "no older $PENDING_PKG than $cur in $url"; return 1; }
+    echo "$cur" >"$state_dir/pending-version"
+    pacman -U --noconfirm "$url$old" >/dev/null || return 1
+    say "pending update: $PENDING_PKG $(pacman -Q "$PENDING_PKG" | awk '{ print $2 }') -> $cur"
+}
+pending_upgraded() {
+    [[ $(pacman -Q "$PENDING_PKG" | awk '{ print $2 }') == "$(cat "$state_dir/pending-version")" ]] || {
+        pacman -Q "$PENDING_PKG"
+        return 1
+    }
+}
+# limine-snapper-notify (limine-snapper-sync) turns every journal error
+# that mentions limine-snapper into a persistent desktop notification. A
+# boot where that happens would show it next to Glassfort's own banner.
+no_limine_snapper_errors() {
+    local out
+    out=$(journalctl -b -p 3 -o cat --no-pager | grep -i 'limine-snapper')
+    [[ -z $out ]] || { echo "$out" | head -3; return 1; }
+}
+
 # --- TPM unlock (tests/vm/phase2 --tpm) ---
 tpm_test() { [[ -e /etc/glassfort-vmtest-tpm ]]; }
 luks_dev() { cryptsetup status root 2>/dev/null | awk '$1 == "device:" { print $2 }'; }
@@ -213,6 +245,7 @@ case $phase in
     sleep 15
     say "normal update"
     check update-cowsay pacman -S --noconfirm --needed cowsay
+    check pending-update-prepared downgrade_pending
 
     # The update app (glassfort-update, D-49/D-50).
     check update-app-installed test -x /usr/bin/glassfort-update
@@ -235,11 +268,12 @@ case $phase in
         say "check FAIL system-upgrade-via-helper ($(tail -5 "$state_dir/upgrade.log" | tr '\n' ' ' | cut -c1-300))"
     fi
     check upgrade-audit-log sh -c "journalctl -u glassfort-helper --no-pager -o cat | grep -q 'audit: system-upgrade by uid 0: done'"
+    check system-upgrade-upgraded-pending pending_upgraded
+    check no-limine-snapper-errors-first-boot no_limine_snapper_errors
     journalctl -u glassfort-helper --no-pager -o cat | grep -E 'audit|pacman: (Packages|:: Starting|there is nothing)' |
         tail -8 | sed 's/^/helper: /' | while read -r l; do say "$l"; done
     # The app records the upgrade's post snapshot (pinned after the next
-    # normal boot). With nothing to upgrade there is no snapshot pair, so
-    # the record may be empty; then phase 2 checks with a pair of its own.
+    # normal boot). With the pending update there is a snapshot pair.
     say "known-good record: $(as_user glassfort-update-check record --since "$started" 2>&1 | tr '\n' ' ')"
     # The cowsay install and the upgrade changed limine.conf: the path unit
     # must have enrolled and copied both binaries by now.
@@ -284,6 +318,7 @@ case $phase in
     say "check ok booted-snapshot $num"
     check systemd-in-snapshot test -x /usr/lib/systemd/systemd
     secure_boot_checks snapshot
+    check no-limine-snapper-errors-snapshot no_limine_snapper_errors
     tpm_test && check tpm-unlocked-snapshot sh -c '! grep -q rd.luks.key /proc/cmdline'
     # Booting a snapshot means the last update was not good: the update app
     # drops its record instead of pinning it later.
@@ -329,6 +364,7 @@ case $phase in
     sleep 30
     check systemd-back test -x /usr/lib/systemd/systemd
     secure_boot_checks after-restore
+    check no-limine-snapper-errors-after-restore no_limine_snapper_errors
     tpm_test && check tpm-unlocked-after-restore sh -c '! grep -q rd.luks.key /proc/cmdline' 
     check not-on-snapshot test -z "$(snapshot_root)"
     # The restored snapshot contained pacman's lock (snap-pac); it must be gone.

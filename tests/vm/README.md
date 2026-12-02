@@ -125,7 +125,13 @@ d44805e, systemd initramfs with sd-encrypt), 2560 MiB VM: with `--tpm`
 from CI run 46877546363 (commit 1cb5dba): with `--secure-boot` 49 checks
 ok, without it 36. The checks include the update app (SystemUpgrade
 through glassfort-helper, the app's window, known-good record and pin).
-In all runs `pacman -Syu` had nothing to upgrade (the ISO was hours old), so the
+Since 2026-12-02 the agent first installs the previous version of `nano`
+from the Arch Linux Archive, so SystemUpgrade has a real package to
+download and upgrade (`system-upgrade-upgraded-pending`). It also checks in
+every boot that the journal has no error mentioning limine-snapper:
+`limine-snapper-notify` would show each one as a desktop notification next
+to Glassfort's banner. In the runs listed above, `pacman -Syu` had nothing
+to upgrade (the ISO was hours old), so the
 download and transaction path of SystemUpgrade was not exercised.
 
 The broken update removes systemd, and with it

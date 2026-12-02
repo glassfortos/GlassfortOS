@@ -58,9 +58,10 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 ### Phase 2 follow-ups (sub-task started 2026-12-02T16:20:00+01:00, maintainer: follow-ups before v0.2/Phase 3; real hardware deferred)
   - [x] Ctrl+Alt+T: no terminal (Konsole's .desktop carries the shortcut, Glassfort ships kitty) -> hidden org.glassfort.terminal-shortcut.desktop in glassfort-shell, overlay row, docs/03
   - [x] translations (de) for the glassfort-shell plasmoids (none exist: overlay, start menu, dock, control center; domain plasma_applet_<id>)
-  - [ ] limine-snapper-notify vs. Glassfort restore banner (double notification?)
-  - [ ] observe a real SystemUpgrade with pending packages (VM with an older ISO or held-back package)
-  - Next step if interrupted: limine-snapper-notify vs. restore banner: check what limine-snapper-notify shows when booted from a snapshot
+  - [x] limine-snapper-notify vs. Glassfort restore banner: no duplicate (limine-restore-notify is already removed; limine-snapper-notify only turns journal errors mentioning limine-snapper into notifications) -> agent checks for such errors in every boot
+  - [x] real SystemUpgrade with pending packages: agent installs the previous nano from archive.archlinux.org first
+  - [ ] VM run with both (phase2 --tpm)
+  - Next step if interrupted: run scratchpad ci-iso-phase2.sh <full hash> --tpm and read the new checks
 
 ### TPM2 unlock (sub-task started 2026-12-02T15:10:00+01:00, roadmap Phase 2, D-09, docs/02 "Encryption")
   - maintainer 2026-12-02: systemd initramfs (sd-encrypt) for all installs; offered in the installer (checkbox, off by default) and as `sudo glassfort-tpm-enable`; only with Secure Boot (Glassfort keys, PCR 7)
