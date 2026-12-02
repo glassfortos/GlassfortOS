@@ -1,0 +1,109 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the glassfort-shell package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: glassfort-shell\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: ControlCenterButton.qml:29 controlcenter-main.qml:118
+msgid "Control Center"
+msgstr ""
+
+#: ControlCenterPopup.qml:41
+msgid "Wi-Fi"
+msgstr ""
+
+#: ControlCenterPopup.qml:43
+msgid "Turned off by a switch"
+msgstr ""
+
+#: ControlCenterPopup.qml:44 ControlCenterPopup.qml:55
+#: ControlCenterPopup.qml:67 ControlCenterPopup.qml:76
+#: ControlCenterPopup.qml:85
+msgid "Off"
+msgstr ""
+
+#: ControlCenterPopup.qml:52
+msgid "Bluetooth"
+msgstr ""
+
+#: ControlCenterPopup.qml:54 ControlCenterPopup.qml:85
+msgid "Not available"
+msgstr ""
+
+#: ControlCenterPopup.qml:56
+msgid "%1 device connected"
+msgid_plural "%1 devices connected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ControlCenterPopup.qml:57 ControlCenterPopup.qml:67
+#: ControlCenterPopup.qml:76 ControlCenterPopup.qml:85
+msgid "On"
+msgstr ""
+
+#: ControlCenterPopup.qml:65
+msgid "Do Not Disturb"
+msgstr ""
+
+#: ControlCenterPopup.qml:74
+msgid "Dark Mode"
+msgstr ""
+
+#: ControlCenterPopup.qml:83
+msgid "Night Light"
+msgstr ""
+
+#: ControlCenterPopup.qml:93
+msgid "Record Screen"
+msgstr ""
+
+#: ControlCenterPopup.qml:95
+msgid "Choose an area"
+msgstr ""
+
+#: ControlCenterPopup.qml:104
+msgid "Volume"
+msgstr ""
+
+#: ControlCenterPopup.qml:106
+msgid "Mute"
+msgstr ""
+
+#: ControlCenterPopup.qml:106
+msgid "Unmute"
+msgstr ""
+
+#: ControlCenterPopup.qml:128
+msgid "Brightness"
+msgstr ""
+
+#: ControlCenterPopup.qml:128
+msgid "Brightness – %1"
+msgstr ""
+
+#: ControlCenterPopup.qml:142
+msgid "All Settings"
+msgstr ""
+
+#: ControlCenterSlider.qml:55
+#, javascript-format
+msgctxt "percentage"
+msgid "%1%"
+msgstr ""
+
+#: controlcenter-main.qml:119
+msgid "Wi-Fi, Bluetooth, sound, brightness and quick settings"
+msgstr ""

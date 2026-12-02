@@ -1,0 +1,73 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the glassfort-shell package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: glassfort-shell\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: StartMenuButton.qml:19 startmenu-main.qml:86
+msgid "Start"
+msgstr ""
+
+#: StartMenuPinMenu.qml:20
+msgid "Pin to Start"
+msgstr ""
+
+#: StartMenuPinMenu.qml:20
+msgid "Unpin from Start"
+msgstr ""
+
+#: StartMenuPopup.qml:69
+msgid "Search apps, files and settings"
+msgstr ""
+
+#: StartMenuPopup.qml:101
+msgid "Pinned"
+msgstr ""
+
+#: StartMenuPopup.qml:104 StartMenuPopup.qml:184
+msgid "All apps"
+msgstr ""
+
+#: StartMenuPopup.qml:136
+msgid "No pinned apps"
+msgstr ""
+
+#: StartMenuPopup.qml:137
+msgid "Right-click an app in All apps to pin it here."
+msgstr ""
+
+#: StartMenuPopup.qml:144
+msgid "Recent files"
+msgstr ""
+
+#: StartMenuPopup.qml:162
+msgid "No recent files"
+msgstr ""
+
+#: StartMenuPopup.qml:178
+msgid "Back"
+msgstr ""
+
+#: StartMenuPopup.qml:238
+msgid "No results"
+msgstr ""
+
+#: StartMenuPopup.qml:266
+msgid "Power"
+msgstr ""
+
+#: startmenu-main.qml:87
+msgid "Search, apps, recent files and power"
+msgstr ""

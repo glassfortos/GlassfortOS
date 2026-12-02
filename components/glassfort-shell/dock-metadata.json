@@ -8,10 +8,12 @@
         ],
         "Category": "Windows and Tasks",
         "Description": "Glassfort dock: pinned and running apps",
+        "Description[de]": "Glassfort-Dock: angeheftete und laufende Apps",
         "Icon": "preferences-system-windows",
         "Id": "org.glassfort.dock",
         "License": "GPL-3.0-or-later",
         "Name": "Dock",
+        "Name[de]": "Dock",
         "Website": "https://github.com/glassfortos/GlassfortOS"
     },
     "X-Plasma-API-Minimum-Version": "6.0",

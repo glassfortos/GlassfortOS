@@ -62,8 +62,12 @@ source=(
     'org.glassfort.systemmonitor-shortcut.desktop'
     'org.glassfort.terminal-shortcut.desktop'
     'layout.js'
+    'plasma_applet_org.glassfort.startmenu-de.po'
+    'plasma_applet_org.glassfort.dock-de.po'
+    'plasma_applet_org.glassfort.controlcenter-de.po'
+    'plasma_applet_org.glassfort.shortcuts-de.po'
 )
-sha256sums=('e19c6c8f733e9637f52f6c6813b1b7b8a7b6c626afb3c514aeba572749db9527'
+sha256sums=('8bac4967bc977fe6123daaece344c6519ef1f1f5086f8f90bdfceb8bcf8c2c37'
             '38823d0a86b4566028784db8ad420b6fa464aad5741a0d0fe2ffd703783c967a'
             '6ae5eec65a9bd9cf8acd470f1362f4524df1b2a843a3fa2ce40e301ef2ddaa1d'
             '34984d8c0fad1552a2c4a022a242705f8cf7e3f1bad44f4db8cca449145a751e'
@@ -71,25 +75,29 @@ sha256sums=('e19c6c8f733e9637f52f6c6813b1b7b8a7b6c626afb3c514aeba572749db9527'
             '63195ac178a5eeaf67ea43c79b81c62726c5dea26b877764b347936adedf0eac'
             '5f5609d56805b4bf70d0570d7b4882b17ad3f9f67d0a6044aae334cbd02ffe1f'
             '92c175ffd09bbf4de30ab858710f1032d10b3fa07fa473e99caec686a4b4b519'
-            '8d11f1be5869e7411083388c786600ebbc008d6ba51f7cca4874884c1561beea'
+            'ece920019afeb329f98ef2f10fb9f95b45e8aafc0d14578687117b51f3e3160f'
             '9053635798bd175d4118c6d7d5857c4a548f21d7d3b4a4bb15326648573d2fda'
             'b681018f34ce029cd6271a2be2dbe53a8390c96e96d6aa090da0444e0a9184da'
             '085ee6e5f4f2e94d857a4d43cfc0822fe259655673e4859f0f043b649a5a3471'
             'cfe70cb2eb1ac91c69eccf616db7d57cb82ded9b93ded8aa5795ab55dd4699e2'
-            '4029e371e18f5d17b3f195d7dc3ff56349ea42a025f6f9cf0dddb9ce0dabcb47'
+            'dd249e23b90d202f16841ed9a6409e1633220d3f1e9b8d242766b6d1a1dcf10d'
             '94c93a758fbecb3b1c9bcf54ccaf70c248d17d29e2483e38651af4a77972de3d'
             '940e63b245fc7f3831bce420850701f450afab90683c88ff4444a7aad4a2e303'
             'd3cd21d0ea3c9a87d4088417dfc00785d1238be8e7c5bc8e7f1c478de9b077b7'
             '79552a7a45a98193aa6a0ce3ec6bbf0982534cafa340df3a07184d26756d95b9'
             '141c2c4e48e5a49eece1a4415e7973c14d22e3c761c31c82dcf98e06537977d4'
             '0c666294f3944892357f663e08fe00869266d4e6884d3762d64164b744950a13'
-            '09d4ae89f920d2bcfb0718a5a6a2b57aa58b64be9268df1645c6563a375b69c1'
+            '74cf44ffd5398665079fe3c1597ff3a8701ddf7aa06ec87877e00c1687d98932'
             '133311e09ba268710bc8db50c23976dfc8844afc67e83d4cae35c0ed8cd298a4'
             '5613a8781e7c3fb4d181390f6de9897e7f71b220a7897f6c81a93bf736845084'
             '3cc973eb5d88b729a87bce43c022badb3ab8d648864376937f869e78f3e09d21'
             '83362d25d38e828d08540d4be062598e109295cd56d6d74a5dd30d40b324ef5c'
             '479a38e9f48ba75070c5e256fa711e753771e594e6d7301e2d480262ca72f5b5'
-            '38fb8f720858c2d8aae74bf18fddb51b4d4ac7ec866f20235889525e2ce16009')
+            '38fb8f720858c2d8aae74bf18fddb51b4d4ac7ec866f20235889525e2ce16009'
+            'bd689ef5abfbf9532ce472ba2a46b90c8e925ada6e10f86a6a40fc6f932b027b'
+            '28b123f3e5ae0c26a9a9180df3aa9ef7de38b5b03aa20b94fcd922c7de6593e2'
+            '39e2faca3cb35c1edcb0b072f26bec4e83cefa388b74fe66e64901aeaed1ec28'
+            'af153f155f625c567acca30d2f344577dce237208c136cf4d283c5602bc5ce25')
 
 # Install a plasmoid: $1 = id, $2 = file prefix, then the QML type files.
 _install_plasmoid() {
@@ -111,6 +119,17 @@ package() {
     _install_plasmoid org.glassfort.controlcenter controlcenter \
         ControlCenterButton.qml ControlCenterPopup.qml ControlCenterSlider.qml ControlCenterTile.qml
     _install_plasmoid org.glassfort.shortcuts shortcuts ShortcutsPopup.qml
+
+    # Translations: Plasma loads a plasmoid's i18n() strings from the
+    # domain plasma_applet_<Id> (./update-po).
+    local po domain lang
+    for po in plasma_applet_org.glassfort.*-*.po; do
+        domain=${po%-*.po}
+        lang=${po##*-}
+        lang=${lang%.po}
+        install -dm755 "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES"
+        msgfmt -o "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/${domain}.mo" "${po}"
+    done
 
     # Ctrl+Shift+Esc: system monitor (hidden .desktop file with X-KDE-Shortcuts;
     # kglobalaccel does not read /etc/xdg/kglobalshortcutsrc).

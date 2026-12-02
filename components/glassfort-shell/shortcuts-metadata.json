@@ -8,10 +8,12 @@
         ],
         "Category": "System Information",
         "Description": "Shows Glassfort's most important keyboard shortcuts (Super+K)",
+        "Description[de]": "Zeigt die wichtigsten Tastenkürzel von Glassfort (Super+K)",
         "Icon": "input-keyboard",
         "Id": "org.glassfort.shortcuts",
         "License": "GPL-3.0-or-later",
         "Name": "Keyboard Shortcuts",
+        "Name[de]": "Tastenkürzel",
         "Website": "https://github.com/glassfortos/GlassfortOS"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

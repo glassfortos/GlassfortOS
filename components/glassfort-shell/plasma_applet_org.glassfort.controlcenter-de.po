@@ -1,0 +1,105 @@
+# German translation of the Glassfort plasmoids (glassfort-shell).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: glassfort-shell\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-02 16:40+0100\n"
+"Last-Translator: Glassfort\n"
+"Language-Team: none\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ControlCenterButton.qml:29 controlcenter-main.qml:118
+msgid "Control Center"
+msgstr "Kontrollzentrum"
+
+#: ControlCenterPopup.qml:41
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+#: ControlCenterPopup.qml:43
+msgid "Turned off by a switch"
+msgstr "Per Schalter ausgeschaltet"
+
+#: ControlCenterPopup.qml:44 ControlCenterPopup.qml:55
+#: ControlCenterPopup.qml:67 ControlCenterPopup.qml:76
+#: ControlCenterPopup.qml:85
+msgid "Off"
+msgstr "Aus"
+
+#: ControlCenterPopup.qml:52
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: ControlCenterPopup.qml:54 ControlCenterPopup.qml:85
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+#: ControlCenterPopup.qml:56
+msgid "%1 device connected"
+msgid_plural "%1 devices connected"
+msgstr[0] "%1 Gerät verbunden"
+msgstr[1] "%1 Geräte verbunden"
+
+#: ControlCenterPopup.qml:57 ControlCenterPopup.qml:67
+#: ControlCenterPopup.qml:76 ControlCenterPopup.qml:85
+msgid "On"
+msgstr "An"
+
+#: ControlCenterPopup.qml:65
+msgid "Do Not Disturb"
+msgstr "Nicht stören"
+
+#: ControlCenterPopup.qml:74
+msgid "Dark Mode"
+msgstr "Dunkelmodus"
+
+#: ControlCenterPopup.qml:83
+msgid "Night Light"
+msgstr "Nachtlicht"
+
+#: ControlCenterPopup.qml:93
+msgid "Record Screen"
+msgstr "Bildschirm aufnehmen"
+
+#: ControlCenterPopup.qml:95
+msgid "Choose an area"
+msgstr "Bereich auswählen"
+
+#: ControlCenterPopup.qml:104
+msgid "Volume"
+msgstr "Lautstärke"
+
+#: ControlCenterPopup.qml:106
+msgid "Mute"
+msgstr "Stummschalten"
+
+#: ControlCenterPopup.qml:106
+msgid "Unmute"
+msgstr "Ton einschalten"
+
+#: ControlCenterPopup.qml:128
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#: ControlCenterPopup.qml:128
+msgid "Brightness – %1"
+msgstr "Helligkeit – %1"
+
+#: ControlCenterPopup.qml:142
+msgid "All Settings"
+msgstr "Alle Einstellungen"
+
+#: ControlCenterSlider.qml:55
+#, javascript-format
+msgctxt "percentage"
+msgid "%1%"
+msgstr "%1%"
+
+#: controlcenter-main.qml:119
+msgid "Wi-Fi, Bluetooth, sound, brightness and quick settings"
+msgstr "WLAN, Bluetooth, Ton, Helligkeit und Schnelleinstellungen"

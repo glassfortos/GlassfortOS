@@ -1,0 +1,52 @@
+# German translation of the Glassfort plasmoids (glassfort-shell).
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: glassfort-shell\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-02 16:40+0100\n"
+"Last-Translator: Glassfort\n"
+"Language-Team: none\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: DockPreview.qml:64
+msgid "Close"
+msgstr "Schließen"
+
+#: DockPreview.qml:78
+msgid "Switch to %1"
+msgstr "Zu %1 wechseln"
+
+#: DockTask.qml:39
+msgid "%1 window"
+msgid_plural "%1 windows"
+msgstr[0] "%1 Fenster"
+msgstr[1] "%1 Fenster"
+
+#: DockTask.qml:39
+msgid "Not running"
+msgstr "Nicht gestartet"
+
+#: DockTask.qml:223
+msgid "New Window"
+msgstr "Neues Fenster"
+
+#: DockTask.qml:230
+msgid "Pin to Dock"
+msgstr "An Dock anheften"
+
+#: DockTask.qml:230
+msgid "Unpin from Dock"
+msgstr "Vom Dock lösen"
+
+#: DockTask.qml:243
+msgid "Close All Windows"
+msgstr "Alle Fenster schließen"
+
+#: DockTask.qml:243
+msgid "Close Window"
+msgstr "Fenster schließen"

@@ -60,6 +60,9 @@ jobs:
       - name: Translations (Restore Points)
         run: components/glassfort-timemachine/update-po --check
 
+      - name: Translations (shell plasmoids)
+        run: components/glassfort-shell/update-po --check
+
       - name: Rust (helper)
         working-directory: components/glassfort-helper
         run: |

@@ -135,6 +135,17 @@ plugin registers them at runtime) and warns about them.
   to kitty. Plasma's default for it comes from Konsole's `.desktop` file,
   and Glassfort ships kitty instead.
 
+## Translations
+
+Plasma loads a plasmoid's `i18n()` strings from the domain
+`plasma_applet_<Id>` (the `Id` in its metadata.json). `./update-po`
+collects the strings of each plasmoid into `plasma_applet_<Id>.pot` and
+merges them into `plasma_applet_<Id>-<lang>.po`; the PKGBUILD compiles
+them to `/usr/share/locale/<lang>/LC_MESSAGES/`. CI runs
+`./update-po --check` (template current, every catalogue complete).
+German: keys as on German keyboards (Strg, Umschalt), "du" as in the
+installer. Names and descriptions in metadata.json have `[de]` entries.
+
 ## Checking
 
 `scripts/session-screenshot OUT.png` builds glassfort-branding,

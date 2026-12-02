@@ -8,10 +8,12 @@
         ],
         "Category": "Application Launchers",
         "Description": "Glassfort start menu: search, pinned apps, recent files and power",
+        "Description[de]": "Glassfort-Startmenü: Suche, angeheftete Apps, zuletzt verwendete Dateien und Ein/Aus",
         "Icon": "glassfort",
         "Id": "org.glassfort.startmenu",
         "License": "GPL-3.0-or-later",
         "Name": "Start Menu",
+        "Name[de]": "Startmenü",
         "Website": "https://github.com/glassfortos/GlassfortOS"
     },
     "X-Plasma-API-Minimum-Version": "6.0",

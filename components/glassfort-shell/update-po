@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Refresh the translation catalogues of the Glassfort plasmoids. Plasma
+# loads a plasmoid's i18n() strings from the domain plasma_applet_<Id>
+# (the Id in its metadata.json). For each plasmoid: collect the strings
+# from its QML files, write <domain>.pot and merge it into every
+# <domain>-<lang>.po.
+#
+# Usage: ./update-po [--check]    --check: fail if a template is not
+#                                 current or a catalogue is incomplete
+
+set -euo pipefail
+shopt -s nullglob
+cd "$(dirname "$0")"
+export LC_ALL=C.UTF-8
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Plasmoid prefix -> its QML files (as installed by the PKGBUILD).
+declare -A files=(
+    [startmenu]="startmenu-main.qml StartMenuButton.qml StartMenuPopup.qml StartMenuRow.qml StartMenuTile.qml StartMenuPinMenu.qml"
+    [dock]="dock-main.qml DockTask.qml DockPreview.qml"
+    [controlcenter]="controlcenter-main.qml ControlCenterButton.qml ControlCenterPopup.qml ControlCenterSlider.qml ControlCenterTile.qml"
+    [shortcuts]="shortcuts-main.qml ShortcutsPopup.qml"
+)
+kde=('-ki18n:1' '-ki18nc:1c,2' '-ki18np:1,2' '-ki18ncp:1c,2,3')
+
+# Messages only: line numbers, wrapping and the header differ between
+# gettext versions (CI runs a different one than Arch).
+normalize() { msgcat --no-location --no-wrap --sort-output "$1" | sed '1,/^$/d'; }
+
+status=0
+for prefix in startmenu dock controlcenter shortcuts; do
+    domain=plasma_applet_org.glassfort.$prefix
+    pot=$domain.pot
+    # shellcheck disable=SC2086 # the file list is meant to split
+    xgettext --from-code=UTF-8 --package-name=glassfort-shell --sort-by-file \
+        -L JavaScript "${kde[@]}" -o "$tmp/$domain.pot" ${files[$prefix]}
+    # The creation date changes on every run; leave it out so --check is stable.
+    sed -i 's/charset=CHARSET/charset=UTF-8/; /^"POT-Creation-Date:/d' "$tmp/$domain.pot"
+
+    if [[ ${1:-} == --check ]]; then
+        if [[ ! -f $pot ]] || ! diff -q <(normalize "$tmp/$domain.pot") <(normalize "$pot") >/dev/null; then
+            echo "$pot is out of date; run ./update-po" >&2
+            status=1
+            continue
+        fi
+        for po in "$domain"-*.po; do
+            msgfmt --check -o /dev/null "$po"
+            untranslated=$(msgattrib --untranslated --no-obsolete "$po" | grep -c '^msgid "' || true)
+            fuzzy=$(msgattrib --only-fuzzy --no-obsolete "$po" | grep -c '^msgid "' || true)
+            # msgattrib prints the header entry as well.
+            if ((untranslated > 1 || fuzzy > 0)); then
+                echo "$po: $((untranslated - 1)) untranslated, $fuzzy fuzzy" >&2
+                status=1
+            fi
+        done
+        continue
+    fi
+
+    cp "$tmp/$domain.pot" "$pot"
+    for po in "$domain"-*.po; do
+        msgmerge --quiet --update --backup=none "$po" "$pot"
+    done
+    if [[ ! -e $domain-de.po ]]; then
+        msginit --no-translator --locale=de_DE.UTF-8 -i "$pot" -o "$domain-de.po" >/dev/null 2>&1
+    fi
+done
+exit "$status"

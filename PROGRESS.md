@@ -57,10 +57,10 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 
 ### Phase 2 follow-ups (sub-task started 2026-12-02T16:20:00+01:00, maintainer: follow-ups before v0.2/Phase 3; real hardware deferred)
   - [x] Ctrl+Alt+T: no terminal (Konsole's .desktop carries the shortcut, Glassfort ships kitty) -> hidden org.glassfort.terminal-shortcut.desktop in glassfort-shell, overlay row, docs/03
-  - [ ] translations (de) for the glassfort-shell plasmoids (none exist: overlay, start menu, dock, control center; domain plasma_applet_<id>)
+  - [x] translations (de) for the glassfort-shell plasmoids (none exist: overlay, start menu, dock, control center; domain plasma_applet_<id>)
   - [ ] limine-snapper-notify vs. Glassfort restore banner (double notification?)
   - [ ] observe a real SystemUpgrade with pending packages (VM with an older ISO or held-back package)
-  - Next step if interrupted: plasmoid translations (de): find how Plasma loads plasma_applet_<id> catalogues, add update-po for glassfort-shell
+  - Next step if interrupted: limine-snapper-notify vs. restore banner: check what limine-snapper-notify shows when booted from a snapshot
 
 ### TPM2 unlock (sub-task started 2026-12-02T15:10:00+01:00, roadmap Phase 2, D-09, docs/02 "Encryption")
   - maintainer 2026-12-02: systemd initramfs (sd-encrypt) for all installs; offered in the installer (checkbox, off by default) and as `sudo glassfort-tpm-enable`; only with Secure Boot (Glassfort keys, PCR 7)
