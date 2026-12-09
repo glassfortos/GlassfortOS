@@ -87,7 +87,8 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - run 1 (b7cc953, phase2-20261202-165612): 66/67; pending-update-prepared FAIL: nano is not installed on Glassfort and the archive download stalled; system-upgrade-upgraded-pending passed falsely (empty version == empty version)
     - [x] fix: pending package cowsay (installed just before, arch any), curl with retries to a local file, refuse an empty version
     - run 2 (8d5e718, CI 46929436895, results phase2-20261209-095512): 65/67; the two pending checks failed because the test VM is German and `pacman -Qi` prints "Architektur", so the agent found no archived cowsay (test bug) -> LC_ALL=C
-    - [ ] run 3 on the ISO of the next green CI run (also covers repository signing and the Limine boot menu look)
+    - [ ] run 3 on the ISO of e139697 (CI 48269268014, green incl. Sign repository; also covers repository signing and the Limine boot menu look)
+      - attempt 1 stopped: gh run download stalled at 1.97 of 2.54 GB, its zip sat in /tmp (tmpfs, RAM) -> phase2/live-iso download with TMPDIR=$cache
   - Next step if interrupted: run `tests/vm/phase2 --tpm` on the newest green CI ISO and read the pending checks
 
 ### TPM2 unlock (sub-task started 2026-12-02T15:10:00+01:00, roadmap Phase 2, D-09, docs/02 "Encryption")

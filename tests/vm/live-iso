@@ -66,7 +66,10 @@ if [[ -z $iso ]]; then
     dl=$cache/iso-$run
     if [[ ! -d $dl ]]; then
         echo "==> downloading the ISO of CI run $run"
-        gh run download "$run" -n iso -D "$dl.part"
+        # gh keeps the whole zip (2.5 GB) in $TMPDIR first; /tmp is often a
+        # RAM-backed tmpfs, which then takes the memory the VM needs.
+        rm -rf "$dl.part" "$cache"/gh-artifact.*.zip
+        TMPDIR=$cache gh run download "$run" -n iso -D "$dl.part"
         mv "$dl.part" "$dl"
     fi
     (cd "$dl" && sha256sum -c SHA256SUMS)
