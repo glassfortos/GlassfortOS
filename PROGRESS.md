@@ -60,13 +60,14 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 ### Release v0.2 (sub-task started 2026-12-09T11:40:00+01:00, maintainer request)
   - maintainer 2026-12-09: release v0.2 now, update every doc incl. features and screenshots; ISO name glassfort-2026.12.09 (second release in a month carries the day, D-25)
   - release ISO: CI run 48269268014 (e139697), tested phase2 --tpm 67/67 (phase2-20261209-105858)
-  - [ ] screenshots: update app + boot menu from a kept VM disk (phase2 --keep, then vmctl), website/img + docs/images
+  - [x] screenshots: update app (English, from a kept phase2 disk, launched via KRunner with LANGUAGE=en) + boot menu (phase2-20261209-105858), website/img + docs/images (webp)
+  - [ ] fix the release workflow (HTTP 403 on POST /releases)
   - [x] docs: D-25 addition, D-54 v0.2 scope (Decided by the maintainer 2026-12-09) (Proposed->confirm), docs/releases/v0.2.md, CHANGELOG, README, docs/07 release table, docs/09, docs/08, website (features + release.json), release workflow iso_name pattern
-  - [ ] wiki: Installing (Secure Boot/TPM), Updating (update app), Restore Points, Security, FAQ, Home version
+  - [x] wiki: Installing (Secure Boot/TPM), Updating (update app), Restore Points, Security, FAQ, Home version (pushed 8b27b2d)
   - [x] release: the workflow failed twice with HTTP 403 on POST /releases although the token had contents: write (likely: the tested commit's workflow files differ from main); tag v0.2 pushed at e139697, assets split and uploaded locally with gh (digests match SHA256SUMS), published 2026-12-09T11:26Z. Follow-up: fix the release workflow
   - [x] website release.json
-  - [ ] GitHub project board, discussion announcement
-  - Next step if interrupted: check the kept phase2 run (results dir newest), take the update app screenshot
+  - [x] GitHub project board (keyring item done, v0.2 item), discussion announcement #2
+  - Next step if interrupted: fix the release workflow 403
 
 ### Repository signing in CI (sub-task started 2026-12-09T00:00:00+01:00, maintainer decision 2026-12-09, changes D-26)
   - maintainer 2026-12-09: no hardware token; CI signs packages and the repository database with a key stored as a GitHub secret (risk explained: whoever takes over the GitHub account or the pipeline can sign packages)

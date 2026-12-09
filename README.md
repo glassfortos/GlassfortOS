@@ -22,6 +22,11 @@ optional VM.
 
 ![Glassfort desktop](docs/images/desktop.png)
 
+<p align="center">
+  <img src="docs/images/update-app.webp" alt="The Updates app" width="49%">
+  <img src="docs/images/boot-menu.webp" alt="The Glassfort boot menu with snapshots" width="49%">
+</p>
+
 ## Status
 
 Phases 1 and 2 are complete in virtual machines ([roadmap](docs/09-roadmap.md)).
