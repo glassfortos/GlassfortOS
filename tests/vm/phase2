@@ -146,8 +146,8 @@ disk_args=(-drive "file=$disk,if=virtio,format=qcow2")
 if ((dual_boot)); then
     # Windows has no virtio driver: SATA (AHCI), /dev/sda in Linux.
     target=/dev/sda
-    disk_args=(-device ahci,id=ahci -drive "file=$disk,if=none,id=disk0,format=qcow2"
-        -device ide-hd,drive=disk0,bus=ahci.0)
+    disk_args=(-device "ahci,id=ahci" -drive "file=$disk,if=none,id=disk0,format=qcow2"
+        -device "ide-hd,drive=disk0,bus=ahci.0")
 fi
 
 monitor_keys() {
