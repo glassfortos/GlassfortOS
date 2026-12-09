@@ -68,8 +68,10 @@ change. Steps:
    Glassfort command line and away from the snapshot menu. Then
    `default_entry` is pointed at the first kernel in Glassfort's entry:
    Limine numbers directories too, and the managed entry is a directory
-   that cannot boot, so the menu would otherwise wait forever. A backup is
-   kept as `limine.conf.glassfort-bak`, and `limine-update` runs again.
+   that cannot boot, so the menu would otherwise wait forever. With
+   glassfort-branding installed, `glassfort-boot-theme` adds the Glassfort
+   look (title, colours, wallpaper). A backup is kept as
+   `limine.conf.glassfort-bak`, and `limine-update` runs again.
 
 ## Why some defaults live elsewhere
 

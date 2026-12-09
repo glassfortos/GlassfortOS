@@ -398,6 +398,22 @@ set_default_entry() {
     step "set default_entry: $want in $conf (Glassfort's kernel)"
 }
 
+# Glassfort look for the boot menu (glassfort-branding; docs/03). The
+# script only writes limine.conf when the block changes.
+setup_boot_theme() {
+    local theme=/usr/lib/glassfort/glassfort-boot-theme out
+    [[ -x $theme ]] || return 0
+    if ((check_only)); then
+        step "would run: $theme"
+        return 0
+    fi
+    out=$("$theme")
+    step "$out"
+    if [[ $out == *"written to"* ]]; then
+        changed=$((changed + 1))
+    fi
+}
+
 setup_boot_entries() {
     info "Boot menu (Limine)"
     if ((!is_uefi)); then
@@ -421,6 +437,7 @@ setup_boot_entries() {
     local before=$changed
     disable_installer_entries "$limine_conf"
     set_default_entry "$limine_conf"
+    setup_boot_theme
     if ((changed > before)); then
         apply limine-update
     fi

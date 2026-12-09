@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Glassfort look for the Limine boot menu (docs/03-desktop-design.md,
+# "Where the CI appears"; docs/02-system.md, "Boot: Limine").
+#
+# Writes a marked block of global options into limine.conf, before the
+# first entry: "Glassfort" as the menu title, the palette as menu colours
+# and the dark Glassfort wallpaper (glassfort-theme) as background. The
+# wallpaper is copied to the ESP and referenced with its BLAKE2B hash:
+# with Secure Boot and an enrolled config Limine skips a wallpaper without
+# a matching hash (docs/02, Secure Boot step 5).
+#
+# Run by a pacman hook when the script or the wallpaper changes, and by
+# glassfort-setup. limine-entry-tool and limine-snapper-sync keep global
+# options when they rewrite limine.conf. If the user set their own
+# wallpaper or menu title outside the block, the script leaves
+# limine.conf alone. The file is only written when its content changes
+# (every change re-enrolls the config checksum, glassfort-secureboot-sync).
+#
+# Usage: glassfort-boot-theme [--remove]
+#   --remove  take the block and the wallpaper out again
+#
+# GLASSFORT_BOOT (default /boot) is the ESP mount point, for tests.
+
+set -euo pipefail
+
+boot=${GLASSFORT_BOOT:-/boot}
+conf=$boot/limine.conf
+wallpaper_src=${GLASSFORT_BOOT_WALLPAPER:-/usr/share/wallpapers/Glassfort/contents/images_dark/1920x1080.png}
+wallpaper_dir=$boot/glassfort
+wallpaper=$wallpaper_dir/boot-wallpaper.png
+begin="### Glassfort boot menu (glassfort-boot-theme, rewritten on updates)"
+end="### End of Glassfort boot menu"
+
+remove=0
+case ${1:-} in
+    --remove) remove=1 ;;
+    "") ;;
+    *)
+        echo "usage: glassfort-boot-theme [--remove]" >&2
+        exit 2
+        ;;
+esac
+
+say() { printf 'glassfort-boot-theme: %s\n' "$*"; }
+
+if [[ ! -f $conf ]]; then
+    say "no $conf (Limine is not set up yet), nothing to do"
+    exit 0
+fi
+
+# limine.conf without our block.
+strip_block() {
+    awk -v begin="$begin" -v end="$end" '
+        $0 == begin { skip = 1; next }
+        skip && $0 == end { skip = 0; after = 1; next }
+        after && $0 == "" { after = 0; next }
+        { after = 0 }
+        !skip { print }
+    ' "$conf"
+}
+
+stripped=$(strip_block)
+
+if ((!remove)) && grep -qE '^[[:space:]]*(wallpaper|interface_branding)[[:space:]]*:' <<<"$stripped"; then
+    say "limine.conf has its own wallpaper or menu title, keeping it"
+    exit 0
+fi
+
+block=""
+if ((!remove)); then
+    lines=(
+        "$begin"
+        "interface_branding: Glassfort"
+        "interface_branding_colour: 3DD6C6"
+        "interface_help_colour: 8B93A7"
+        "term_foreground: F5F7FA"
+        "term_foreground_bright: FFFFFF"
+        "term_background: 400E1222"
+        "term_background_bright: 4C4FE0"
+        "term_palette: 0E1222;E5484D;3DD6C6;F2C94C;4C4FE0;9B6BF2;3DD6C6;C9CEDA"
+        "term_palette_bright: 8B93A7;FF6B70;7EE6DA;FFD978;7B7EF0;B794F6;7EE6DA;F5F7FA"
+        "backdrop: 0E1222"
+    )
+    if [[ -f $wallpaper_src ]]; then
+        if ! cmp -s "$wallpaper_src" "$wallpaper"; then
+            install -Dm644 "$wallpaper_src" "$wallpaper"
+        fi
+        hash=$(b2sum "$wallpaper" | cut -d' ' -f1)
+        lines+=("wallpaper: boot():/glassfort/boot-wallpaper.png#$hash" "wallpaper_style: stretched")
+    else
+        say "no Glassfort wallpaper ($wallpaper_src), menu colours only"
+        rm -f "$wallpaper"
+    fi
+    lines+=("$end")
+    block=$(printf '%s\n' "${lines[@]}")
+else
+    rm -f "$wallpaper"
+    rmdir "$wallpaper_dir" 2>/dev/null || true
+fi
+
+# Global options go before the first entry ("/" at the start of a line).
+new=$(awk -v block="$block" '
+    !done && block != "" && /^[[:space:]]*\// { print block; print ""; done = 1 }
+    { print }
+    END { if (!done && block != "") print block }
+' <<<"$stripped")
+
+if [[ $new == "$(cat "$conf")" ]]; then
+    say "boot menu theme is current"
+    exit 0
+fi
+# Keep the file (and its inode) and write the new content in one go.
+printf '%s\n' "$new" >"$conf.glassfort-tmp"
+cat "$conf.glassfort-tmp" >"$conf"
+rm -f "$conf.glassfort-tmp"
+if ((remove)); then
+    say "removed the Glassfort boot menu theme from $conf"
+else
+    say "Glassfort boot menu theme written to $conf"
+fi

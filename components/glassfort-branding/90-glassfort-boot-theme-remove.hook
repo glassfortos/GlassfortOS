@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Take the Glassfort boot menu block out of limine.conf before
+# glassfort-branding is removed.
+
+[Trigger]
+Type = Path
+Operation = Remove
+Target = usr/lib/glassfort/glassfort-boot-theme
+
+[Action]
+Description = Removing the Glassfort boot menu look...
+When = PreTransaction
+Exec = /usr/lib/glassfort/glassfort-boot-theme --remove

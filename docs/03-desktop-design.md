@@ -103,4 +103,4 @@ Teal/indigo is deliberate: it stays clearly distinct from Arch blue and KDE blue
 
 ### Where the CI appears
 
-Boot splash (Plymouth), Limine splash, login screen, lock screen, installer, first boot, About dialog, website, docs, social previews.
+Boot splash (Plymouth), Limine boot menu (title "Glassfort", palette colours, dark wallpaper behind a translucent Midnight menu box; `glassfort-boot-theme`), login screen, lock screen, installer, first boot, About dialog, website, docs, social previews.

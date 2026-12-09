@@ -3,7 +3,8 @@
 The Glassfort logo (D-24 in [`docs/DECISIONS.md`](../../docs/DECISIONS.md)),
 specified in
 [`docs/03-desktop-design.md`](../../docs/03-desktop-design.md#logo).
-Plymouth, login and lock screen artwork will follow here.
+Also the login screen (SDDM), the boot splash (Plymouth) and the look of
+the Limine boot menu.
 
 The logo is a trademark and not covered by the project licences; see
 [`TRADEMARKS.md`](../../TRADEMARKS.md) and `LICENSE-logo`.
@@ -83,3 +84,23 @@ images are rendered to PNG at build time (`rsvg-convert`).
 `glassfort-setup` (glassfort-settings) selects the theme, adds the
 `plymouth` initramfs hook and `quiet splash` to the kernel command line
 when plymouth and this theme are installed.
+
+## Boot menu (Limine)
+
+`glassfort-boot-theme` (`/usr/lib/glassfort/`) writes a marked block of
+global options into `/boot/limine.conf`, before the first entry:
+"Glassfort" in Glacier Teal as the menu title, the palette as menu
+colours, a translucent Midnight menu box, and the dark Glassfort
+wallpaper (glassfort-theme, 1920×1080) as background. The wallpaper is
+copied to `/boot/glassfort/boot-wallpaper.png` and referenced with its
+BLAKE2B hash, which Limine needs with Secure Boot (docs/02).
+
+- A pacman hook runs it when the script or the wallpaper changes;
+  `glassfort-setup` runs it during setup. limine-entry-tool and
+  limine-snapper-sync keep the block when they rewrite `limine.conf`.
+- It writes `limine.conf` only when the block changes (each change
+  re-enrolls the config checksum with Secure Boot).
+- A wallpaper or menu title the user set outside the block wins: the
+  script then leaves `limine.conf` alone.
+- Removing the package takes the block and the wallpaper out again
+  (`glassfort-boot-theme --remove`).

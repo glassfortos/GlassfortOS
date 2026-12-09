@@ -24,11 +24,13 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] GTK theme Glassfort (adw-gtk3 + palette, generated) and default settings.ini
     - [x] wallpapers: vector recreation of the maintainer's draft, light + dark, no logo (PNG rendered at build time)
     - [x] Global Theme: org.glassfort.desktop + org.glassfort.dark.desktop, /etc/xdg defaults, auto light/dark
-  - [ ] glassfort-branding (sub-task started 2026-11-24; maintainer decided: logo = their draft in images/, optimised + redrawn as vector):
+  - [x] glassfort-branding (sub-task started 2026-11-24; maintainer decided: logo = their draft in images/, optimised + redrawn as vector):
     - [x] docs: D-24 Decided, docs/03 logo section
     - [x] logo SVGs: symbol (light/dark bg), app icon, flat monochrome (dark/white), lockups (wordmark as Inter Semibold outlines)
     - [x] package glassfort-branding (hicolor icon, /usr/share/glassfort/branding)
-    - [ ] later: Plymouth, Limine splash, login/lock screen (with logo wallpapers)
+    - [x] Plymouth (b5ca80d), login screen (4416454), lock screen (glassfort-theme kscreenlockerrc) – already done, note was stale
+    - [x] Limine boot menu theme (sub-task started 2026-12-09, maintainer request; checked with real Limine 12.11.3 in a QEMU/OVMF mini VM): glassfort-boot-theme in glassfort-branding writes a marked block of global options into limine.conf (wallpaper = dark Glassfort wallpaper copied to /boot/glassfort/ with its BLAKE2B hash, palette colours, branding "Glassfort"); pacman hook on wallpaper/script changes; glassfort-setup calls it; docs/02, docs/03, README
+      - [ ] VM check on an installed system (next phase2 run: menu screenshot 07-limine-menu.png)
   - [ ] glassfort-shell (sub-task started 2026-11-24; D-36: own QML plasmoids from the start):
     - [x] record D-36
     - [x] package skeleton + start menu plasmoid org.glassfort.startmenu (search, pinned grid, all apps, recent files, power menu, Super) + scripts/plasmoid-screenshot
