@@ -70,7 +70,9 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - DiskPage rendered offscreen with test data (shrink, free space, BitLocker): layout and canContinue as intended
   - wiki (Installing-Glassfort) describes the released v0.2: update with the release that ships dual boot
   - commit 5 design: tests/vm/windows/autounattend.xml + gftest.cmd (startup task: GFWIN markers on COM1, chkdsk, shutdown); Windows base image cached as qcow2 backing file, per-run overlay; AHCI disk (/dev/sda); a "Windows Boot Manager" NVRAM entry is created first in the live ISO (like a real PC); vmdriver --windows-entry (one more Up for Snapshots) and --boot-windows; host has 31 GB free, results/ holds 14 GB (ask before deleting)
-  - Next step if interrupted: VM runs need the Windows 11 evaluation ISO and ~30 GB free disk (maintainer: free space in ~/.cache/glassfort-vm/results)
+  - 2026-12-09 maintainer approved deleting old VM results; Windows 11 eval ISO (26H2) in ~/.cache/glassfort-vm/windows/, base image built (windows-base.qcow2)
+  - VM run 1 (--dual-boot, ISO 48315586187): stage 1 failed, `ntfsresize` missing on the ISO (Arch moved it to `ntfsprogs`) and the disk list crashed with it -> ntfsprogs on the ISO, detection catches a missing tool; CD key prompt answered too briefly (fixed)
+  - Next step if interrupted: wait for the CI ISO with ntfsprogs, then tests/vm/phase2 --dual-boot (then with --secure-boot)
 
 ### Release v0.2 (sub-task started 2026-12-09T11:40:00+01:00, maintainer request)
   - maintainer 2026-12-09: release v0.2 now, update every doc incl. features and screenshots; ISO name glassfort-2026.12.09 (second release in a month carries the day, D-25)

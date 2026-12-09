@@ -189,7 +189,9 @@ windows_base() {
         -serial "file:$results/serial-windows-setup.log" >"$results/qemu-windows-setup.log" 2>&1 &
     local pid=$!
     # "Press any key to boot from CD or DVD": answer it at the first start.
-    monitor_keys "$results/monitor-windows.sock" spc 25
+    # OVMF with fresh variables takes a while the first time; Down is
+    # harmless once Setup runs (Space would press its focused Cancel).
+    monitor_keys "$results/monitor-windows.sock" down 60
     # Setup restarts a few times; the first logon commands shut down.
     local waited=0
     while kill -0 "$pid" 2>/dev/null && ((waited < 5400)); do sleep 10; waited=$((waited + 10)); done

@@ -368,13 +368,18 @@ def detect_windows(disk: dict) -> dict | None:
     candidates = [p for p in parts if p["parttype"] == BASIC_DATA_GUID and p["fstype"] == "ntfs"]
     if candidates:
         system = max(candidates, key=lambda p: p["size"])
-        r = subprocess.run(
-            ["ntfsresize", "--info", "--no-progress-bar", system["path"]],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        ntfs = parse_ntfsresize_info(r.stdout + r.stderr)
+        try:
+            r = subprocess.run(
+                ["ntfsresize", "--info", "--no-progress-bar", system["path"]],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            ntfs = parse_ntfsresize_info(r.stdout + r.stderr)
+        except OSError:
+            # Without ntfsresize Windows cannot be shrunk, but the disk list
+            # must still work.
+            ntfs = {"state": "error", "min_size": None}
     return windows_option(parts, disk["size"], esps, ntfs)
 
 

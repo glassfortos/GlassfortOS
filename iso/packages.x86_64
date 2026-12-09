@@ -25,6 +25,8 @@ dosfstools
 e2fsprogs
 exfatprogs
 ntfs-3g
+# ntfsresize: shrinking Windows for dual boot (D-53)
+ntfsprogs
 gptfdisk
 parted
 efibootmgr

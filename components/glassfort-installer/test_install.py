@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -567,3 +568,17 @@ def test_add_firmware_entry(monkeypatch) -> None:
     ((argv),) = calls
     assert argv[:6] == ["efibootmgr", "--create", "--disk", "/dev/nvme0n1", "--part", "5"]
     assert argv[-1] == "\\EFI\\BOOT\\BOOTX64.EFI"
+
+
+def test_detect_windows_without_ntfsresize(monkeypatch) -> None:
+    lsblk = lsblk_windows()
+
+    def run(argv, **kw):
+        if argv[0] == "lsblk":
+            return subprocess.CompletedProcess(argv, 0, stdout=lsblk)
+        raise FileNotFoundError(argv[0])
+
+    monkeypatch.setattr(gi.subprocess, "run", run)
+    monkeypatch.setattr(gi, "esp_has_bootmgr", lambda part: part == "/dev/nvme0n1p1")
+    opt = gi.detect_windows({"path": "/dev/nvme0n1", "size": DISK_SIZE})
+    assert opt["state"] == "error" and not opt["fits"]
