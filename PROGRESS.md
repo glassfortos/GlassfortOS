@@ -64,12 +64,13 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] commit 2 backend: plan mode "alongside" (windows_gib from the slider), shrink (ntfsresize then sfdisk), archinstall config with the new boot + system partitions, finish: Limine Windows entry, NVRAM entry, hardware clock local time; tests
   - [x] commit 3 UI: disk page "Install next to Windows" / "Erase disk", slider, backup confirmation, BitLocker recovery-key confirmation, guide when blocked; German strings
   - [x] commit 4 docs: docs/04, docs/02 (boot with two ESPs), installer README, docs/09
-  - [ ] commit 5 VM test: tests/vm/phase2 --dual-boot (Windows 11 evaluation ISO, unattended install, shrink, install, both boot, rollback) – check host disk space first (Windows ISO ~6 GB + VM disk)
+  - [x] commit 5 VM test: tests/vm/phase2 --dual-boot (Windows 11 evaluation ISO, unattended install, shrink, install, both boot, rollback) – check host disk space first (Windows ISO ~6 GB + VM disk)
   - [ ] VM runs: --dual-boot with and without Secure Boot
   - Files: components/glassfort-installer/*, iso/packages.x86_64 (ntfs-3g), tests/vm/*, docs/02, docs/04, docs/09
   - DiskPage rendered offscreen with test data (shrink, free space, BitLocker): layout and canContinue as intended
   - wiki (Installing-Glassfort) describes the released v0.2: update with the release that ships dual boot
-  - Next step if interrupted: commit 5 (tests/vm/phase2 --dual-boot), check host disk space first
+  - commit 5 design: tests/vm/windows/autounattend.xml + gftest.cmd (startup task: GFWIN markers on COM1, chkdsk, shutdown); Windows base image cached as qcow2 backing file, per-run overlay; AHCI disk (/dev/sda); a "Windows Boot Manager" NVRAM entry is created first in the live ISO (like a real PC); vmdriver --windows-entry (one more Up for Snapshots) and --boot-windows; host has 31 GB free, results/ holds 14 GB (ask before deleting)
+  - Next step if interrupted: VM runs need the Windows 11 evaluation ISO and ~30 GB free disk (maintainer: free space in ~/.cache/glassfort-vm/results)
 
 ### Release v0.2 (sub-task started 2026-12-09T11:40:00+01:00, maintainer request)
   - maintainer 2026-12-09: release v0.2 now, update every doc incl. features and screenshots; ISO name glassfort-2026.12.09 (second release in a month carries the day, D-25)

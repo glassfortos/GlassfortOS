@@ -90,7 +90,20 @@ def main() -> int:
         action="store_true",
         help="after the broken update, boot its pre snapshot from the Limine menu",
     )
+    ap.add_argument(
+        "--windows-entry",
+        action="store_true",
+        help="the menu ends with a Windows entry after Glassfort (dual boot)",
+    )
+    ap.add_argument(
+        "--boot-windows",
+        action="store_true",
+        help="start Windows from the Limine menu (implies --windows-entry); "
+        "Windows reports with GFWIN lines on its serial port",
+    )
     args = ap.parse_args()
+    if args.boot_windows:
+        args.windows_entry = True
 
     mon = Monitor(args.monitor)
     for _ in range(100):
@@ -122,6 +135,24 @@ def main() -> int:
             mon.screenshot(png)
             print(f"[driver] screenshot {png}", flush=True)
 
+        def wait_for_menu() -> None:
+            for _ in range(240):
+                if mon.brightness(args.shots / "probe.png") > 0.002:
+                    break
+                time.sleep(0.25)
+
+        def pick_windows() -> None:
+            """Start Windows from the Limine menu: the default selection is
+            Glassfort's first kernel; Up selects the Glassfort directory,
+            Up again wraps around to the last entry, Windows."""
+            wait_for_menu()
+            print("[driver] Limine menu: starting Windows", flush=True)
+            for k in ("up", "up"):
+                mon.key(k)
+                time.sleep(1)
+            shot("limine-windows")
+            mon.key("ret")
+
         def pick_snapshot() -> None:
             """Like a user, boot the snapshot taken before the broken update.
 
@@ -133,13 +164,16 @@ def main() -> int:
             second its "pre" snapshot. Keys are sent only once the menu is
             on screen (the serial console does not show it reliably).
             """
-            for _ in range(240):
-                if mon.brightness(args.shots / "probe.png") > 0.002:
-                    break
-                time.sleep(0.25)
+            wait_for_menu()
             steps = [
                 ("up", "stop the countdown, select the Glassfort directory"),
-                ("up", "wrap around to Snapshots"),
+                *([("up", "wrap around to Windows")] if args.windows_entry else []),
+                (
+                    "up",
+                    "wrap around to Snapshots"
+                    if not args.windows_entry
+                    else "Snapshots",
+                ),
                 ("right", "open Snapshots"),
                 ("down", "newest snapshot (post, broken)"),
                 ("down", "snapshot before the broken update (pre)"),
@@ -154,11 +188,13 @@ def main() -> int:
                 mon.key(k)
                 time.sleep(1)
                 print(f"[driver]   {k}: {why}", flush=True)
-                if k == "up" and why.startswith("wrap"):
+                if k == "up" and why in ("wrap around to Snapshots", "Snapshots"):
                     shot("limine-menu")
             shot("limine-snapshot")
             mon.key("ret")
 
+        if args.boot_windows:
+            pick_windows()
         while time.monotonic() < deadline:
             if tpm_deadline and time.monotonic() > tpm_deadline:
                 print(
@@ -199,6 +235,20 @@ def main() -> int:
             # unfinished line too.
             for line in [*lines, pending]:
                 clean = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", line)
+                if "GFWIN" in clean and line is not pending:
+                    msg = clean[clean.index("GFWIN") :].strip()
+                    print(f"[windows] {msg}", flush=True)
+                    if msg == "GFWIN booted":
+                        print("check ok windows starts from the boot menu", flush=True)
+                        shot("windows")
+                    m = re.match(r"GFWIN chkdsk exit (\d+)", msg)
+                    if m:
+                        ok = "ok" if m.group(1) == "0" else "FAIL"
+                        print(
+                            f"check {ok} windows disk check after shrinking", flush=True
+                        )
+                    if args.until in msg:
+                        return 0
                 if "GFTEST" in clean and line is not pending:
                     msg = clean[clean.index("GFTEST") :].strip()
                     print(f"[guest] {msg}", flush=True)

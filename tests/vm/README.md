@@ -119,6 +119,26 @@ later boot (normal, snapshot, after the restore) can only be unlocked by
 the TPM. If a boot waits for the passphrase instead, the driver reports
 `tpm-unlock` as failed after 5 minutes.
 
+With `--dual-boot --windows-iso FILE` (Phase 2.1, D-53; needs `xorriso`)
+Glassfort goes next to Windows 11. The first run installs Windows
+unattended from Microsoft's unmodified evaluation ISO
+(`windows/autounattend.xml`: EFI, MSR, C: and a recovery partition on an
+80 GiB SATA disk; hibernation and Fast Startup off; a startup task from
+`windows/gftest.cmd`) and caches it as `windows-base.qcow2`; every run
+writes to an overlay on top. In the live system the test first adds a
+"Windows Boot Manager" firmware entry at the front, like a real PC, then
+installs with the smallest Windows size the installer offers (the most
+shrinking). Stage 1 also checks the Windows boot menu entry (last
+top-level entry), the local-time hardware clock, Glassfort first in the
+firmware boot order and the shrunk Windows partition. Stage 2 is the
+rollback test (`vmdriver.py --windows-entry`: one more Up in the menu).
+Stage 3 starts Windows from the Limine menu (`--boot-windows`); its
+startup task writes `GFWIN booted` and the result of `chkdsk C:` to the
+serial port and shuts down. Combine with `--secure-boot` to check that
+the Windows Boot Manager still starts after Glassfort's keys are
+enrolled (Microsoft's keys are kept). The evaluation ISO is used only
+here and never shipped (CLAUDE.md rule 9).
+
 Last green runs: 2026-12-02, ISO from CI run 46893482452 (commit
 d44805e, systemd initramfs with sd-encrypt), 2560 MiB VM: with `--tpm`
 63 checks ok, without options 38 checks ok. Before that, on the ISO
