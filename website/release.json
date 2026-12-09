@@ -1,9 +1,9 @@
 {
-  "version": "v0.1 (developer preview)",
-  "date": "2026-12-01",
-  "url": "https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1",
+  "version": "v0.2 (developer preview)",
+  "date": "2026-12-09",
+  "url": "https://github.com/glassfortos/GlassfortOS/releases/tag/v0.2",
   "size": "2.4 GB, 2 parts",
-  "sha256": "5b0c4ff17b5e0515b4d2a9651a31ffa65c57dcf62d4766768bedd11c1a03a545",
+  "sha256": "c84de091944f9a957cdbc86d30a8e2ef717de08e5835372f02efd13e17f9e0c4",
   "signature": null,
-  "note": "For developers and testers, not for daily use. The ISO comes in two parts; join them as described on the release page. Secure Boot is not supported yet."
+  "note": "For developers and testers, not for daily use. The ISO comes in two parts; join them as described on the release page. Secure Boot and TPM unlock are tested in virtual machines only."
 }

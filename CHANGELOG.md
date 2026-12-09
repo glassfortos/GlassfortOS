@@ -4,6 +4,26 @@ Notable changes per release. Full release notes are in
 [`docs/releases/`](docs/releases/); releases and ISOs are on
 [GitHub Releases](https://github.com/glassfortos/GlassfortOS/releases).
 
+## v0.2 – Developer Preview (2026-12-09)
+
+Second installable ISO (`glassfort-2026.12.09-x86_64.iso`), for developers
+and testers; Phase 2 complete in VMs. [Release](https://github.com/glassfortos/GlassfortOS/releases/tag/v0.2) · [notes](docs/releases/v0.2.md)
+
+- Update app (*Updates*): Arch news and free-space checks, full system
+  update through `glassfort-helper` after one password prompt, plain-language
+  summary, restart prompt; the working state is pinned as known good.
+- Secure Boot with Glassfort's own keys when the firmware is in setup mode
+  (`glassfort-secureboot-enable`); boot files stay signed after updates.
+- Optional TPM unlock of the encrypted disk with Secure Boot
+  (`glassfort-tpm-enable`); systemd in the initramfs for all installs.
+- Signed `[glassfort]` packages and database (CI signing, `glassfort-keyring`);
+  the installer requires valid signatures.
+- Limine boot menu in the Glassfort look.
+- `Ctrl+Alt+T` opens the terminal; shell widgets translated into German.
+
+Known limitations: tested in VMs only (no real firmware yet), no hosted
+package repository, no dual boot.
+
 ## v0.1 – Developer Preview (2026-12-01)
 
 First installable ISO (`glassfort-2026.12-x86_64.iso`), for developers and

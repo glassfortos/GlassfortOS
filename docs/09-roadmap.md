@@ -4,6 +4,8 @@ Order of priority: first what everything is judged by (look and usability), then
 
 Board view: [Glassfort Roadmap](https://github.com/orgs/glassfortos/projects/1) (GitHub Project). This file stays the source of truth; when a phase or deliverable changes here, update the board as well.
 
+**v0.2 – Developer Preview (D-54), released 2026-12-09 ([release](https://github.com/glassfortos/GlassfortOS/releases/tag/v0.2), notes in [`releases/v0.2.md`](releases/v0.2.md)):** Phase 2 complete in VMs: update app, Secure Boot with own keys, TPM unlock, signed repository, themed boot menu, tested with `tests/vm/phase2 --tpm`. Still for developers and testers: real firmware untested, no hosted repository, no dual boot.
+
 **v0.1 – Developer Preview (D-29), released 2026-12-01 ([release](https://github.com/glassfortos/GlassfortOS/releases/tag/v0.1), notes in [`releases/v0.1.md`](releases/v0.1.md)):** Phase 1 complete plus the Phase 2 ISO, installer and Restore Points, tested with `tests/vm/phase2`. For developers and testers only: no hosted repository or signing key yet, no update app interface, no Secure Boot.
 
 ## Phase 0 – Repository foundation

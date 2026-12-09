@@ -47,4 +47,5 @@ Test where distros typically break (NVIDIA, scaling, Secure Boot), automatically
 
 | Release | ISO (CI run) | Checked | Not checked |
 |---|---|---|---|
+| v0.2 (2026-12-09) | `glassfort-2026.12.09-x86_64.iso` (48269268014) | CI green incl. repository signing; `tests/vm/phase2 --tpm` 67/67 (install from the signed repository with Secure Boot setup and TPM unlock, every later boot unlocked by the TPM, `SystemUpgrade` of a pending package, known-good pin, rollback from the boot menu and through `glassfort-helper`, themed Limine menu with Secure Boot on); release assets match the tested ISO | Real firmware (Secure Boot, TPM), LTS fallback boot, the update app's interface by hand, Thunderbird / Microsoft 365 |
 | v0.1 (2026-12-01) | `glassfort-2026.12-x86_64.iso` (46685411543) | CI green; `tests/vm/phase2` 28/28 (UEFI install with encryption, rollback from the boot menu and through `glassfort-helper`); `Super+K` and `Ctrl+Shift+Esc` by hand on the installed disk; release assets match the tested ISO | Secure Boot (not supported yet), TPM unlock, LTS fallback boot, Thunderbird / Microsoft 365, signatures (no signing key yet, D-26); real hardware |

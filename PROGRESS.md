@@ -61,10 +61,11 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - maintainer 2026-12-09: release v0.2 now, update every doc incl. features and screenshots; ISO name glassfort-2026.12.09 (second release in a month carries the day, D-25)
   - release ISO: CI run 48269268014 (e139697), tested phase2 --tpm 67/67 (phase2-20261209-105858)
   - [ ] screenshots: update app + boot menu from a kept VM disk (phase2 --keep, then vmctl), website/img + docs/images
-  - [~] docs: D-25 addition, D-54 v0.2 scope (Proposed->confirm), docs/releases/v0.2.md, CHANGELOG, README, docs/07 release table, docs/09, docs/08, website (features + release.json), release workflow iso_name pattern
+  - [x] docs: D-25 addition, D-54 v0.2 scope (Decided by the maintainer 2026-12-09) (Proposed->confirm), docs/releases/v0.2.md, CHANGELOG, README, docs/07 release table, docs/09, docs/08, website (features + release.json), release workflow iso_name pattern
   - [ ] wiki: Installing (Secure Boot/TPM), Updating (update app), Restore Points, Security, FAQ, Home version
-  - [ ] release workflow run -> draft pre-release, check assets, maintainer publishes (or publish on request)
-  - [ ] website release.json (sha256 of the release ISO), GitHub project board, discussion announcement
+  - [x] release: the workflow failed twice with HTTP 403 on POST /releases although the token had contents: write (likely: the tested commit's workflow files differ from main); tag v0.2 pushed at e139697, assets split and uploaded locally with gh (digests match SHA256SUMS), published 2026-12-09T11:26Z. Follow-up: fix the release workflow
+  - [x] website release.json
+  - [ ] GitHub project board, discussion announcement
   - Next step if interrupted: check the kept phase2 run (results dir newest), take the update app screenshot
 
 ### Repository signing in CI (sub-task started 2026-12-09T00:00:00+01:00, maintainer decision 2026-12-09, changes D-26)

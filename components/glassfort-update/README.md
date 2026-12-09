@@ -18,7 +18,9 @@ Glassfort's update app, specified in
 Still to come: a description for the pre snapshot (step 3; snap-pac names
 it after the pacman command for now), a preview of pending updates
 (needs a package list without `pacman -Sy`; `checkupdates` from
-pacman-contrib would be a new dependency), and a VM test of the whole flow.
+pacman-contrib would be a new dependency). `tests/vm/phase2` covers the
+helper's `SystemUpgrade` with a real pending package and the known-good pin
+(2026-12-09); the interface itself is checked by hand.
 
 ## The app
 
