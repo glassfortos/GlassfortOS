@@ -119,11 +119,11 @@ msgstr "Größe von Windows"
 
 #: DiskPage.qml
 msgid "Windows: %1 GB"
-msgstr "Windows: %1 GB"
+msgstr "Windows behält %1 GB"
 
 #: DiskPage.qml
 msgid "Glassfort: %1 GB"
-msgstr "Glassfort: %1 GB"
+msgstr "Glassfort erhält %1 GB"
 
 #: DiskPage.qml
 msgid "Windows uses %1 GB for its files now and keeps at least 10 GB free."
