@@ -1,8 +1,9 @@
 # Repository tooling
 
-Scripts to sign and publish the `[glassfort]` package repository. CI builds
-unsigned packages; the maintainer signs and publishes them (D-26 in
-[`docs/DECISIONS.md`](../docs/DECISIONS.md)). Signing keys are never
+Scripts to sign and publish the `[glassfort]` package repository. CI signs
+the packages and the repository database for every push to `main`, with
+the key stored in the GitHub environment `signing` (D-26 in
+[`docs/DECISIONS.md`](../docs/DECISIONS.md)). Secret keys are never
 committed.
 
 See [`docs/01-architecture.md`](../docs/01-architecture.md#build-and-publishing-pipeline).

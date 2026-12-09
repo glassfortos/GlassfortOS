@@ -107,7 +107,7 @@ If a tool is not available in your environment, write `Not run: <check> (<reason
 4. Never use `pacman -Sy` without `-u` in any script or code path (partial upgrades break Arch systems).
 5. Never sign kernels or initramfs with sbctl. Limine verifies them through BLAKE2B hashes in `limine.conf`; signing breaks this.
 6. Never add AUR dependencies to packages in the `[glassfort]` repository. If something is only in the AUR, package it ourselves in `components/` after review.
-7. Never commit signing keys. The repository signing key stays offline with the maintainer.
+7. Never commit signing keys, never print or read the secret key. The repository signing key lives only in the GitHub environment `signing` and in the maintainer's offline backup (D-26).
 8. The AI assistant never gets a free shell or root. It may only call typed tools that the privileged helper validates (`docs/05-assistant.md`).
 9. Never ship, download or link modified Windows images (Tiny10/Tiny11 etc.), Windows product keys or activation tools.
 10. Never use Arch Linux's name or logo as part of Glassfort's branding, and never use Apple or Microsoft assets (icons, fonts such as SF Pro, wallpapers).
