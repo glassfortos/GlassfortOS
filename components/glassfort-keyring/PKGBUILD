@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Glassfort project <https://github.com/glassfortos/GlassfortOS>
+
+# glassfort-keyring: public key of the [glassfort] repository (D-26).
+# See README.md and docs/08-release-legal.md.
+
+pkgname=glassfort-keyring
+pkgver=2026.12.09
+pkgrel=1
+pkgdesc='Public signing key of the Glassfort package repository'
+arch=('any')
+url='https://github.com/glassfortos/GlassfortOS'
+license=('GPL-3.0-or-later')
+install=glassfort-keyring.install
+source=('glassfort.gpg' 'glassfort-trusted' 'glassfort-revoked')
+sha256sums=('15247280ec3fda58f920cecf9e831a1a4b53d52e1427dfec1fb5b427b78fe21e'
+            'ad9ab2934b902a611d8a87ef435b151ae22324e07499cce2876e9a017526bec8'
+            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+
+package() {
+    local f
+    for f in glassfort.gpg glassfort-trusted glassfort-revoked; do
+        install -Dm644 "${srcdir}/${f}" "${pkgdir}/usr/share/pacman/keyrings/${f}"
+    done
+}

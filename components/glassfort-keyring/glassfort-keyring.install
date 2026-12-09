@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+post_upgrade() {
+    # Only when pacman's keyring is initialised (pacman-key --init); on a
+    # fresh system, pacman-init or the installer populates all keyrings.
+    if usr/bin/pacman-key -l >/dev/null 2>&1; then
+        usr/bin/pacman-key --populate glassfort
+    fi
+}
+
+post_install() {
+    post_upgrade
+}
