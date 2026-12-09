@@ -132,7 +132,8 @@ downgrade_pending() {
     local cur arch url old file
     cur=$(pacman -Q "$PENDING_PKG" 2>/dev/null | awk '{ print $2 }')
     [[ -n $cur ]] || { echo "$PENDING_PKG is not installed"; return 1; }
-    arch=$(pacman -Qi "$PENDING_PKG" | awk -F': ' '/^Architecture/ { print $2 }')
+    # LC_ALL=C: the test system is installed in German ("Architektur").
+    arch=$(LC_ALL=C pacman -Qi "$PENDING_PKG" | awk -F' *: ' '/^Architecture/ { print $2 }')
     url=https://archive.archlinux.org/packages/${PENDING_PKG:0:1}/$PENDING_PKG/
     # The newest archived version below the installed one.
     old=$({ curl -fsS --retry 5 --retry-all-errors --max-time 60 "$url" |

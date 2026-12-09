@@ -86,8 +86,9 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [ ] VM run with both (phase2 --tpm)
     - run 1 (b7cc953, phase2-20261202-165612): 66/67; pending-update-prepared FAIL: nano is not installed on Glassfort and the archive download stalled; system-upgrade-upgraded-pending passed falsely (empty version == empty version)
     - [x] fix: pending package cowsay (installed just before, arch any), curl with retries to a local file, refuse an empty version
-    - run 2 (8d5e718, CI 46929436895, ISO cached in ~/.cache/glassfort-vm/iso-46929436895): started 2026-12-09
-  - Next step if interrupted: check tests/vm results dir of the 2026-12-09 phase2 --tpm run (or re-run `tests/vm/phase2 --tpm`, it picks the ISO of 8d5e718) and read the pending checks
+    - run 2 (8d5e718, CI 46929436895, results phase2-20261209-095512): 65/67; the two pending checks failed because the test VM is German and `pacman -Qi` prints "Architektur", so the agent found no archived cowsay (test bug) -> LC_ALL=C
+    - [ ] run 3 on the ISO of the next green CI run (also covers repository signing and the Limine boot menu look)
+  - Next step if interrupted: run `tests/vm/phase2 --tpm` on the newest green CI ISO and read the pending checks
 
 ### TPM2 unlock (sub-task started 2026-12-02T15:10:00+01:00, roadmap Phase 2, D-09, docs/02 "Encryption")
   - maintainer 2026-12-02: systemd initramfs (sd-encrypt) for all installs; offered in the installer (checkbox, off by default) and as `sudo glassfort-tpm-enable`; only with Secure Boot (Glassfort keys, PCR 7)
