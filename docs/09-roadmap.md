@@ -39,6 +39,8 @@ Status: ISO, installer and Restore Points done (v0.1); update app (checks, helpe
 
 After the v0.2 release, before the assistant. Design in D-53.
 
+Status (2026-12-09): installer backend and disk page done (detection, shrinking, partitions next to Windows, boot menu and firmware entries, local-time clock, guides and confirmations); dual-boot VM test open.
+
 - Installer: "Install next to Windows" when a Windows Boot Manager is found; the installer shrinks the Windows partition itself (`ntfsresize`, slider for the split), or uses a second disk or free space; guide instead when Windows hibernates (Fast Startup) or uses BitLocker
 - Own FAT boot partition for Limine and the (snapshot) kernels; Limine entry that starts Windows
 - BitLocker detection and warning (recovery key needed once after Glassfort's Secure Boot keys are enrolled)

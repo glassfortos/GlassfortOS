@@ -25,7 +25,12 @@ Five screens (docs/04), then progress and the end:
    the computer is wired and online. The installer needs the internet for
    Arch's base packages.
 3. **Disk** (`DiskPage.qml`): whole disk, encrypted by default; continuing
-   needs an explicit "erase everything" confirmation.
+   needs an explicit "erase everything" confirmation. When the disk has
+   Windows (`windows` in `glassfort-install disks`): "Install next to
+   Windows" (default) with a slider for the size Windows keeps
+   (`windows_size` in the plan), a backup confirmation before shrinking,
+   a BitLocker recovery-key confirmation, and a guide when Windows cannot
+   make room (D-53, docs/02 "Next to Windows").
 4. **Account** (`UserPage.qml`): name, suggested user name, password;
    "Use this password to unlock the disk" or a separate disk password.
 5. **Look** (`LookPage.qml`): light, dark or automatic.
@@ -69,6 +74,15 @@ keyboard patterns, an existing time zone, a whole-disk path); unknown fields
 are rejected.
 
 What `install` does:
+
+0. **Next to Windows** (plan with `windows_size`): detect Windows again,
+   check the size against the allowed range, shrink the NTFS file system
+   and its partition if needed (`ntfsresize`, `sfdisk -N`), and use the
+   largest free region for the two new partitions (archinstall
+   `manual_partitioning` without wiping). The new partitions are found
+   by their start afterwards. After finishing: `/etc/adjtime` in local
+   time, a "Windows" boot menu entry (`limine-entry-tool --add-efi`) and a
+   firmware entry "Glassfort" first in the boot order (`efibootmgr`).
 
 1. **archinstall** with a generated configuration (passwords only in a
    separate credentials file, mode 0600, deleted afterwards): GPT with a

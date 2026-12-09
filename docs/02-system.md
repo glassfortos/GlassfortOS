@@ -9,6 +9,16 @@
 
 Swap: zram (no swap partition). Hibernation is not supported in v1.
 
+### Next to Windows (dual boot, D-53)
+
+When the chosen disk has a Windows Boot Manager on an EFI system partition, the installer offers *Install next to Windows*:
+
+- **Space:** the largest free region on the disk if it has at least 40 GiB; otherwise the Windows NTFS partition is shrunk (`ntfsresize --info` for the smallest size, a dry run, then the filesystem, then the partition with `sfdisk`) to the size the user chose, at least what Windows uses plus 10 GiB. Shrinking is refused, with a short guide, when Windows hibernates or uses Fast Startup, has a pending disk check, or is BitLocker-encrypted; existing free space can still be used then.
+- **Partitions:** Glassfort's own 4 GiB ESP and the system partition, as in the table above, in that region; all other partitions stay untouched (archinstall without wiping). Windows' EFI partition (often 100 MB) is not used, only read.
+- **Boot:** Limine on Glassfort's ESP, a firmware entry "Glassfort" first in the boot order (the firmware would otherwise start Windows directly), and a "Windows" menu entry that starts the Windows Boot Manager from Windows' EFI partition (`uuid()` path, written by `limine-entry-tool --add-efi`, kept when `limine.conf` is rewritten). With Secure Boot the firmware checks the Windows Boot Manager against Microsoft's keys, which stay enrolled (D-08).
+- **BitLocker:** enrolling Glassfort's Secure Boot keys changes PCR 7, so Windows asks for its BitLocker recovery key once; the installer only continues after the user confirms they have it.
+- **Clock:** the hardware clock stays in local time (`/etc/adjtime` with `LOCAL`), as Windows expects.
+
 ## Btrfs subvolumes
 
 | Subvolume | Mount point | Snapshotted | Notes |
