@@ -6,10 +6,13 @@
 # Usage: scripts/build-iso <repo-root> <package-dir> <output-dir>
 #
 # Must run as root inside an archlinux container (mkarchiso needs root;
-# never run it on a development machine). <package-dir> holds the Glassfort
-# packages built in the same run (*.pkg.tar.zst); they become a local
-# [glassfort] repository for the build. The ISO and its SHA256SUMS land in
-# <output-dir>.
+# never run it on a development machine). <package-dir> is either the signed
+# [glassfort] repository of the same CI run (scripts/ci-sign-repo: packages,
+# signatures and glassfort.db, D-26), used as it is and checked against the
+# key in components/glassfort-keyring, or a folder of unsigned packages
+# (*.pkg.tar.zst, local development builds), which becomes an unsigned
+# repository trusted for this build only. The ISO and its SHA256SUMS land
+# in <output-dir>.
 
 set -euo pipefail
 
@@ -33,9 +36,22 @@ pacman -Syu --noconfirm --needed archiso
 repo=/var/tmp/glassfort-repo
 rm -rf "$repo"
 mkdir -p "$repo"
-cp "$pkgs"/*.pkg.tar.zst "$repo/"
-rm -f "$repo"/*-debug-*.pkg.tar.zst
-repo-add "$repo/glassfort.db.tar.gz" "$repo"/*.pkg.tar.zst
+if [[ -e $pkgs/glassfort.db.sig ]]; then
+    # Signed by CI: pacman checks every package and the database against the
+    # repository key, as on an installed system.
+    cp -a "$pkgs/." "$repo/"
+    keyring=$root/components/glassfort-keyring
+    fpr=$(cut -d: -f1 "$keyring/glassfort-trusted" | head -n1)
+    pacman-key --add "$keyring/glassfort.gpg"
+    pacman-key --lsign-key "$fpr"
+    siglevel="Required"
+else
+    echo "build-iso: unsigned packages, building a development ISO" >&2
+    cp "$pkgs"/*.pkg.tar.zst "$repo/"
+    rm -f "$repo"/*-debug-*.pkg.tar.zst
+    repo-add "$repo/glassfort.db.tar.gz" "$repo"/*.pkg.tar.zst
+    siglevel="Optional TrustAll"
+fi
 
 # The live system: glassfort-desktop's dependencies without glassfort-settings
 # (see iso/packages.x86_64).
@@ -49,7 +65,7 @@ work=/var/tmp/glassfort-iso-work
 trap 'rm -rf "$profile" "$work"' EXIT
 cp -a "$root/iso/." "$profile/"
 rm -f "$profile/README.md"
-sed -i "s|@GLASSFORT_REPO@|$repo|" "$profile/pacman.conf"
+sed -i -e "s|@GLASSFORT_REPO@|$repo|" -e "s|@GLASSFORT_SIGLEVEL@|$siglevel|" "$profile/pacman.conf"
 printf '%s\n' "$desktop_deps" >"$profile/desktop.deps"
 sed -i -e "/^@GLASSFORT_DESKTOP@$/r $profile/desktop.deps" -e '/^@GLASSFORT_DESKTOP@$/d' \
     "$profile/packages.x86_64"

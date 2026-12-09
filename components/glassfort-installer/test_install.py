@@ -161,6 +161,7 @@ def test_config_layout(zoneinfo: Path) -> None:
     assert servers[0] == "https://geo.mirror.pkgbuild.com/$repo/os/$arch"
     (repo,) = config["mirror_config"]["custom_repositories"]
     assert repo["name"] == "glassfort" and repo["url"].startswith("file:///")
+    assert (repo["sign_check"], repo["sign_option"]) == ("Optional", "TrustAll")
 
     # Secrets only in the credentials, never in the config.
     dumped = json.dumps(config)
@@ -342,3 +343,15 @@ def test_prepare_tpm_unlock(zoneinfo: Path, tmp_path: Path, monkeypatch) -> None
     assert argv[:3] == ["cryptsetup", "luksAddKey", "--key-file=-"]
     assert argv[-1] == str(key)
     assert given == plan.passphrase.encode()
+
+
+def test_signed_repository_requires_signatures(zoneinfo: Path, tmp_path: Path) -> None:
+    plan = gi.parse_plan(plan_data(), zoneinfo)
+    disk = {"size": 100 * GIB, "sector_size": 512}
+    config, _ = gi.archinstall_config(plan, disk, "file:///x", signed=True)
+    (repo,) = config["mirror_config"]["custom_repositories"]
+    assert (repo["sign_check"], repo["sign_option"]) == ("Required", "TrustedOnly")
+
+    assert not gi.repo_signed(tmp_path)
+    (tmp_path / "glassfort.db.sig").write_bytes(b"sig")
+    assert gi.repo_signed(tmp_path)

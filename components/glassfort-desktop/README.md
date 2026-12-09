@@ -21,8 +21,8 @@ glassfort-settings) enables them together with the system services;
 the package's install message says to run it. Packages do not enable
 services on their own.
 
-glassfort-keyring is not a dependency yet: it waits for the real
-repository key (D-26).
+It depends on glassfort-keyring, so pacman trusts the packages and the
+database of `[glassfort]`, which CI signs (D-26).
 
 ## Build
 

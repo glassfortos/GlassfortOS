@@ -62,10 +62,10 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] GitHub environment `signing` (deployment branches: main only)
   - [x] maintainer runs `repo/create-signing-key` (2026-12-09, fingerprint C1D00859988DE160E90E501B9495319D52536F9E; secret + main-only environment verified)
   - [x] commit 3 glassfort-keyring package (public key, trusted, revoked)
-  - [ ] commit 4 CI: sign job (environment signing) -> signed repo artifact; build-iso uses it, ISO checks signatures, installer requires them when the medium's repo is signed; glassfort-desktop depends on glassfort-keyring
+  - [x] commit 4 CI: sign job (environment signing) -> signed repo artifact; build-iso uses it, ISO checks signatures, installer requires them when the medium's repo is signed; glassfort-desktop depends on glassfort-keyring
   - [ ] VM run phase2 on the signed ISO
   - Files: docs/*, CLAUDE.md, README.md, repo/*, components/glassfort-keyring/*, components/glassfort-desktop/PKGBUILD, components/glassfort-installer/*, iso/*, scripts/build-iso, .github/workflows/ci.yml
-  - Next step if interrupted: commit 4 (CI sign job, build-iso, installer SigLevel, glassfort-desktop depends on glassfort-keyring)
+  - Next step if interrupted: watch the CI run of commit 4 (jobs Sign repository + Build ISO), then VM run phase2 on its ISO
 
 ### Dual boot planned as Phase 2.1 (sub-task started 2026-12-02T17:30:00+01:00, maintainer request)
   - maintainer 2026-12-02: allow dual boot; schedule it as "Phase 2.1" (after v0.2, before Phase 3)

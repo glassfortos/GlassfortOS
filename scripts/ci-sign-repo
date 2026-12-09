@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Sign the packages of a CI run and build the signed [glassfort] repository
+# (D-26). Runs as root inside an archlinux container, in the CI job "Sign
+# repository" (GitHub environment "signing", main only). Never run it on a
+# development machine.
+#
+# Usage: GLASSFORT_SIGNING_KEY=<armored secret key> \
+#        scripts/ci-sign-repo <repo-root> <package-dir> <output-dir>
+#
+# The key is imported into a temporary GnuPG home that is deleted at the
+# end. It must be the key whose fingerprint is in
+# components/glassfort-keyring/glassfort-trusted, so installed systems
+# accept what CI signs. Debug packages are left out (as in build-iso).
+
+set -euo pipefail
+
+if [[ ! -f /etc/arch-release ]] || ((EUID != 0)); then
+    echo "This script must run as root inside an Arch Linux container." >&2
+    exit 1
+fi
+
+root=$(realpath "${1:?usage: $0 <repo-root> <package-dir> <output-dir>}")
+pkgs=$(realpath "${2:?package dir}")
+out=${3:?output dir}
+
+die() {
+    echo "ci-sign-repo: $*" >&2
+    exit 1
+}
+
+[[ -n ${GLASSFORT_SIGNING_KEY:-} ]] || die "GLASSFORT_SIGNING_KEY is empty (job outside the signing environment?)"
+expected=$(cut -d: -f1 "$root/components/glassfort-keyring/glassfort-trusted" | head -n1)
+[[ -n $expected ]] || die "no fingerprint in glassfort-keyring/glassfort-trusted"
+
+GNUPGHOME=$(mktemp -d)
+export GNUPGHOME
+trap 'gpgconf --kill all 2>/dev/null || true; rm -rf "$GNUPGHOME"' EXIT
+chmod 700 "$GNUPGHOME"
+
+printf '%s\n' "$GLASSFORT_SIGNING_KEY" | gpg --batch --quiet --import
+unset GLASSFORT_SIGNING_KEY
+fpr=$(gpg --batch --with-colons --list-secret-keys | awk -F: '$1 == "fpr" { print $10; exit }')
+[[ $fpr == "$expected" ]] || die "the secret key ($fpr) is not the key in glassfort-keyring ($expected)"
+# Trust our own key, so repo-add --verify accepts its signatures.
+printf '%s:6:\n' "$fpr" | gpg --batch --quiet --import-ownertrust
+
+shopt -s nullglob
+list=()
+for pkg in "$pkgs"/*.pkg.tar.zst; do
+    [[ $pkg == *-debug-* ]] || list+=("$pkg")
+done
+((${#list[@]})) || die "no packages in $pkgs"
+
+mkdir -p "$out"
+"$root/repo/publish" --key "$fpr" --dest "$out" "${list[@]}"
+
+# Every package and the database must carry a valid signature by the key.
+for f in "$out"/*.pkg.tar.zst "$out"/glassfort.db.tar.zst; do
+    gpg --batch --status-fd 1 --verify "$f.sig" "$f" 2>/dev/null |
+        grep -q "VALIDSIG $fpr" || die "$(basename "$f") is not signed by $fpr"
+done
+# repo-add links glassfort.db and glassfort.files to the archives; replace
+# the links by copies so the CI artifact keeps them.
+for link in "$out"/*; do
+    [[ -L $link ]] || continue
+    cp --remove-destination "$(readlink -f "$link")" "$link"
+done
+ls -l "$out"

@@ -77,8 +77,10 @@ What `install` does:
    `@snapshots`, `@vm`; Limine on the removable path; `linux` and
    `linux-lts` with headers; NetworkManager; PipeWire; `glassfort-desktop`
    from the `[glassfort]` repository on the medium
-   (`/srv/glassfort/repo/x86_64`, unsigned until the real key exists,
-   D-26). No swap partition and no snapper setup here: zram, snapper and
+   (`/srv/glassfort/repo/x86_64`); when the medium's repository is signed
+   (CI builds, D-26), pacman requires the repository key's signatures
+   (`Required`, `TrustedOnly`), otherwise (local development ISO) it
+   trusts the medium. No swap partition and no snapper setup here: zram, snapper and
    the Limine snapshot entries come from `glassfort-settings`
    (`glassfort-setup` runs when `glassfort-desktop` is installed).
 2. **Finishing** (on the installed system, which archinstall leaves

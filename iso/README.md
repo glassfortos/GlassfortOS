@@ -16,8 +16,11 @@ The archiso profile of the Glassfort live and installation medium
   fail there. Plus `glassfort-installer` and the tools it needs
   (archinstall, partitioning, LUKS, Limine). The Glassfort packages come
   from a local `[glassfort]` repository built in the same CI run
-  (`pacman.conf`: `@GLASSFORT_REPO@`, unsigned until the real key exists,
-  D-26).
+  (`pacman.conf`: `@GLASSFORT_REPO@`), signed in CI with the repository
+  key (D-26, `scripts/ci-sign-repo`) and checked against
+  `glassfort-keyring` during the build. Local builds from unsigned
+  packages get an unsigned repository (`Optional TrustAll`) and an
+  installer that accepts it.
 - **Installer:** starts automatically in the live session
   (`/etc/xdg/autostart`). The `[glassfort]` repository is copied onto the
   medium (`/srv/glassfort/repo/x86_64`); installed systems get the full

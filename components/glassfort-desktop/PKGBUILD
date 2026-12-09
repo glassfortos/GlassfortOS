@@ -19,6 +19,7 @@ depends=(
     # Glassfort
     'glassfort-branding'
     'glassfort-helper'
+    'glassfort-keyring'
     'glassfort-mirrorlist'
     'glassfort-settings'
     'glassfort-shell'

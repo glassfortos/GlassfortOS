@@ -201,8 +201,11 @@ def partition_path(disk: str, number: int) -> str:
     return f"{disk}p{number}" if disk[-1].isdigit() else f"{disk}{number}"
 
 
-def archinstall_config(plan: Plan, disk: dict, repo_url: str) -> tuple[dict, dict]:
-    """Return archinstall's (config, credentials) for the plan."""
+def archinstall_config(
+    plan: Plan, disk: dict, repo_url: str, signed: bool = False
+) -> tuple[dict, dict]:
+    """Return archinstall's (config, credentials) for the plan. With signed,
+    pacman requires the repository key's signatures (glassfort-keyring, D-26)."""
     sector = disk["sector_size"]
     total_mib = disk["size"] // (1024 * 1024)
     # 1 MiB alignment at the start, 1 MiB left for the backup GPT at the end.
@@ -275,10 +278,10 @@ def archinstall_config(plan: Plan, disk: dict, repo_url: str) -> tuple[dict, dic
                 {
                     "name": "glassfort",
                     "url": repo_url,
-                    # Unsigned until the real key exists (D-26); the files
-                    # come from the medium the user booted.
-                    "sign_check": "Optional",
-                    "sign_option": "TrustAll",
+                    # Signed in CI (D-26); a development medium built from
+                    # unsigned packages is trusted as it is.
+                    "sign_check": "Required" if signed else "Optional",
+                    "sign_option": "TrustedOnly" if signed else "TrustAll",
                 }
             ],
         },
@@ -657,6 +660,11 @@ def enroll_recovery_key(plan: Plan) -> str:
     return match.group(1)
 
 
+def repo_signed(repo_dir: Path = REPO_DIR) -> bool:
+    """True if the medium's [glassfort] database is signed (scripts/build-iso)."""
+    return (repo_dir / "glassfort.db.sig").exists()
+
+
 def install(plan: Plan, emit: Emitter) -> None:
     disks = {d["path"]: d for d in list_disks()}
     disk = disks.get(plan.disk)
@@ -664,7 +672,7 @@ def install(plan: Plan, emit: Emitter) -> None:
         raise PlanError("disk not available")
     if not (REPO_DIR / "glassfort.db").exists():
         raise RuntimeError(f"no [glassfort] repository at {REPO_DIR}")
-    config, creds = archinstall_config(plan, disk, f"file://{REPO_DIR}")
+    config, creds = archinstall_config(plan, disk, f"file://{REPO_DIR}", repo_signed())
     emit("progress", stage="start", percent=1)
     with LOG.open("a") as log:
         run_archinstall(config, creds, emit, log)
@@ -703,7 +711,7 @@ def main(argv: list[str] | None = None) -> int:
         plan = parse_plan(json.load(sys.stdin))
         if args.cmd == "config":
             disk = {"size": args.disk_size, "sector_size": 512}
-            config, _ = archinstall_config(plan, disk, f"file://{REPO_DIR}")
+            config, _ = archinstall_config(plan, disk, f"file://{REPO_DIR}", repo_signed())
             print(json.dumps(config, indent=2))
             return 0
         if os.geteuid() != 0:
