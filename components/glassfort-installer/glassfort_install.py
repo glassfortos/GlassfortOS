@@ -156,8 +156,12 @@ def live_medium_disks() -> set[str]:
     return out
 
 
-def list_disks(lsblk_json: str | None = None, exclude: set[str] | None = None) -> list[dict]:
-    """Disks the user may install to: whole, writable, big enough."""
+def list_disks(
+    lsblk_json: str | None = None, exclude: set[str] | None = None, windows: bool = False
+) -> list[dict]:
+    """Disks the user may install to: whole, writable, big enough. With
+    windows, each disk also says whether Glassfort can go next to a Windows
+    on it (detect_windows, needs root)."""
     if lsblk_json is None:
         lsblk_json = subprocess.run(
             ["lsblk", "-J", "-b", "-d", "-o", "PATH,SIZE,MODEL,TYPE,TRAN,RM,RO,LOG-SEC"],
@@ -186,7 +190,180 @@ def list_disks(lsblk_json: str | None = None, exclude: set[str] | None = None) -
                 "big_enough": size >= MIN_DISK_GIB * 1024**3,
             }
         )
+    if windows:
+        for disk in disks:
+            disk["windows"] = detect_windows(disk)
     return disks
+
+
+# --- Windows next to Glassfort (dual boot, D-53) ---------------------------------
+
+MIB = 1024**2
+GIB = 1024**3
+ESP_GUID = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+BASIC_DATA_GUID = "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7"
+WINDOWS_BOOTMGR = "EFI/Microsoft/Boot/bootmgfw.efi"
+# Room Windows keeps above the smallest size ntfsresize allows, for its
+# updates and the user's files.
+WINDOWS_HEADROOM_GIB = 10
+# GPT keeps a backup header in the last sectors; leave the last MiB free.
+GPT_TAIL = MIB
+
+
+def disk_partitions(disk: str, lsblk_json: str | None = None) -> list[dict]:
+    """The partitions of a disk, in bytes, sorted by start."""
+    if lsblk_json is None:
+        lsblk_json = subprocess.run(
+            ["lsblk", "-J", "-b", "-o", "PATH,TYPE,PARTN,START,SIZE,FSTYPE,PARTTYPE", disk],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+    parts = []
+
+    def walk(devs: list[dict]) -> None:
+        for dev in devs:
+            if dev.get("type") == "part":
+                parts.append(
+                    {
+                        "path": dev["path"],
+                        "number": int(dev.get("partn") or 0),
+                        # lsblk's START counts 512-byte sectors (sysfs).
+                        "start": int(dev.get("start") or 0) * 512,
+                        "size": int(dev.get("size") or 0),
+                        "fstype": dev.get("fstype") or "",
+                        "parttype": (dev.get("parttype") or "").lower(),
+                    }
+                )
+            walk(dev.get("children") or [])
+
+    walk(json.loads(lsblk_json).get("blockdevices", []))
+    return sorted(parts, key=lambda p: p["start"])
+
+
+def free_regions(parts: list[dict], disk_size: int) -> list[tuple[int, int]]:
+    """Unpartitioned (start, size) regions in bytes, aligned to whole MiB."""
+    regions = []
+    pos = MIB  # the GPT and alignment before the first partition
+    for part in [*parts, {"start": disk_size - GPT_TAIL, "size": 0}]:
+        start = -(-pos // MIB) * MIB
+        end = part["start"] // MIB * MIB
+        if end - start >= MIB:
+            regions.append((start, end - start))
+        pos = max(pos, part["start"] + part["size"])
+    return regions
+
+
+def parse_ntfsresize_info(output: str) -> dict:
+    """State of an NTFS volume from `ntfsresize --info`: ok (with the smallest
+    size in bytes), hibernated (hibernation or Fast Startup), dirty (Windows
+    marked it for a disk check) or error."""
+    low = output.lower()
+    if "hibernat" in low:
+        return {"state": "hibernated", "min_size": None}
+    if "scheduled for check" in low or "inconsistent" in low or "chkdsk" in low:
+        return {"state": "dirty", "min_size": None}
+    m = re.search(r"You might resize at (\d+) bytes", output)
+    if m:
+        return {"state": "ok", "min_size": int(m.group(1))}
+    return {"state": "error", "min_size": None}
+
+
+def windows_option(
+    parts: list[dict], disk_size: int, bootmgr_esps: list[str], ntfs: dict | None
+) -> dict | None:
+    """What "Install next to Windows" can do on this disk, or None without a
+    Windows Boot Manager. ntfs is parse_ntfsresize_info() of the Windows
+    partition (None for BitLocker). Sizes in bytes:
+    - windows_min/windows_max: the range the slider may give Windows;
+      windows_max = the current size means no shrinking (free space)
+    - state: ok, hibernated, dirty, bitlocker or error; anything but ok
+      blocks shrinking (D-53), free space can still be used
+    - fits: Glassfort gets at least MIN_DISK_GIB somewhere"""
+    if not bootmgr_esps:
+        return None
+    candidates = [
+        p
+        for p in parts
+        if p["parttype"] == BASIC_DATA_GUID and p["fstype"].lower() in ("ntfs", "bitlocker")
+    ]
+    if not candidates:
+        return None
+    system = max(candidates, key=lambda p: p["size"])
+    need = MIN_DISK_GIB * GIB
+    end = system["start"] + system["size"]
+    regions = free_regions(parts, disk_size)
+    after = next((size for start, size in regions if start - end < MIB and start >= end), 0)
+    largest_free = max((size for _, size in regions), default=0)
+
+    if system["fstype"].lower() == "bitlocker":
+        state, min_size = "bitlocker", None
+    else:
+        state = (ntfs or {}).get("state", "error")
+        min_size = (ntfs or {}).get("min_size")
+
+    size = system["size"] // MIB * MIB
+    if state == "ok" and min_size:
+        windows_min = -(-(min_size + WINDOWS_HEADROOM_GIB * GIB) // GIB) * GIB
+        windows_min = min(windows_min, size)
+    else:
+        windows_min = size  # no shrinking
+    # Shrinking frees space right behind Windows; with the free region there
+    # Glassfort needs `need` in total.
+    windows_max = min(size, size + after - need)
+    if largest_free >= need:
+        windows_max = size  # enough free space without shrinking
+    fits = windows_max >= windows_min
+    return {
+        "esp": bootmgr_esps[0],
+        "system": system["path"],
+        "system_size": system["size"],
+        "state": state,
+        "bitlocker": state == "bitlocker",
+        "windows_min": windows_min,
+        "windows_max": max(windows_max, windows_min) if fits else windows_min,
+        "free": largest_free,
+        "fits": fits,
+    }
+
+
+def esp_has_bootmgr(partition: str) -> bool:
+    """Mount an EFI system partition read-only and look for the Windows Boot
+    Manager."""
+    with tempfile.TemporaryDirectory(prefix="glassfort-esp.") as mnt:
+        r = subprocess.run(
+            ["mount", "-o", "ro", partition, mnt], capture_output=True, text=True, check=False
+        )
+        if r.returncode != 0:
+            return False
+        try:
+            # vfat looks names up without regard to case.
+            return (Path(mnt) / WINDOWS_BOOTMGR).is_file()
+        finally:
+            subprocess.run(["umount", mnt], capture_output=True, check=False)
+
+
+def detect_windows(disk: dict) -> dict | None:
+    """Windows on this disk (windows_option), read without changing anything."""
+    try:
+        parts = disk_partitions(disk["path"])
+    except (subprocess.CalledProcessError, json.JSONDecodeError):
+        return None
+    esps = [p["path"] for p in parts if p["parttype"] == ESP_GUID and esp_has_bootmgr(p["path"])]
+    if not esps:
+        return None
+    ntfs = None
+    candidates = [p for p in parts if p["parttype"] == BASIC_DATA_GUID and p["fstype"] == "ntfs"]
+    if candidates:
+        system = max(candidates, key=lambda p: p["size"])
+        r = subprocess.run(
+            ["ntfsresize", "--info", "--no-progress-bar", system["path"]],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        ntfs = parse_ntfsresize_info(r.stdout + r.stderr)
+    return windows_option(parts, disk["size"], esps, ntfs)
 
 
 # --- archinstall configuration ---------------------------------------------------
@@ -702,7 +879,7 @@ def main(argv: list[str] | None = None) -> int:
     emit = Emitter()
 
     if args.cmd == "disks":
-        print(json.dumps(list_disks()))
+        print(json.dumps(list_disks(windows=True)))
         return 0
     if args.cmd == "tpm":
         print(json.dumps({"available": tpm_available()}))

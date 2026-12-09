@@ -355,3 +355,118 @@ def test_signed_repository_requires_signatures(zoneinfo: Path, tmp_path: Path) -
     assert not gi.repo_signed(tmp_path)
     (tmp_path / "glassfort.db.sig").write_bytes(b"sig")
     assert gi.repo_signed(tmp_path)
+
+
+# --- Windows next to Glassfort (D-53) ---------------------------------------------
+
+MIB, GIB = 1024**2, 1024**3
+DISK_SIZE = 256 * GIB
+# C: fills the disk up to the recovery partition and the GPT backup header.
+C_FULL = DISK_SIZE - 117 * MIB - 750 * MIB - 2 * MIB
+
+
+def lsblk_windows(c_size: int = C_FULL, c_fstype: str = "ntfs", gap: int = 0) -> str:
+    """A typical Windows 11 disk: EFI 100 MiB, MSR 16 MiB, C:, recovery 750 MiB
+    at the end; `gap` bytes free between C: and the recovery partition."""
+    sec = 512
+    esp_start, msr_start = MIB, 101 * MIB
+    c_start = 117 * MIB
+    rec_start = c_start + c_size + gap
+    parts = [
+        (1, esp_start, 100 * MIB, "vfat", gi.ESP_GUID),
+        (2, msr_start, 16 * MIB, None, "e3c9e316-0b5c-4db8-817d-f92df00215ae"),
+        (3, c_start, c_size, c_fstype, gi.BASIC_DATA_GUID),
+        (4, rec_start, 750 * MIB, "ntfs", "de94bba4-06d1-4d40-a16a-bfd50179d6ac"),
+    ]
+    children = [
+        {
+            "path": f"/dev/nvme0n1p{n}",
+            "type": "part",
+            "partn": n,
+            "start": start // sec,
+            "size": size,
+            "fstype": fs,
+            "parttype": ptype.upper(),
+        }
+        for n, start, size, fs, ptype in parts
+    ]
+    disk = {"path": "/dev/nvme0n1", "type": "disk", "size": DISK_SIZE, "children": children}
+    return json.dumps({"blockdevices": [disk]})
+
+
+NTFSRESIZE_OK = """ntfsresize v2022.10.3 (libntfs-3g)
+Device name        : /dev/nvme0n1p3
+NTFS volume version: 3.1
+Cluster size       : 4096 bytes
+Current volume size: 210453397504 bytes (210454 MB)
+Checking filesystem consistency ...
+Space in use       : 30113 MB (14.3%)
+Collecting resizing constraints ...
+You might resize at 30112874496 bytes or 30113 MB (freeing 180341 MB).
+Please make a test run using both the -n and -s options before real resizing!
+"""
+NTFSRESIZE_HIBERNATED = """ntfsresize v2022.10.3 (libntfs-3g)
+The NTFS partition is hibernated. Windows must be resumed and turned off
+properly, so resizing could be done safely.
+"""
+NTFSRESIZE_DIRTY = """ntfsresize v2022.10.3 (libntfs-3g)
+Volume is scheduled for check.
+Run chkdsk /f and please try again, or see option -f.
+"""
+
+
+def test_disk_partitions_in_bytes() -> None:
+    parts = gi.disk_partitions("/dev/nvme0n1", lsblk_windows())
+    assert [p["number"] for p in parts] == [1, 2, 3, 4]
+    assert parts[0]["start"] == MIB and parts[0]["parttype"] == gi.ESP_GUID
+    assert parts[2]["fstype"] == "ntfs" and parts[2]["start"] == 117 * MIB
+
+
+def test_free_regions() -> None:
+    full = gi.disk_partitions("/dev/nvme0n1", lsblk_windows())
+    # Only the sub-MiB rest before the GPT backup header: nothing usable.
+    assert all(size < GIB for _, size in gi.free_regions(full, DISK_SIZE))
+    gapped = gi.disk_partitions("/dev/nvme0n1", lsblk_windows(c_size=150 * GIB, gap=100 * GIB))
+    (start, size), *_ = gi.free_regions(gapped, DISK_SIZE)
+    assert start == 117 * MIB + 150 * GIB and size == 100 * GIB
+
+
+def test_parse_ntfsresize_info() -> None:
+    assert gi.parse_ntfsresize_info(NTFSRESIZE_OK) == {"state": "ok", "min_size": 30112874496}
+    assert gi.parse_ntfsresize_info(NTFSRESIZE_HIBERNATED)["state"] == "hibernated"
+    assert gi.parse_ntfsresize_info(NTFSRESIZE_DIRTY)["state"] == "dirty"
+    assert gi.parse_ntfsresize_info("ERROR(2): failed to open")["state"] == "error"
+
+
+def option(c_size=C_FULL, c_fstype="ntfs", gap=0, ntfs=None, esps=("/dev/nvme0n1p1",)):
+    parts = gi.disk_partitions("/dev/nvme0n1", lsblk_windows(c_size, c_fstype, gap))
+    return gi.windows_option(parts, DISK_SIZE, list(esps), ntfs)
+
+
+def test_windows_option_shrink() -> None:
+    opt = option(ntfs=gi.parse_ntfsresize_info(NTFSRESIZE_OK))
+    assert opt["system"] == "/dev/nvme0n1p3" and opt["esp"] == "/dev/nvme0n1p1"
+    assert opt["state"] == "ok" and opt["fits"] and not opt["bitlocker"]
+    # 28 GiB in use + 10 GiB headroom, rounded up to whole GiB.
+    assert opt["windows_min"] == 39 * GIB
+    # Glassfort needs 40 GiB behind Windows (the recovery partition follows).
+    assert opt["windows_max"] == C_FULL // MIB * MIB - gi.MIN_DISK_GIB * GIB
+
+
+def test_windows_option_free_space_needs_no_shrinking() -> None:
+    opt = option(c_size=150 * GIB, gap=100 * GIB, ntfs=gi.parse_ntfsresize_info(NTFSRESIZE_OK))
+    assert opt["fits"] and opt["windows_max"] == 150 * GIB
+
+
+def test_windows_option_blocked_states() -> None:
+    hib = option(ntfs=gi.parse_ntfsresize_info(NTFSRESIZE_HIBERNATED))
+    assert hib["state"] == "hibernated" and not hib["fits"]
+    bl = option(c_fstype="BitLocker")
+    assert bl["bitlocker"] and bl["state"] == "bitlocker" and not bl["fits"]
+    # BitLocker with enough free space: no shrinking, the warning stays.
+    bl_free = option(c_size=150 * GIB, c_fstype="BitLocker", gap=100 * GIB)
+    assert bl_free["fits"] and bl_free["windows_min"] == bl_free["windows_max"] == 150 * GIB
+
+
+def test_windows_option_needs_boot_manager() -> None:
+    assert option(esps=()) is None
