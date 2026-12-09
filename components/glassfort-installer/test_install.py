@@ -331,17 +331,18 @@ def test_prepare_tpm_unlock(zoneinfo: Path, tmp_path: Path, monkeypatch) -> None
         gi.subprocess, "run", lambda argv, **kw: calls.append((argv, kw.get("input")))
     )
     plan = gi.parse_plan(plan_data(tpm=True), zoneinfo)
-    assert gi.prepare_tpm_unlock(gi.parse_plan(plan_data(), zoneinfo), tmp_path, "enrolled") == ""
-    assert gi.prepare_tpm_unlock(plan, tmp_path, "setup-mode-off") == "no-secure-boot"
+    sys_part = "/dev/nvme0n1p2"
+    no_tpm = gi.parse_plan(plan_data(), zoneinfo)
+    assert gi.prepare_tpm_unlock(no_tpm, sys_part, tmp_path, "enrolled") == ""
+    assert gi.prepare_tpm_unlock(plan, sys_part, tmp_path, "setup-mode-off") == "no-secure-boot"
     assert calls == []
 
-    assert gi.prepare_tpm_unlock(plan, tmp_path, "enrolled") == "pending"
+    assert gi.prepare_tpm_unlock(plan, sys_part, tmp_path, "enrolled") == "pending"
     key = tmp_path / gi.TPM_ENROLL_KEY
     assert key.stat().st_mode & 0o777 == 0o600
     assert len(key.read_bytes()) == 64
     ((argv, given),) = calls
-    assert argv[:3] == ["cryptsetup", "luksAddKey", "--key-file=-"]
-    assert argv[-1] == str(key)
+    assert argv == ["cryptsetup", "luksAddKey", "--key-file=-", sys_part, str(key)]
     assert given == plan.passphrase.encode()
 
 
@@ -470,3 +471,98 @@ def test_windows_option_blocked_states() -> None:
 
 def test_windows_option_needs_boot_manager() -> None:
     assert option(esps=()) is None
+
+
+def test_plan_windows_size(zoneinfo: Path) -> None:
+    assert gi.parse_plan(plan_data(), zoneinfo).windows_size is None
+    assert gi.parse_plan(plan_data(windows_size=100 * GIB), zoneinfo).windows_size == 100 * GIB
+    for bad in (0, -1, "100", 1.5, True):
+        with pytest.raises(gi.PlanError):
+            gi.parse_plan(plan_data(windows_size=bad), zoneinfo)
+
+
+def test_check_windows_size() -> None:
+    opt = option(ntfs=gi.parse_ntfsresize_info(NTFSRESIZE_OK))
+    assert gi.check_windows_size(opt, 100 * GIB) is True
+    with pytest.raises(gi.PlanError, match="range"):
+        gi.check_windows_size(opt, 20 * GIB)  # below what Windows uses
+    with pytest.raises(gi.PlanError, match="range"):
+        gi.check_windows_size(opt, opt["windows_max"] + GIB)
+    with pytest.raises(gi.PlanError, match="no Windows"):
+        gi.check_windows_size(None, 100 * GIB)
+    hib = option(ntfs=gi.parse_ntfsresize_info(NTFSRESIZE_HIBERNATED))
+    with pytest.raises(gi.PlanError, match="not enough space"):
+        gi.check_windows_size(hib, 100 * GIB)
+    # Free space next to a hibernated Windows: allowed without shrinking.
+    hib_free = option(
+        c_size=150 * GIB, gap=100 * GIB, ntfs=gi.parse_ntfsresize_info(NTFSRESIZE_HIBERNATED)
+    )
+    assert gi.check_windows_size(hib_free, 150 * GIB) is False
+
+
+def test_archinstall_config_next_to_windows(zoneinfo: Path) -> None:
+    plan = gi.parse_plan(plan_data(windows_size=150 * GIB), zoneinfo)
+    disk = {"path": "/dev/nvme0n1", "size": DISK_SIZE, "sector_size": 512}
+    start = 117 * MIB + 150 * GIB
+    config, _ = gi.archinstall_config(plan, disk, "file:///repo", region=(start, 100 * GIB))
+    dc = config["disk_config"]
+    assert dc["config_type"] == "manual_partitioning"
+    (mod,) = dc["device_modifications"]
+    assert mod["wipe"] is False
+    boot, system = mod["partitions"]
+    assert boot["status"] == system["status"] == "create"
+    assert boot["start"]["value"] == start // MIB and boot["flags"] == ["boot", "esp"]
+    assert system["start"]["value"] == start // MIB + gi.ESP_MIB
+    assert system["size"]["value"] == 100 * 1024 - gi.ESP_MIB
+    with pytest.raises(gi.PlanError, match="too small"):
+        gi.archinstall_config(plan, disk, "file:///repo", region=(start, 30 * GIB))
+    erase, _ = gi.archinstall_config(gi.parse_plan(plan_data(), zoneinfo), disk, "file:///repo")
+    assert erase["disk_config"]["device_modifications"][0]["wipe"] is True
+
+
+def test_find_targets(zoneinfo: Path) -> None:
+    erase = gi.parse_plan(plan_data(), zoneinfo)
+    assert gi.find_targets(erase, None) == gi.Targets("/dev/nvme0n1p1", "/dev/nvme0n1p2")
+    plan = gi.parse_plan(plan_data(windows_size=150 * GIB), zoneinfo)
+    start = 117 * MIB + 150 * GIB
+    parts = gi.disk_partitions("/dev/nvme0n1", lsblk_windows(c_size=150 * GIB, gap=100 * GIB))
+    parts += [
+        {"path": "/dev/nvme0n1p5", "start": start, "size": gi.ESP_MIB * MIB},
+        {"path": "/dev/nvme0n1p6", "start": start + gi.ESP_MIB * MIB, "size": 90 * GIB},
+    ]
+    targets = gi.find_targets(plan, (start, 100 * GIB), parts)
+    assert targets == gi.Targets("/dev/nvme0n1p5", "/dev/nvme0n1p6")
+    with pytest.raises(RuntimeError):
+        gi.find_targets(plan, (start + MIB, 100 * GIB), parts)
+
+
+def test_finish_next_to_windows(tmp_path: Path, monkeypatch) -> None:
+    calls: list[list[str]] = []
+    monkeypatch.setattr(gi.subprocess, "run", lambda argv, **kw: calls.append(argv))
+    (tmp_path / "etc").mkdir()
+    gi.finish_next_to_windows({"esp": "/dev/nvme0n1p1"}, tmp_path, None)
+    assert (tmp_path / "etc/adjtime").read_text().splitlines()[2] == "LOCAL"
+    mount, entry, umount = calls
+    assert mount == [
+        "mount",
+        "-o",
+        "ro",
+        "/dev/nvme0n1p1",
+        str(tmp_path / "mnt/glassfort-windows-esp"),
+    ]
+    assert entry[2:5] == ["limine-entry-tool", "--add-efi", "Windows"]
+    assert entry[5] == "/mnt/glassfort-windows-esp/EFI/Microsoft/Boot/bootmgfw.efi"
+    assert umount[0] == "umount"
+    assert not (tmp_path / "mnt/glassfort-windows-esp").exists()
+
+
+def test_add_firmware_entry(monkeypatch) -> None:
+    calls: list[list[str]] = []
+    monkeypatch.setattr(gi.subprocess, "run", lambda argv, **kw: calls.append(argv))
+    monkeypatch.setattr(
+        gi, "disk_partitions", lambda disk: [{"path": "/dev/nvme0n1p5", "number": 5}]
+    )
+    gi.add_firmware_entry("/dev/nvme0n1", "/dev/nvme0n1p5", None)
+    ((argv),) = calls
+    assert argv[:6] == ["efibootmgr", "--create", "--disk", "/dev/nvme0n1", "--part", "5"]
+    assert argv[-1] == "\\EFI\\BOOT\\BOOTX64.EFI"

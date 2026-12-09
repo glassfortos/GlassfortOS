@@ -95,6 +95,9 @@ class Plan:
     hostname: str = "glassfort"
     look: str = "auto"
     tpm: bool = False  # unlock with the TPM (needs encryption and Secure Boot)
+    # Install next to Windows (D-53): the size in bytes Windows keeps (its
+    # current size: no shrinking). None erases the whole disk.
+    windows_size: int | None = None
 
     @property
     def passphrase(self) -> str:
@@ -135,6 +138,9 @@ def parse_plan(data: dict, zoneinfo: Path = Path("/usr/share/zoneinfo")) -> Plan
         raise PlanError("invalid look")
     if plan.tpm and not plan.encrypt:
         raise PlanError("TPM unlock needs encryption")
+    ws = plan.windows_size
+    if ws is not None and (type(ws) is not int or ws <= 0):
+        raise PlanError("invalid Windows size")
     return plan
 
 
@@ -366,6 +372,71 @@ def detect_windows(disk: dict) -> dict | None:
     return windows_option(parts, disk["size"], esps, ntfs)
 
 
+def check_windows_size(win: dict | None, size: int) -> bool:
+    """Validate the size the user gave Windows. Returns True when the Windows
+    partition must shrink. Raises PlanError when it cannot be done."""
+    if win is None:
+        raise PlanError("no Windows found on this disk")
+    if not win["fits"]:
+        raise PlanError("not enough space next to Windows")
+    if not win["windows_min"] <= size <= win["windows_max"]:
+        raise PlanError("Windows size out of range")
+    shrink = size < win["system_size"] // MIB * MIB
+    if shrink and win["state"] != "ok":
+        raise PlanError(f"Windows cannot be shrunk ({win['state']})")
+    return shrink
+
+
+def shrink_windows(disk: dict, partition: str, size: int, log) -> None:
+    """Shrink the Windows NTFS file system, then its partition, to size bytes
+    (D-53). ntfsresize first tries without writing anything."""
+
+    def run(argv: list[str], data: bytes | None = None) -> None:
+        subprocess.run(argv, input=data, stdout=log, stderr=subprocess.STDOUT, check=True)
+
+    run(["ntfsresize", "--no-action", "--size", str(size), partition])
+    run(["ntfsresize", "--force", "--no-progress-bar", "--size", str(size), partition], b"y\n")
+    part = next(p for p in disk_partitions(disk["path"]) if p["path"] == partition)
+    sector = disk["sector_size"]
+    # sfdisk: change only this partition, same start, new size (in sectors).
+    run(
+        ["sfdisk", "--no-reread", "-N", str(part["number"]), disk["path"]],
+        f"{part['start'] // sector},{size // sector}\n".encode(),
+    )
+    run(["partx", "-u", disk["path"]])
+    subprocess.run(["udevadm", "settle"], check=False)
+
+
+def largest_free_region(disk: dict) -> tuple[int, int]:
+    regions = free_regions(disk_partitions(disk["path"]), disk["size"])
+    region = max(regions, key=lambda r: r[1], default=(0, 0))
+    if region[1] < MIN_DISK_GIB * GIB:
+        raise PlanError("not enough free space next to Windows")
+    return region
+
+
+@dataclass(frozen=True)
+class Targets:
+    """Glassfort's boot (EFI system) and system partitions."""
+
+    boot: str
+    system: str
+
+
+def find_targets(plan: Plan, region: tuple[int, int] | None, parts: list[dict] | None = None):
+    """The partitions archinstall created: 1 and 2 on an erased disk, next to
+    Windows the ones at the start of the free region (numbers vary)."""
+    if region is None:
+        return Targets(partition_path(plan.disk, 1), partition_path(plan.disk, 2))
+    if parts is None:
+        parts = disk_partitions(plan.disk)
+    by_start = {p["start"]: p["path"] for p in parts}
+    try:
+        return Targets(by_start[region[0]], by_start[region[0] + ESP_MIB * MIB])
+    except KeyError:
+        raise RuntimeError("the new partitions were not found") from None
+
+
 # --- archinstall configuration ---------------------------------------------------
 
 
@@ -379,14 +450,25 @@ def partition_path(disk: str, number: int) -> str:
 
 
 def archinstall_config(
-    plan: Plan, disk: dict, repo_url: str, signed: bool = False
+    plan: Plan,
+    disk: dict,
+    repo_url: str,
+    signed: bool = False,
+    region: tuple[int, int] | None = None,
 ) -> tuple[dict, dict]:
     """Return archinstall's (config, credentials) for the plan. With signed,
-    pacman requires the repository key's signatures (glassfort-keyring, D-26)."""
+    pacman requires the repository key's signatures (glassfort-keyring, D-26).
+    region (start, size in bytes, whole MiB) is the free space next to
+    Windows; without it the whole disk is erased."""
     sector = disk["sector_size"]
-    total_mib = disk["size"] // (1024 * 1024)
-    # 1 MiB alignment at the start, 1 MiB left for the backup GPT at the end.
-    system_mib = total_mib - 1 - ESP_MIB - 1
+    if region is None:
+        total_mib = disk["size"] // MIB
+        # 1 MiB alignment at the start, 1 MiB left for the backup GPT at the end.
+        start_mib = 1
+        system_mib = total_mib - 1 - ESP_MIB - 1
+    else:
+        start_mib = region[0] // MIB
+        system_mib = region[1] // MIB - ESP_MIB
     if system_mib < MIN_DISK_GIB * 1024 - ESP_MIB - 2:
         raise PlanError("disk too small")
 
@@ -396,7 +478,7 @@ def archinstall_config(
             "obj_id": esp_id,
             "status": "create",
             "type": "primary",
-            "start": _size(1, "MiB", sector),
+            "start": _size(start_mib, "MiB", sector),
             "size": _size(ESP_MIB, "MiB", sector),
             "fs_type": "fat32",
             "mountpoint": "/boot",
@@ -409,7 +491,7 @@ def archinstall_config(
             "obj_id": sys_id,
             "status": "create",
             "type": "primary",
-            "start": _size(1 + ESP_MIB, "MiB", sector),
+            "start": _size(start_mib + ESP_MIB, "MiB", sector),
             "size": _size(system_mib, "MiB", sector),
             "fs_type": "btrfs",
             "mountpoint": None,
@@ -420,8 +502,12 @@ def archinstall_config(
         },
     ]
     disk_config: dict = {
-        "config_type": "default_layout",
-        "device_modifications": [{"device": plan.disk, "wipe": True, "partitions": partitions}],
+        # Next to Windows only the new partitions are listed, without wiping:
+        # archinstall leaves the others alone.
+        "config_type": "default_layout" if region is None else "manual_partitioning",
+        "device_modifications": [
+            {"device": plan.disk, "wipe": region is None, "partitions": partitions}
+        ],
         # Snapper is set up by glassfort-setup (glassfort-settings), not here.
         "btrfs_options": {"snapshot_config": None},
     }
@@ -570,14 +656,14 @@ def _close_crypt(partition: str) -> None:
 
 
 @contextlib.contextmanager
-def mounted_target(plan: Plan):
+def mounted_target(plan: Plan, targets: Targets):
     """The installed system, mounted at TARGET.
 
     archinstall leaves it mounted (and the LUKS container open) when it
     finishes; if it is not, open and mount it again. Afterwards everything is
     unmounted and closed.
     """
-    system = partition_path(plan.disk, 2)
+    system = targets.system
     TARGET.mkdir(parents=True, exist_ok=True)
     try:
         if not _is_mounted(TARGET):
@@ -594,9 +680,7 @@ def mounted_target(plan: Plan):
                 subprocess.run(
                     ["mount", "-o", f"subvol={name}", dev, str(TARGET) + mnt], check=True
                 )
-            subprocess.run(
-                ["mount", partition_path(plan.disk, 1), str(TARGET / "boot")], check=True
-            )
+            subprocess.run(["mount", targets.boot, str(TARGET / "boot")], check=True)
         yield TARGET
     finally:
         subprocess.run(["umount", "-R", str(TARGET)], check=False)
@@ -653,12 +737,12 @@ def systemd_cmdline(cmdline: str, luks_uuid: str) -> str:
     return " ".join(words)
 
 
-def use_systemd_initramfs(plan: Plan, root: Path, log) -> None:
+def use_systemd_initramfs(plan: Plan, system: str, root: Path, log) -> None:
     conf = root / "etc/mkinitcpio.conf"
     conf.write_text(systemd_hooks(conf.read_text()))
     if plan.encrypt:
         uuid = subprocess.run(
-            ["cryptsetup", "luksUUID", partition_path(plan.disk, 2)],
+            ["cryptsetup", "luksUUID", system],
             capture_output=True,
             text=True,
             check=True,
@@ -674,7 +758,7 @@ def use_systemd_initramfs(plan: Plan, root: Path, log) -> None:
     )
 
 
-def finish(plan: Plan, emit: Emitter, root: Path) -> None:
+def finish(plan: Plan, targets: Targets, emit: Emitter, root: Path) -> None:
     """Glassfort steps on the mounted, installed system."""
     conf = root / "etc/pacman.conf"
     conf.write_text(target_pacman_conf(conf.read_text()))
@@ -726,7 +810,7 @@ def finish(plan: Plan, emit: Emitter, root: Path) -> None:
             stderr=subprocess.STDOUT,
             check=True,
         )
-        use_systemd_initramfs(plan, root, log)
+        use_systemd_initramfs(plan, targets.system, root, log)
 
     # Windows VM images: no copy-on-write (docs/02-system.md).
     subprocess.run(["chattr", "+C", str(root / "var/lib/glassfort/vm")], check=False)
@@ -740,6 +824,65 @@ def finish(plan: Plan, emit: Emitter, root: Path) -> None:
         for p in (cfg, cfg / "kdeglobals"):
             os.chown(p, st.st_uid, st.st_gid)
     emit("progress", stage="finish", percent=97)
+
+
+# Windows keeps the hardware clock in local time (D-53).
+ADJTIME_LOCAL = "0.0 0 0.0\n0\nLOCAL\n"
+
+
+def finish_next_to_windows(win: dict, root: Path, log) -> None:
+    """Boot menu entry that starts the Windows Boot Manager from Windows' own
+    EFI partition, and the hardware clock in local time (D-53).
+    limine-entry-tool writes the entry (uuid() path) and keeps it when it
+    rewrites limine.conf."""
+    (root / "etc/adjtime").write_text(ADJTIME_LOCAL)
+    mnt = root / "mnt/glassfort-windows-esp"
+    mnt.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["mount", "-o", "ro", win["esp"], str(mnt)], check=True)
+    try:
+        subprocess.run(
+            [
+                "arch-chroot",
+                str(root),
+                "limine-entry-tool",
+                "--add-efi",
+                "Windows",
+                f"/mnt/glassfort-windows-esp/{WINDOWS_BOOTMGR}",
+                "--priority",
+                "90",
+                "--overwrite",
+            ],
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=True,
+        )
+    finally:
+        subprocess.run(["umount", str(mnt)], check=False)
+        mnt.rmdir()
+
+
+def add_firmware_entry(disk: str, boot: str, log) -> None:
+    """A firmware boot entry for Glassfort's own EFI partition, first in the
+    boot order: with Windows installed the firmware would otherwise start
+    the Windows Boot Manager directly. Erased disks boot the removable path."""
+    number = next(p["number"] for p in disk_partitions(disk) if p["path"] == boot)
+    subprocess.run(
+        [
+            "efibootmgr",
+            "--create",
+            "--disk",
+            disk,
+            "--part",
+            str(number),
+            "--label",
+            "Glassfort",
+            "--loader",
+            "\\EFI\\BOOT\\BOOTX64.EFI",
+        ],
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        check=True,
+    )
 
 
 EFI_GLOBAL = "8be4df61-93ca-11d2-aa0d-00e098032b8c"
@@ -791,7 +934,7 @@ def tpm_available(tpm: Path | None = None, efivars: Path | None = None) -> bool:
     return major == "2" and efi_flag("SetupMode", efivars)
 
 
-def prepare_tpm_unlock(plan: Plan, root: Path, secure_boot: str) -> str:
+def prepare_tpm_unlock(plan: Plan, system: str, root: Path, secure_boot: str) -> str:
     """TPM unlock chosen in the installer (docs/02 "Encryption"). PCR 7 has
     its final value only at the first start with Secure Boot on, so this
     adds a one-time key file inside the encrypted system as an extra key
@@ -807,14 +950,14 @@ def prepare_tpm_unlock(plan: Plan, root: Path, secure_boot: str) -> str:
     with os.fdopen(fd, "wb") as f:
         f.write(secrets.token_bytes(64))
     subprocess.run(
-        ["cryptsetup", "luksAddKey", "--key-file=-", partition_path(plan.disk, 2), str(key)],
+        ["cryptsetup", "luksAddKey", "--key-file=-", system, str(key)],
         input=plan.passphrase.encode(),
         check=True,
     )
     return "pending"
 
 
-def enroll_recovery_key(plan: Plan) -> str:
+def enroll_recovery_key(plan: Plan, system: str) -> str:
     """Add a LUKS recovery key (shown once by the UI, docs/02-system.md)."""
     with tempfile.NamedTemporaryFile("w", prefix="glassfort-key-") as key:
         os.chmod(key.name, 0o600)
@@ -825,7 +968,7 @@ def enroll_recovery_key(plan: Plan) -> str:
                 "systemd-cryptenroll",
                 f"--unlock-key-file={key.name}",
                 "--recovery-key",
-                partition_path(plan.disk, 2),
+                system,
             ],
             capture_output=True,
             text=True,
@@ -849,18 +992,34 @@ def install(plan: Plan, emit: Emitter) -> None:
         raise PlanError("disk not available")
     if not (REPO_DIR / "glassfort.db").exists():
         raise RuntimeError(f"no [glassfort] repository at {REPO_DIR}")
-    config, creds = archinstall_config(plan, disk, f"file://{REPO_DIR}", repo_signed())
+    win, region = None, None
     emit("progress", stage="start", percent=1)
+    if plan.windows_size is not None:
+        win = detect_windows(disk)
+        shrink = check_windows_size(win, plan.windows_size)
+        if shrink:
+            with LOG.open("a") as log:
+                shrink_windows(disk, win["system"], plan.windows_size, log)
+        region = largest_free_region(disk)
+    config, creds = archinstall_config(
+        plan, disk, f"file://{REPO_DIR}", repo_signed(), region=region
+    )
     with LOG.open("a") as log:
         run_archinstall(config, creds, emit, log)
-    with mounted_target(plan) as root:
-        finish(plan, emit, root)
+    targets = find_targets(plan, region)
+    with mounted_target(plan, targets) as root:
+        finish(plan, targets, emit, root)
         with LOG.open("a") as log:
+            if win is not None:
+                finish_next_to_windows(win, root, log)
             secure_boot = setup_secure_boot(root, log)
             log.write(f"secure boot: {secure_boot}\n")
-            tpm = prepare_tpm_unlock(plan, root, secure_boot)
+            tpm = prepare_tpm_unlock(plan, targets.system, root, secure_boot)
             log.write(f"tpm: {tpm or 'not chosen'}\n")
-    key = enroll_recovery_key(plan) if plan.encrypt else None
+    if win is not None and EFIVARS.is_dir():
+        with LOG.open("a") as log:
+            add_firmware_entry(plan.disk, targets.boot, log)
+    key = enroll_recovery_key(plan, targets.system) if plan.encrypt else None
     emit("done", recovery_key=key, secure_boot=secure_boot, tpm=tpm)
 
 
