@@ -19,7 +19,7 @@ Item {
     readonly property var windows: selected ? selected.windows || null : null
     readonly property bool nextToWindows: plan.windows_size !== null && plan.windows_size !== undefined
     readonly property real gib: 1024 * 1024 * 1024
-    readonly property bool shrinking: nextToWindows && windows !== null && plan.windows_size < Math.floor(windows.system_size / 1048576) * 1048576
+    readonly property bool shrinking: nextToWindows && windows !== null && windows.fits && plan.windows_size < Math.floor(windows.system_size / 1048576) * 1048576
     readonly property bool canContinue: plan.disk !== "" && (nextToWindows ? windows !== null && windows.fits && (!shrinking || backedUp.checked) && (!windows.bitlocker || bitlockerKey.checked) : confirm.checked)
 
     // A size in GB for the labels (the slider works in whole GiB).

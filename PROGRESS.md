@@ -67,7 +67,8 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [ ] commit 5 VM test: tests/vm/phase2 --dual-boot (Windows 11 evaluation ISO, unattended install, shrink, install, both boot, rollback) – check host disk space first (Windows ISO ~6 GB + VM disk)
   - [ ] VM runs: --dual-boot with and without Secure Boot
   - Files: components/glassfort-installer/*, iso/packages.x86_64 (ntfs-3g), tests/vm/*, docs/02, docs/04, docs/09
-  - Next step if interrupted: render DiskPage once (offscreen harness failed to load, untested), then commit 4 docs
+  - DiskPage rendered offscreen with test data (shrink, free space, BitLocker): layout and canContinue as intended
+  - Next step if interrupted: commit 4 docs
 
 ### Release v0.2 (sub-task started 2026-12-09T11:40:00+01:00, maintainer request)
   - maintainer 2026-12-09: release v0.2 now, update every doc incl. features and screenshots; ISO name glassfort-2026.12.09 (second release in a month carries the day, D-25)
