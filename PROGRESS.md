@@ -5,7 +5,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 
 ## Current task
 
-- **Status:** in progress  <!-- idle | in progress | blocked -->
+- **Status:** idle  <!-- idle | in progress | blocked -->
 - **Task:** Phase 2 – own ISO, installer, Time Machine, update app
 - **Roadmap item:** Phase 2
 - **Started:** 2026-11-22T22:25:00+01:00 (sub-task started 2026-11-23T22:36:57+01:00)
@@ -30,7 +30,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] package glassfort-branding (hicolor icon, /usr/share/glassfort/branding)
     - [x] Plymouth (b5ca80d), login screen (4416454), lock screen (glassfort-theme kscreenlockerrc) – already done, note was stale
     - [x] Limine boot menu theme (sub-task started 2026-12-09, maintainer request; checked with real Limine 12.11.3 in a QEMU/OVMF mini VM): glassfort-boot-theme in glassfort-branding writes a marked block of global options into limine.conf (wallpaper = dark Glassfort wallpaper copied to /boot/glassfort/ with its BLAKE2B hash, palette colours, branding "Glassfort"); pacman hook on wallpaper/script changes; glassfort-setup calls it; docs/02, docs/03, README
-      - [ ] VM check on an installed system (next phase2 run: menu screenshot 07-limine-menu.png)
+      - [x] VM check on an installed system: phase2-20261209-105858/07-limine-menu.png shows wallpaper (hash accepted with Secure Boot on), title and colours
   - [ ] glassfort-shell (sub-task started 2026-11-24; D-36: own QML plasmoids from the start):
     - [x] record D-36
     - [x] package skeleton + start menu plasmoid org.glassfort.startmenu (search, pinned grid, all apps, recent files, power menu, Super) + scripts/plasmoid-screenshot
@@ -54,7 +54,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
     - [x] pacman -S glassfort-desktop + glassfort-setup, boot into Plasma – run 6: all first-boot checks ok incl. AppArmor
     - [x] break an update, roll back from the Limine snapshot menu – run 8 PASSED (15/15 checks)
 - **Files expected to change:** tests/vm/*, PROGRESS.md
-- **Next step if interrupted:** Secure Boot and TPM unlock VM-validated (2026-12-02: --tpm 63/63, plain 38/38); real hardware deferred by the maintainer. Follow-ups: upstream limine-snapper-notify vs. Glassfort banner; shortcut overlay translation (de); Ctrl+Alt+T opens no terminal; observe a real SystemUpgrade with pending packages.
+- **Next step if interrupted:** Phase 2 work is done in the VM (2026-12-09: phase2 --tpm 67/67 on the signed ISO). Open: Secure Boot/TPM on real hardware (deferred by the maintainer), v0.2 release, then Phase 2.1 (dual boot).
 - **Blocked because:** –
 
 ### Repository signing in CI (sub-task started 2026-12-09T00:00:00+01:00, maintainer decision 2026-12-09, changes D-26)
@@ -65,9 +65,9 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] maintainer runs `repo/create-signing-key` (2026-12-09, fingerprint C1D00859988DE160E90E501B9495319D52536F9E; secret + main-only environment verified)
   - [x] commit 3 glassfort-keyring package (public key, trusted, revoked)
   - [x] commit 4 CI: sign job (environment signing) -> signed repo artifact; build-iso uses it, ISO checks signatures, installer requires them when the medium's repo is signed; glassfort-desktop depends on glassfort-keyring
-  - [ ] VM run phase2 on the signed ISO
+  - [x] VM run phase2 on the signed ISO (PASSED 67/67, 2026-12-09)
   - Files: docs/*, CLAUDE.md, README.md, repo/*, components/glassfort-keyring/*, components/glassfort-desktop/PKGBUILD, components/glassfort-installer/*, iso/*, scripts/build-iso, .github/workflows/ci.yml
-  - Next step if interrupted: watch the CI run of commit 4 (jobs Sign repository + Build ISO), then VM run phase2 on its ISO
+  - Next step if interrupted: done
 
 ### Dual boot planned as Phase 2.1 (sub-task started 2026-12-02T17:30:00+01:00, maintainer request)
   - maintainer 2026-12-02: allow dual boot; schedule it as "Phase 2.1" (after v0.2, before Phase 3)
@@ -83,13 +83,14 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - [x] translations (de) for the glassfort-shell plasmoids (none exist: overlay, start menu, dock, control center; domain plasma_applet_<id>)
   - [x] limine-snapper-notify vs. Glassfort restore banner: no duplicate (limine-restore-notify is already removed; limine-snapper-notify only turns journal errors mentioning limine-snapper into notifications) -> agent checks for such errors in every boot
   - [x] real SystemUpgrade with pending packages: agent installs the previous nano from archive.archlinux.org first
-  - [ ] VM run with both (phase2 --tpm)
+  - [x] VM run with both (phase2 --tpm)
     - run 1 (b7cc953, phase2-20261202-165612): 66/67; pending-update-prepared FAIL: nano is not installed on Glassfort and the archive download stalled; system-upgrade-upgraded-pending passed falsely (empty version == empty version)
     - [x] fix: pending package cowsay (installed just before, arch any), curl with retries to a local file, refuse an empty version
     - run 2 (8d5e718, CI 46929436895, results phase2-20261209-095512): 65/67; the two pending checks failed because the test VM is German and `pacman -Qi` prints "Architektur", so the agent found no archived cowsay (test bug) -> LC_ALL=C
-    - [ ] run 3 on the ISO of e139697 (CI 48269268014, green incl. Sign repository; also covers repository signing and the Limine boot menu look)
-      - attempt 1 stopped: gh run download stalled at 1.97 of 2.54 GB, its zip sat in /tmp (tmpfs, RAM) -> phase2/live-iso download with TMPDIR=$cache
-  - Next step if interrupted: run `tests/vm/phase2 --tpm` on the newest green CI ISO and read the pending checks
+    - [x] run 3 on the ISO of e139697 (CI 48269268014, green incl. Sign repository; also covers repository signing and the Limine boot menu look)
+      - attempt 1 stopped: gh run download stalled at 1.97 of 2.54 GB, its zip sat in /tmp (tmpfs, RAM) -> phase2/live-iso download with TMPDIR=$cache (b5fe1bc)
+      - attempt 2 PASSED 67/67 (results phase2-20261209-105858): pending update prepared and upgraded by SystemUpgrade, install from the signed repository, themed Limine menu with Secure Boot on
+  - Next step if interrupted: done
 
 ### TPM2 unlock (sub-task started 2026-12-02T15:10:00+01:00, roadmap Phase 2, D-09, docs/02 "Encryption")
   - maintainer 2026-12-02: systemd initramfs (sd-encrypt) for all installs; offered in the installer (checkbox, off by default) and as `sudo glassfort-tpm-enable`; only with Secure Boot (Glassfort keys, PCR 7)

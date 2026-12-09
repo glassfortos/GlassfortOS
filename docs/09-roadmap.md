@@ -23,7 +23,7 @@ Board view: [Glassfort Roadmap](https://github.com/orgs/glassfortos/projects/1) 
 
 ## Phase 2 – Own ISO, Restore Points, update app
 
-Status: ISO, installer and Restore Points done (v0.1); update app (checks, helper `SystemUpgrade`, Kirigami interface, known-good pin) done and VM-tested (2026-12-02); Secure Boot with Limine done and VM-tested with OVMF (2026-12-02, `tests/vm/phase2 --secure-boot`); TPM unlock (D-09) done and VM-tested with swtpm (2026-12-02, `--tpm`); tests on real firmware vendors deferred by the maintainer (2026-12-02).
+Status: ISO, installer and Restore Points done (v0.1); update app (checks, helper `SystemUpgrade`, Kirigami interface, known-good pin) done and VM-tested (2026-12-02); Secure Boot with Limine done and VM-tested with OVMF (2026-12-02, `tests/vm/phase2 --secure-boot`); TPM unlock (D-09) done and VM-tested with swtpm (2026-12-02, `--tpm`); packages and repository database signed in CI (D-26), Limine boot menu in the Glassfort look; `tests/vm/phase2 --tpm` on the signed ISO passed 67/67 (2026-12-09, including a real `SystemUpgrade` of a pending package); tests on real firmware vendors deferred by the maintainer (2026-12-02).
 
 
 - archiso profile, ISO built in CI
