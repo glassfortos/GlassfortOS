@@ -58,14 +58,14 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 ### Repository signing in CI (sub-task started 2026-12-09T00:00:00+01:00, maintainer decision 2026-12-09, changes D-26)
   - maintainer 2026-12-09: no hardware token; CI signs packages and the repository database with a key stored as a GitHub secret (risk explained: whoever takes over the GitHub account or the pipeline can sign packages)
   - [x] commit 1 docs: D-26 rewritten (CI signing, GitHub environment `signing` limited to main, offline backup + revocation certificate with the maintainer), docs/01 pipeline, docs/08 signing key, CLAUDE.md rule 7, README, docs/09
-  - [ ] commit 2 repo/create-signing-key: the maintainer runs it once; key is created in a temporary GNUPGHOME, secret goes straight to `gh secret set --env signing`, backup + revocation certificate to ~/glassfort-signing-key-backup, public key into components/glassfort-keyring
+  - [x] commit 2 repo/create-signing-key: the maintainer runs it once; key is created in a temporary GNUPGHOME, secret goes straight to `gh secret set --env signing`, backup + revocation certificate to ~/glassfort-signing-key-backup, public key into components/glassfort-keyring
   - [ ] GitHub environment `signing` (deployment branches: main only)
   - [ ] maintainer runs `repo/create-signing-key`
   - [ ] commit 3 glassfort-keyring package (public key, trusted, revoked)
   - [ ] commit 4 CI: sign job (environment signing) -> signed repo artifact; build-iso uses it, ISO checks signatures, installer requires them when the medium's repo is signed; glassfort-desktop depends on glassfort-keyring
   - [ ] VM run phase2 on the signed ISO
   - Files: docs/*, CLAUDE.md, README.md, repo/*, components/glassfort-keyring/*, components/glassfort-desktop/PKGBUILD, components/glassfort-installer/*, iso/*, scripts/build-iso, .github/workflows/ci.yml
-  - Next step if interrupted: commit 2 (repo/create-signing-key)
+  - Next step if interrupted: maintainer runs repo/create-signing-key, then commit 3 (glassfort-keyring)
 
 ### Dual boot planned as Phase 2.1 (sub-task started 2026-12-02T17:30:00+01:00, maintainer request)
   - maintainer 2026-12-02: allow dual boot; schedule it as "Phase 2.1" (after v0.2, before Phase 3)

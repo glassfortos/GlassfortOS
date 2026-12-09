@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Create the [glassfort] repository signing key, once (D-26 in
+# docs/DECISIONS.md). Run by the maintainer on their own machine:
+#
+#   repo/create-signing-key
+#
+# - creates an ed25519 key in a temporary GnuPG home (tmpfs when possible)
+# - creates the GitHub environment "signing" (deployments from main only)
+#   and stores the secret key there as GLASSFORT_SIGNING_KEY, straight from
+#   gpg to `gh secret set` (it is never printed)
+# - writes the secret key and the revocation certificate to a backup
+#   directory (default ~/glassfort-signing-key-backup): move it to offline
+#   storage (e.g. two USB sticks) and delete it from this machine
+# - writes the public key, glassfort-trusted and glassfort-revoked to
+#   components/glassfort-keyring/ (commit these)
+# - deletes the temporary GnuPG home
+#
+# Refuses to run if the secret already exists or the keyring files are
+# already there. Needs: gpg, gh (logged in with admin rights on the repo).
+
+set -euo pipefail
+
+slug=glassfortos/GlassfortOS
+environment=signing
+secret=GLASSFORT_SIGNING_KEY
+uid="Glassfort Repository Signing Key"
+root=$(cd "$(dirname "$0")/.." && pwd)
+keyring=$root/components/glassfort-keyring
+backup=${1:-$HOME/glassfort-signing-key-backup}
+
+die() {
+    echo "create-signing-key: $*" >&2
+    exit 1
+}
+
+for tool in gpg gpgconf gh; do
+    command -v "$tool" >/dev/null || die "$tool is missing"
+done
+gh auth status >/dev/null 2>&1 || die "gh is not logged in (gh auth login)"
+[[ ! -e $keyring/glassfort.gpg ]] || die "$keyring/glassfort.gpg exists: a key was already created"
+[[ ! -e $backup ]] || die "$backup exists: move it away first"
+if gh secret list --env "$environment" --repo "$slug" 2>/dev/null | grep -q "^$secret\b"; then
+    die "secret $secret already exists in environment $environment"
+fi
+
+# The GitHub environment: only workflow runs on main may use its secrets.
+echo "==> GitHub environment '$environment' (deployments from main only)"
+gh api --silent -X PUT "repos/$slug/environments/$environment" --input - <<'JSON'
+{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+JSON
+if ! gh api "repos/$slug/environments/$environment/deployment-branch-policies" \
+    -q '.branch_policies[].name' | grep -qx main; then
+    gh api --silent -X POST "repos/$slug/environments/$environment/deployment-branch-policies" \
+        -f name=main -f type=branch
+fi
+
+tmp_base=${XDG_RUNTIME_DIR:-/tmp}
+GNUPGHOME=$(mktemp -d "$tmp_base/glassfort-key.XXXXXX")
+export GNUPGHOME
+cleanup() {
+    gpgconf --kill all 2>/dev/null || true
+    rm -rf "$GNUPGHOME"
+}
+trap cleanup EXIT
+chmod 700 "$GNUPGHOME"
+
+echo "==> creating the key"
+# No passphrase: CI must use it unattended. The backup is protected by
+# where it is stored (offline).
+gpg --batch --quiet --pinentry-mode loopback --passphrase '' \
+    --quick-gen-key "$uid" ed25519 cert,sign never
+fpr=$(gpg --batch --with-colons --list-secret-keys "$uid" | awk -F: '$1 == "fpr" { print $10; exit }')
+[[ -n $fpr ]] || die "key creation failed"
+
+echo "==> storing the secret key in GitHub ($environment/$secret)"
+gpg --batch --export-secret-keys --armor "$fpr" |
+    gh secret set "$secret" --env "$environment" --repo "$slug"
+
+echo "==> backup to $backup"
+(
+    umask 077
+    mkdir -p "$backup"
+    gpg --batch --export-secret-keys --armor "$fpr" >"$backup/glassfort-signing-key.secret.asc"
+    cp "$GNUPGHOME/openpgp-revocs.d/$fpr.rev" "$backup/glassfort-signing-key.revocation.asc"
+    gpg --batch --export --armor "$fpr" >"$backup/glassfort-signing-key.public.asc"
+    printf '%s\n' "$fpr" >"$backup/FINGERPRINT"
+)
+
+echo "==> public key to $keyring"
+mkdir -p "$keyring"
+gpg --batch --export --armor "$fpr" >"$keyring/glassfort.gpg"
+printf '%s:4:\n' "$fpr" >"$keyring/glassfort-trusted"
+: >"$keyring/glassfort-revoked"
+
+cat <<EOF
+
+Done. Fingerprint: $fpr
+
+Next:
+  1. Copy $backup to two offline USB sticks, then delete it here:
+       rm -r '$backup'
+  2. Commit components/glassfort-keyring/ (public key only).
+EOF
