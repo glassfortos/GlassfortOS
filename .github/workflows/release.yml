@@ -3,8 +3,14 @@
 # Publish a developer preview (D-29, D-51): takes the ISO artifact of a CI
 # run that passed the VM tests, renames it to its release name, splits it
 # below GitHub's 2 GiB per-file limit and attaches it to a draft
-# pre-release with SHA256SUMS. The release is created as a draft at the CI
-# run's commit; the maintainer publishes it after a last look.
+# pre-release with SHA256SUMS. The release is created as a draft for the
+# tag; the maintainer publishes it after a last look.
+#
+# The maintainer pushes the tag first, at the commit of the CI run
+# (git tag vX.Y <sha> && git push origin vX.Y): GitHub refused the
+# workflow token (HTTP 403 on POST /releases) when the release had to
+# create a tag at an older commit whose workflow files differ from main
+# (v0.2, 2026-12-09).
 name: Release
 
 on:
@@ -45,7 +51,9 @@ jobs:
           read -r conclusion branch sha < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
             -q '[.conclusion, .head_branch, .head_sha] | @tsv')
           [[ $conclusion == success && $branch == main ]] || { echo "run $RUN_ID is not a green run on main"; exit 1; }
-          echo "SHA=$sha" >> "$GITHUB_ENV"
+          tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" -q .sha 2>/dev/null) ||
+            { echo "tag $TAG does not exist: push it first at $sha"; exit 1; }
+          [[ $tag_sha == "$sha" ]] || { echo "tag $TAG is at $tag_sha, not at the CI run's commit $sha"; exit 1; }
 
       - name: Download the tested ISO
         uses: actions/download-artifact@v8
@@ -73,7 +81,6 @@ jobs:
       - name: Create the draft pre-release
         run: |
           gh release create "$TAG" out/* \
-            --draft --prerelease \
-            --target "$SHA" \
+            --verify-tag --draft --prerelease \
             --title "Glassfort $TAG – Developer Preview" \
             --notes-file "docs/releases/$TAG.md"

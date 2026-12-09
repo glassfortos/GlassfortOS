@@ -42,6 +42,7 @@ Test where distros typically break (NVIDIA, scaling, Secure Boot), automatically
 - [ ] LTS fallback boots
 - [ ] Thunderbird / Microsoft 365 status checked (see `03-desktop-design.md`)
 - [ ] Checksums and signatures published
+- [ ] Publishing a developer preview: push the tag at the tested CI run's commit (`git tag vX.Y <sha> && git push origin vX.Y`), then run the Release workflow with that run, the tag and the ISO name; it checks that the tag matches and attaches the split ISO to a draft pre-release
 
 ### Release record
 
