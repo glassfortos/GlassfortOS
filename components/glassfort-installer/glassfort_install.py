@@ -309,7 +309,11 @@ def windows_option(
         min_size = (ntfs or {}).get("min_size")
 
     size = system["size"] // MIB * MIB
-    if state == "ok" and min_size:
+    if largest_free >= need:
+        # Enough free space: Glassfort goes there (the installer always uses
+        # the largest free region), Windows stays as it is.
+        windows_min = size
+    elif state == "ok" and min_size:
         windows_min = -(-(min_size + WINDOWS_HEADROOM_GIB * GIB) // GIB) * GIB
         windows_min = min(windows_min, size)
     else:
@@ -329,6 +333,8 @@ def windows_option(
         "windows_min": windows_min,
         "windows_max": max(windows_max, windows_min) if fits else windows_min,
         "free": largest_free,
+        # free space right behind Windows, which grows when it shrinks
+        "after": after,
         "fits": fits,
     }
 

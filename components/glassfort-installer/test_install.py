@@ -456,7 +456,8 @@ def test_windows_option_shrink() -> None:
 
 def test_windows_option_free_space_needs_no_shrinking() -> None:
     opt = option(c_size=150 * GIB, gap=100 * GIB, ntfs=gi.parse_ntfsresize_info(NTFSRESIZE_OK))
-    assert opt["fits"] and opt["windows_max"] == 150 * GIB
+    assert opt["fits"] and opt["windows_min"] == opt["windows_max"] == 150 * GIB
+    assert opt["free"] == opt["after"] == 100 * GIB
 
 
 def test_windows_option_blocked_states() -> None:

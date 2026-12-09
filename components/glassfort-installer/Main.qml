@@ -17,6 +17,7 @@ Kirigami.ApplicationWindow {
         keyboard: "us",
         timezone: "America/New_York",
         disk: "",
+        windows_size: null,  // bytes Windows keeps (D-53); null: erase the disk
         encrypt: true,
         username: "",
         full_name: "",

@@ -9,6 +9,10 @@ msgid "Disk"
 msgstr ""
 
 #: DiskPage.qml
+msgid "Glassfort is installed next to Windows. At every start you choose which system to use. Glassfort is encrypted, so nobody can read your files without your password – even if the computer is stolen."
+msgstr ""
+
+#: DiskPage.qml
 msgid "Glassfort uses the whole disk. It is encrypted, so nobody can read your files without your password – even if the computer is stolen."
 msgstr ""
 
@@ -17,11 +21,79 @@ msgid "%1 – too small (at least 40 GB)"
 msgstr ""
 
 #: DiskPage.qml
+msgid "%1 · %2 · Windows is installed"
+msgstr ""
+
+#: DiskPage.qml
 msgid "No disk found"
 msgstr ""
 
 #: DiskPage.qml
 msgid "Glassfort needs a disk with at least 40 GB."
+msgstr ""
+
+#: DiskPage.qml
+msgid "Install next to Windows"
+msgstr ""
+
+#: DiskPage.qml
+msgid "Windows was not shut down completely (Fast Startup or hibernation), so it cannot be made smaller safely. Start Windows, turn off “Fast startup” under Control Panel › Power Options › Choose what the power buttons do, then shut down. Afterwards start this installer again."
+msgstr ""
+
+#: DiskPage.qml
+msgid "Windows wants to check its disk first. Start Windows, let it finish and shut down. Afterwards start this installer again."
+msgstr ""
+
+#: DiskPage.qml
+msgid "The Windows drive is encrypted with BitLocker, so Glassfort cannot make it smaller. In Windows, open Disk Management, right-click drive C: and choose “Shrink Volume” to free at least 40 GB. Afterwards start this installer again."
+msgstr ""
+
+#: DiskPage.qml
+msgid "Windows needs most of this disk for its files: there are not 40 GB to spare. Free space in Windows or choose another disk."
+msgstr ""
+
+#: DiskPage.qml
+msgid "Glassfort could not read the Windows drive. Start Windows, let it check its disk and shut down. Afterwards start this installer again."
+msgstr ""
+
+#: DiskPage.qml
+msgid "Glassfort uses the free space on this disk (%1 GB). Windows stays as it is."
+msgstr ""
+
+#: DiskPage.qml
+msgid "Size of Windows"
+msgstr ""
+
+#: DiskPage.qml
+msgid "Windows: %1 GB"
+msgstr ""
+
+#: DiskPage.qml
+msgid "Glassfort: %1 GB"
+msgstr ""
+
+#: DiskPage.qml
+msgid "Windows uses %1 GB for its files now and keeps at least 10 GB free."
+msgstr ""
+
+#: DiskPage.qml
+msgid "My files in Windows are backed up"
+msgstr ""
+
+#: DiskPage.qml
+msgid "Windows is made smaller to make room. This is safe in almost every case, but a power cut at the wrong moment can damage it."
+msgstr ""
+
+#: DiskPage.qml
+msgid "I have my BitLocker recovery key"
+msgstr ""
+
+#: DiskPage.qml
+msgid "Windows is encrypted with BitLocker. When Glassfort sets up Secure Boot, Windows asks for its recovery key once at the next start. You find it at aka.ms/myrecoverykey or on a printout from when BitLocker was turned on."
+msgstr ""
+
+#: DiskPage.qml
+msgid "Erase the disk, including Windows"
 msgstr ""
 
 #: DiskPage.qml

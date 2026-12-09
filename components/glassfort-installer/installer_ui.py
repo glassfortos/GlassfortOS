@@ -228,6 +228,9 @@ class Installer(QObject):
     def install(self, plan: dict) -> None:
         if self._proc is not None:
             return
+        # QML numbers arrive as floats; the backend wants whole bytes.
+        if isinstance(plan.get("windows_size"), float):
+            plan = {**plan, "windows_size": int(plan["windows_size"])}
         self._proc = QProcess(self)
         self._proc.setProgram("sudo")
         self._proc.setArguments(["-n", BACKEND, "install"])

@@ -62,12 +62,12 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
   - implementation notes: archinstall `manual_partitioning`, `wipe: false`, only the new partitions listed (an existing ESP with the esp flag would be taken as archinstall's EFI partition); Limine stays in the removable path of Glassfort's own ESP, plus an NVRAM entry "Glassfort" first in BootOrder (efibootmgr), because the firmware would otherwise start the Windows Boot Manager
   - [x] commit 1 backend: detect Windows (ESPs with EFI/Microsoft/Boot/bootmgfw.efi, NTFS system partition, BitLocker, hibernation via ntfsresize --info, smallest size), free space; unit tests with recorded tool output
   - [x] commit 2 backend: plan mode "alongside" (windows_gib from the slider), shrink (ntfsresize then sfdisk), archinstall config with the new boot + system partitions, finish: Limine Windows entry, NVRAM entry, hardware clock local time; tests
-  - [ ] commit 3 UI: disk page "Install next to Windows" / "Erase disk", slider, backup confirmation, BitLocker recovery-key confirmation, guide when blocked; German strings
+  - [x] commit 3 UI: disk page "Install next to Windows" / "Erase disk", slider, backup confirmation, BitLocker recovery-key confirmation, guide when blocked; German strings
   - [ ] commit 4 docs: docs/04, docs/02 (boot with two ESPs), installer README, docs/09
   - [ ] commit 5 VM test: tests/vm/phase2 --dual-boot (Windows 11 evaluation ISO, unattended install, shrink, install, both boot, rollback) – check host disk space first (Windows ISO ~6 GB + VM disk)
   - [ ] VM runs: --dual-boot with and without Secure Boot
   - Files: components/glassfort-installer/*, iso/packages.x86_64 (ntfs-3g), tests/vm/*, docs/02, docs/04, docs/09
-  - Next step if interrupted: commit 3 (disk page in the installer UI: next to Windows, slider, confirmations)
+  - Next step if interrupted: render DiskPage once (offscreen harness failed to load, untested), then commit 4 docs
 
 ### Release v0.2 (sub-task started 2026-12-09T11:40:00+01:00, maintainer request)
   - maintainer 2026-12-09: release v0.2 now, update every doc incl. features and screenshots; ISO name glassfort-2026.12.09 (second release in a month carries the day, D-25)
