@@ -5,7 +5,7 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 
 ## Current task
 
-- **Status:** idle  <!-- idle | in progress | blocked -->
+- **Status:** in progress  <!-- idle | in progress | blocked -->
 - **Task:** Phase 2 – own ISO, installer, Time Machine, update app
 - **Roadmap item:** Phase 2
 - **Started:** 2026-11-22T22:25:00+01:00 (sub-task started 2026-11-23T22:36:57+01:00)
@@ -56,6 +56,16 @@ Claude Code updates it **before** changing any other file (see `CLAUDE.md` §2).
 - **Files expected to change:** tests/vm/*, PROGRESS.md
 - **Next step if interrupted:** Phase 2 work is done in the VM (2026-12-09: phase2 --tpm 67/67 on the signed ISO). Open: Secure Boot/TPM on real hardware (deferred by the maintainer), v0.2 release, then Phase 2.1 (dual boot).
 - **Blocked because:** –
+
+### Release v0.2 (sub-task started 2026-12-09T11:40:00+01:00, maintainer request)
+  - maintainer 2026-12-09: release v0.2 now, update every doc incl. features and screenshots; ISO name glassfort-2026.12.09 (second release in a month carries the day, D-25)
+  - release ISO: CI run 48269268014 (e139697), tested phase2 --tpm 67/67 (phase2-20261209-105858)
+  - [ ] screenshots: update app + boot menu from a kept VM disk (phase2 --keep, then vmctl), website/img + docs/images
+  - [~] docs: D-25 addition, D-54 v0.2 scope (Proposed->confirm), docs/releases/v0.2.md, CHANGELOG, README, docs/07 release table, docs/09, docs/08, website (features + release.json), release workflow iso_name pattern
+  - [ ] wiki: Installing (Secure Boot/TPM), Updating (update app), Restore Points, Security, FAQ, Home version
+  - [ ] release workflow run -> draft pre-release, check assets, maintainer publishes (or publish on request)
+  - [ ] website release.json (sha256 of the release ISO), GitHub project board, discussion announcement
+  - Next step if interrupted: check the kept phase2 run (results dir newest), take the update app screenshot
 
 ### Repository signing in CI (sub-task started 2026-12-09T00:00:00+01:00, maintainer decision 2026-12-09, changes D-26)
   - maintainer 2026-12-09: no hardware token; CI signs packages and the repository database with a key stored as a GitHub secret (risk explained: whoever takes over the GitHub account or the pipeline can sign packages)
